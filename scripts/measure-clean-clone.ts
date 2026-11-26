@@ -14,8 +14,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const runs = Number(args.find((a) => /^\d+$/.test(a)) ?? 2);
 const LIMIT_S = 300;
-const port = process.env["LUNAS_DEMO_PORT"] ?? "18797";
-const origin = `http://localhost:${port}`;
+// One port per run: fetch keeps sockets alive, and a socket to the previous run's (stopped) container would fail the next run.
+const basePort = Number(process.env["LUNAS_DEMO_PORT"] ?? "18797");
+let origin = "";
 const builder = process.env["LUNAS_DOCKER_BUILD"] ?? "docker build";
 const head = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim();
 const PAGES = ["/", "/ms/", "/g2/", "/preview/", "/privacy", "/terms"];
@@ -61,6 +62,8 @@ const results: { ok: boolean; seconds: number; error?: string }[] = [];
 for (let i = 1; i <= runs; i += 1) {
   const work = mkdtempSync(join(tmpdir(), "lunas-h8-"));
   const clone = join(work, "lunas");
+  const port = String(basePort + i - 1);
+  origin = `http://localhost:${port}`;
   const env = { ...process.env, LUNAS_DEMO_PORT: port, LUNAS_DEMO_NAME: "lunas-demo-h8" };
   try {
     spawnSync("docker", ["image", "rm", "-f", "lunas-demo:local"], { stdio: "ignore" });
@@ -73,7 +76,8 @@ for (let i = 1; i <= runs; i += 1) {
     await visit();
     results.push({ ok: seconds <= LIMIT_S, seconds });
   } catch (e) {
-    results.push({ ok: false, seconds: NaN, error: (e as Error).message });
+    const err = e as Error & { cause?: { code?: string; message?: string } };
+    results.push({ ok: false, seconds: NaN, error: `${err.message}${err.cause ? ` (${err.cause.code ?? err.cause.message ?? ""})` : ""}` });
   } finally {
     spawnSync("bash", ["demo/run.sh", "stop"], { cwd: clone, env, stdio: "ignore" });
     rmSync(work, { recursive: true, force: true });
