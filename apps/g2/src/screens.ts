@@ -35,9 +35,5 @@ export function screenText(screen: ScreenName, messages: Messages, ctx: ScreenCo
   }
 }
 
-/** Words on a screen (lens rule: at most 14). Separators such as "·" are not words. */
-export function wordCount(text: ScreenText): number {
-  return Object.values(text)
-    .flatMap((line) => line.split(/\s+/))
-    .filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-}
+/** Lens word rule lives with the other lens text helpers in @lunas/shared. */
+export { wordCount } from "@lunas/shared";

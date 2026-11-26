@@ -8,3 +8,5 @@ One line per working session. Newest last.
   dialog; simulator boot test passes 3 of 3 runs against a local build.
 - 2026-11-26: two testnet demo wallets (v5r1) generated and funded from the Acton faucet; owner-note reader with a fixed
   watermark; secrets file helper that refuses readable files.
+- 2026-11-26: pure shared core: spoken-amount parser (30 reference phrases), PAID matcher with 1 720 seeded property cases and
+  zero false PAID, lens screen reducer and lens text in EN and BM with the test GRAM label.
