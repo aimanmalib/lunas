@@ -12,7 +12,7 @@ export interface Prefs {
 
 export const EMPTY_PREFS: Prefs = { deviceToken: null, streamToken: null, shopId: null, language: null, autoPay: null };
 
-const KEY = "lunas.prefs.v1";
+const STORAGE_NAME = "lunas.prefs.v1";
 
 export interface KeyValue {
   get(key: string): Promise<string | null>;
@@ -43,7 +43,7 @@ export class PrefsStore {
 
   async load(): Promise<Prefs> {
     for (const s of this.stores) {
-      const raw = await s.get(KEY).catch(() => null);
+      const raw = await s.get(STORAGE_NAME).catch(() => null);
       const p = decodePrefs(raw);
       if (p.deviceToken !== null) return p;
     }
@@ -52,7 +52,7 @@ export class PrefsStore {
 
   async save(p: Prefs): Promise<void> {
     const raw = JSON.stringify(p);
-    await Promise.all(this.stores.map((s) => s.set(KEY, raw).catch(() => undefined)));
+    await Promise.all(this.stores.map((s) => s.set(STORAGE_NAME, raw).catch(() => undefined)));
   }
 }
 
