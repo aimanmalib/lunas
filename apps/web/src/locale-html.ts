@@ -3,7 +3,7 @@
 // `<!--#name-->` = a shared partial from apps/web/partials/. An unknown key or partial fails the build instead of shipping a raw marker.
 export type Messages = Readonly<Record<string, string>>;
 
-const escape = (s: string): string =>
+export const escape = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export interface Fill {

@@ -7,13 +7,15 @@ import { parse } from "smol-toml";
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import { qrSvg } from "../g2/src/qr.js";
-import { fillHtml, includePartials } from "./src/locale-html.js";
+import { escape, fillHtml, includePartials } from "./src/locale-html.js";
+import { proofCard } from "./src/measured.js";
 
 const root = (p: string): string => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const here = (p: string): string => fileURLToPath(new URL(p, import.meta.url));
 const toml = parse(readFileSync(root("config/lunas.toml"), "utf8")) as {
   links: { public_origin: string; contact_email: string };
   data: { demo_retention_days: number };
+  web: { video_src: string; video_poster: string };
 };
 const origin = toml.links.public_origin.replace(/\/+$/, "");
 // The simulator version is pinned once, in the simulator image; the landing quotes the same pin (as the glasses app does).
@@ -46,16 +48,41 @@ const PUBLIC_PATH: Record<string, Record<Lang, string>> = {
   "terms.html": { en: "/terms", ms: "/ms/terms" },
 };
 
+// Real lens frames from the Even Hub simulator (scripts/sim.sh flow writes docs/screens/), emitted as hashed assets.
+const SCREENS = ["paid", "pick", "waiting"] as const;
+
+/** Build-time markup per language: the proof cards from docs/measured.md and the video section (empty when unset). */
+function rawFor(lang: Lang, shot: Record<string, string>): Record<string, string> {
+  const t = locale(lang);
+  const md = readFileSync(root("docs/measured.md"), "utf8");
+  const { video_src: src, video_poster: poster } = toml.web;
+  const video = src
+    ? `<section class="video" aria-labelledby="video-title"><h2 id="video-title">${escape(t["web.video_title"] ?? "")}</h2>` +
+      `<video controls preload="none" playsinline src="${escape(src)}"${poster ? ` poster="${escape(poster)}"` : ""}></video></section>`
+    : "";
+  return {
+    "build.qr_g2": qrSvg(`${origin}/g2/`),
+    "build.proof_demo": proofCard(md, "H2", "web.proof_demo", t),
+    "build.proof_gram": proofCard(md, "gram-wallet-web", "web.proof_gram", t),
+    "build.video": video,
+    ...Object.fromEntries(SCREENS.map((n) => [`build.shot_${n}`, shot[n] ?? ""])),
+  };
+}
+
 function pages(): Plugin {
   const partial = (name: string): string => readFileSync(here(`partials/${name}.html`), "utf8");
   const build = { "build.sim_command": `npx @evenrealities/evenhub-simulator@${simVersion} ${origin}/g2/` };
-  const raw = { "build.qr_g2": qrSvg(`${origin}/g2/`) };
   return {
     name: "lunas-pages",
     // Partials first, so Vite sees their links; text last, on the built HTML.
     transformIndexHtml: { order: "pre", handler: (html) => includePartials(html, partial) },
     enforce: "post",
     generateBundle(_opts, bundle) {
+      const shot: Record<string, string> = {};
+      for (const n of SCREENS) {
+        const ref = this.emitFile({ type: "asset", name: `lens-${n}.png`, source: readFileSync(root(`docs/screens/${n}.png`)) });
+        shot[n] = `/${this.getFileName(ref)}`;
+      }
       for (const [template, out] of Object.entries(PAGES)) {
         const page = bundle[template];
         if (!page || page.type !== "asset") throw new Error(`lunas-pages: ${template} missing from the bundle`);
@@ -63,7 +90,7 @@ function pages(): Plugin {
         for (const lang of LANGS) {
           const other: Lang = lang === "en" ? "ms" : "en";
           const vars = { ...build, "page.alt_href": PUBLIC_PATH[template]?.[other] ?? "/" };
-          const filled = fillHtml(html, locale(lang), { lang, origin, vars, raw });
+          const filled = fillHtml(html, locale(lang), { lang, origin, vars, raw: rawFor(lang, shot) });
           if (out[lang] === template) page.source = filled;
           else this.emitFile({ type: "asset", fileName: out[lang], source: filled });
         }

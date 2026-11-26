@@ -1,15 +1,27 @@
 /* Browser preview: the lens band uses the Lunas identity (docs/DESIGN.md: lens green only inside lens mockups and this
-   preview); the phone side below keeps the official Even tokens from phone.css, framed as a phone. */
+   preview); the phone side below keeps the official Even tokens from phone.css, framed as a phone. The page is dark end to
+   end like the landing (PRAHANTAR J6), so the phone side always takes Even's dark tokens here, whatever the system theme. */
 :root {
   --lens: #3cfa44;
   --lens-font: "Helvetica Neue", Arial, sans-serif;
-}
-.pv {
   --ink: #0e0f0c;
   --line: #2a2c30;
   --paper: #f4f1ea;
   --dim: #9a9890;
   --amber: #f2b33d;
+  /* Even dark tokens (docs/DESIGN.md, "Phone side inside the Even app"); later in the cascade than phone.css. */
+  --bg: #111111;
+  --surface: #1a1a1a;
+  --text: #ffffff;
+  --muted: #aaaaaa;
+  --danger: #ff8a8a;
+  color-scheme: dark;
+}
+html,
+body {
+  background: var(--ink);
+}
+.pv {
   background: var(--ink);
   color: var(--paper);
 }
@@ -115,7 +127,7 @@
   color: var(--muted);
 }
 .pv-phone .phone {
-  border: 1px solid var(--surface);
+  border: 1px solid var(--line);
   border-radius: 24px;
   overflow: hidden;
 }

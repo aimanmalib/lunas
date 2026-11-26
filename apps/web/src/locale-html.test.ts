@@ -26,7 +26,9 @@ describe("fillHtml", () => {
   it("every marker in every page template exists in both locales", () => {
     const partial = (n: string): string => read(`../partials/${n}.html`);
     const vars = { "build.sim_command": "npx sim", "page.alt_href": "/x" };
-    const raw = { "build.qr_g2": "<svg/>" };
+    const raw = Object.fromEntries(
+      ["qr_g2", "shot_paid", "shot_pick", "shot_waiting", "proof_demo", "proof_gram", "video"].map((k) => [`build.${k}`, "<x/>"]),
+    );
     for (const page of ["index", "privacy", "terms", "pay"]) {
       const html = includePartials(read(`../${page}.html`), partial);
       expect(html, page).not.toMatch(/<!--#/);

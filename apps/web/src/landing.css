@@ -10,7 +10,7 @@
   padding: 24px 20px 48px;
 }
 .copy,
-.lens {
+.hero-lens {
   min-width: 0;
 }
 h1 {
@@ -33,7 +33,7 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 20px;
-  margin: 0 0 32px;
+  margin: 0;
 }
 .note {
   color: var(--muted);
@@ -48,38 +48,26 @@ h1 {
   font-size: 0.9375rem;
   max-width: 34em;
 }
-.lens {
+/* Lens frames: real Even Hub simulator captures (green on transparent), shown on the lens black. */
+.hero-lens,
+.step img {
+  min-width: 0;
+}
+.hero-lens {
   margin: 0;
 }
-.lens__glass {
-  aspect-ratio: 2 / 1;
+.hero-lens img,
+.step img {
+  display: block;
   width: 100%;
   max-width: 576px;
+  height: auto;
+  aspect-ratio: 2 / 1;
   background: #000;
   border: 1px solid var(--line);
   border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4%;
-  font-family: var(--mono);
-  color: var(--lens);
-  container-type: inline-size;
 }
-.lens__paid {
-  font-size: 15cqi;
-  font-weight: 700;
-  line-height: 1;
-  padding: 0.12em 0.35em;
-  border: max(2px, 0.6cqi) solid var(--lens);
-}
-.lens__hint {
-  font-size: 4.2cqi;
-  opacity: 0.55;
-  white-space: nowrap;
-}
-.lens figcaption {
+.hero-lens figcaption {
   margin-top: 12px;
   color: var(--muted);
   font-size: 0.875rem;
@@ -95,7 +83,7 @@ h1 {
   max-width: 1120px;
   width: 100%;
   margin: 0 auto;
-  padding: 16px 20px 64px;
+  padding: 16px 20px 16px;
 }
 .ways h2 {
   margin: 0 0 24px;
@@ -164,5 +152,204 @@ h1 {
 @media (min-width: 880px) {
   .ways__list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Sections after the hero share one column and one rhythm: more space above a heading than below it. */
+.how,
+.proof,
+.video,
+.limits,
+.faq {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 48px 20px 16px;
+}
+.how h2,
+.proof h2,
+.video h2,
+.limits h2,
+.faq h2 {
+  margin: 0 0 24px;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+.steps {
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+}
+.step {
+  counter-increment: step;
+  min-width: 0;
+}
+.step h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 16px 0 8px;
+  font-size: 1.125rem;
+}
+/* The order is the content here (pick, pay, PAID), so the step number stays. */
+.step h3::before {
+  content: counter(step);
+  font: 700 0.875rem/1 var(--mono);
+  color: var(--muted);
+}
+.step p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 40ch;
+}
+.proof__lead {
+  margin: -8px 0 24px;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.proof__cards {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+/* A printed shop receipt (docs/DESIGN.md): monospace figures between dashed rules. */
+.proof__card {
+  min-width: 0;
+  padding: 20px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.proof__card h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.proof__when {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font: 0.8125rem/1.4 var(--mono);
+}
+.rcpt {
+  margin: 0;
+  padding: 12px 0;
+  border-block: 1px dashed var(--muted);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.rcpt div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
+}
+.rcpt dt {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+}
+.rcpt dt::after {
+  content: "";
+  flex: 1 1 auto;
+  border-bottom: 1px dotted var(--line);
+  transform: translateY(-0.3em);
+}
+.rcpt dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+.proof__note {
+  margin: 16px 0 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  max-width: 62ch;
+}
+.txs {
+  width: 100%;
+  border-collapse: collapse;
+  font: 0.875rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.txs th {
+  padding: 8px 8px 8px 0;
+  text-align: left;
+  color: var(--muted);
+  font: 400 0.8125rem/1.4 var(--sans);
+  border-bottom: 1px solid var(--line);
+}
+.txs td {
+  padding: 0 8px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+.txs td:last-child,
+.txs th:last-child {
+  padding-right: 0;
+}
+.txs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  overflow-wrap: anywhere;
+}
+.txs__more summary,
+.faq summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  cursor: pointer;
+  font-weight: 700;
+}
+.txs__more summary {
+  font-size: 0.9375rem;
+}
+.video video {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.limits ul {
+  margin: 0;
+  padding: 0 0 0 1.25em;
+  max-width: 68ch;
+}
+.limits li {
+  margin: 0 0 12px;
+}
+.limits li::marker {
+  color: var(--muted);
+}
+.faq {
+  padding-bottom: 64px;
+}
+.faq details {
+  max-width: 68ch;
+  border-top: 1px solid var(--line);
+}
+.faq details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  padding: 8px 0;
+}
+.faq details p {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+@media (min-width: 720px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .proof__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

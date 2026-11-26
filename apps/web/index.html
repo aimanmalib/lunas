@@ -30,14 +30,40 @@
             <span class="note">{{web.testnet}}</span>
           </p>
         </div>
-        <figure class="lens">
-          <div class="lens__glass" aria-hidden="true">
-            <span class="lens__paid">PAID</span>
-            <span class="lens__hint">{{web.lens_hint}}</span>
-          </div>
-          <figcaption>{{web.lens_label}}</figcaption>
+        <figure class="hero-lens">
+          <img src="{{{build.shot_paid}}}" width="576" height="288" alt="{{web.hero_alt}}" />
+          <figcaption>{{web.hero_caption}}</figcaption>
         </figure>
       </div>
+      <section class="how" aria-labelledby="how-title">
+        <h2 id="how-title">{{web.how_title}}</h2>
+        <ol class="steps">
+          <li class="step">
+            <img src="{{{build.shot_pick}}}" width="576" height="288" alt="{{web.how_1_alt}}" loading="lazy" />
+            <h3>{{web.how_1_title}}</h3>
+            <p>{{web.how_1_text}}</p>
+          </li>
+          <li class="step">
+            <img src="{{{build.shot_waiting}}}" width="576" height="288" alt="{{web.how_2_alt}}" loading="lazy" />
+            <h3>{{web.how_2_title}}</h3>
+            <p>{{web.how_2_text}}</p>
+          </li>
+          <li class="step">
+            <img src="{{{build.shot_paid}}}" width="576" height="288" alt="{{web.how_3_alt}}" loading="lazy" />
+            <h3>{{web.how_3_title}}</h3>
+            <p>{{web.how_3_text}}</p>
+          </li>
+        </ol>
+      </section>
+      <section class="proof" aria-labelledby="proof-title">
+        <h2 id="proof-title">{{web.proof_title}}</h2>
+        <p class="proof__lead">{{web.proof_lead}}</p>
+        <div class="proof__cards">
+{{{build.proof_demo}}}
+{{{build.proof_gram}}}
+        </div>
+      </section>
+{{{build.video}}}
       <section class="ways" aria-labelledby="ways-title">
         <h2 id="ways-title">{{web.try_title}}</h2>
         <div class="ways__list">
@@ -58,6 +84,39 @@
             <div class="qr" role="img" aria-label="{{web.qr_label}}">{{{build.qr_g2}}}</div>
           </article>
         </div>
+      </section>
+      <section class="limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">{{web.limits_title}}</h2>
+        <ul>
+          <li>{{web.limit_1}}</li>
+          <li>{{web.limit_2}}</li>
+          <li>{{web.limit_3}}</li>
+          <li>{{web.limit_4}}</li>
+          <li>{{web.limit_5}}</li>
+        </ul>
+      </section>
+      <section class="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">{{web.faq_title}}</h2>
+        <details>
+          <summary>{{web.faq_1_q}}</summary>
+          <p>{{web.faq_1_a}}</p>
+        </details>
+        <details>
+          <summary>{{web.faq_2_q}}</summary>
+          <p>{{web.faq_2_a}}</p>
+        </details>
+        <details>
+          <summary>{{web.faq_3_q}}</summary>
+          <p>{{web.faq_3_a}}</p>
+        </details>
+        <details>
+          <summary>{{web.faq_4_q}}</summary>
+          <p>{{web.faq_4_a}}</p>
+        </details>
+        <details>
+          <summary>{{web.faq_5_q}}</summary>
+          <p>{{web.faq_5_a}}</p>
+        </details>
       </section>
     </main>
 <!--#footer-->
