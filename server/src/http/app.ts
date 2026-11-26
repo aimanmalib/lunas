@@ -138,7 +138,11 @@ export async function buildApp(o: AppOptions) {
       store,
       messages,
       explorer: (network) => config.networks[network].explorer,
-      send: async (chatId, text) => void (await bot.api.sendMessage(chatId, text, { link_preview_options: { is_disabled: true } })),
+      send: async (chatId, text) => {
+        const sent = await bot.api.sendMessage(chatId, text, { link_preview_options: { is_disabled: true } });
+        // Message id only (never the chat id or the text): the operator's proof that a receipt reached Telegram.
+        app.log.info({ message_id: sent.message_id }, "telegram receipt sent");
+      },
       onError,
     });
   }

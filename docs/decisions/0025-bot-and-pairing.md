@@ -26,3 +26,14 @@ token is in `state/secrets.env` (P3b).
   next state read and start a new demo shop.
 
 Undo: remove the two secrets and restart; every bot surface disappears.
+
+## Going live (P3b, 2026-11-27)
+
+- `scripts/tg-setup.ts` (`secret` · `apply` · `info`) reads the token from `state/secrets.env` inside the process and strips it from
+  any error text. `apply` sends the calls built by `server/src/tg/setup.ts` from config and locales: `setWebhook` (public origin +
+  `/api/tg/webhook`, `secret_token`, `allowed_updates` from config, pending updates dropped), `setMyCommands` (default English,
+  `ms` for Malay clients) and a chat menu button that opens `/preview/` (no wallet button, R3).
+- `pair_shop` joins `lens.menu` now that the bot answers.
+- Each receipt sent logs its Telegram `message_id` only (no chat id, no text), so a live receipt can be proven from the server log.
+
+Undo: `deleteWebhook`, remove `pair_shop` from `lens.menu`, remove the two secrets, redeploy.
