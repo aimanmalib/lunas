@@ -312,9 +312,16 @@ h1 {
   width: 100%;
   max-width: 960px;
   height: auto;
-  background: #000;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
   border: 1px solid var(--line);
   border-radius: 12px;
+}
+.video__note {
+  max-width: 62ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
 }
 .limits ul {
   margin: 0;

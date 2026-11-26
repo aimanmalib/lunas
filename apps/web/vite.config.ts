@@ -15,7 +15,7 @@ const here = (p: string): string => fileURLToPath(new URL(p, import.meta.url));
 const toml = parse(readFileSync(root("config/lunas.toml"), "utf8")) as {
   links: { public_origin: string; contact_email: string };
   data: { demo_retention_days: number };
-  web: { video_src: string; video_poster: string };
+  web: { video_file: string; video_poster: string };
 };
 const origin = toml.links.public_origin.replace(/\/+$/, "");
 // The simulator version is pinned once, in the simulator image; the landing quotes the same pin (as the glasses app does).
@@ -55,10 +55,11 @@ const SCREENS = ["paid", "pick", "waiting"] as const;
 function rawFor(lang: Lang, shot: Record<string, string>): Record<string, string> {
   const t = locale(lang);
   const md = readFileSync(root("docs/measured.md"), "utf8");
-  const { video_src: src, video_poster: poster } = toml.web;
+  const { video: src, poster } = shot;
   const video = src
     ? `<section class="video" aria-labelledby="video-title"><h2 id="video-title">${escape(t["web.video_title"] ?? "")}</h2>` +
-      `<video controls preload="none" playsinline src="${escape(src)}"${poster ? ` poster="${escape(poster)}"` : ""}></video></section>`
+      `<video controls preload="none" playsinline src="${escape(src)}"${poster ? ` poster="${escape(poster)}"` : ""}></video>` +
+      `<p class="video__note">${escape(t["web.video_note"] ?? "")}</p></section>`
     : "";
   return {
     "build.qr_g2": qrSvg(`${origin}/g2/`),
@@ -82,6 +83,12 @@ function pages(): Plugin {
       for (const n of SCREENS) {
         const ref = this.emitFile({ type: "asset", name: `lens-${n}.png`, source: readFileSync(root(`docs/screens/${n}.png`)) });
         shot[n] = `/${this.getFileName(ref)}`;
+      }
+      // The demo video and its poster (config [web]), hashed like the screens; unset = no video section.
+      for (const [key, file] of [["video", toml.web.video_file], ["poster", toml.web.video_poster]] as const) {
+        if (!file) continue;
+        const ref = this.emitFile({ type: "asset", name: file.split("/").pop(), source: readFileSync(root(file)) });
+        shot[key] = `/${this.getFileName(ref)}`;
       }
       for (const [template, out] of Object.entries(PAGES)) {
         const page = bundle[template];

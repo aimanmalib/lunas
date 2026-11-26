@@ -112,10 +112,10 @@ privacy_path = "/privacy"
 html_max_age_s = 0                # HTML and the manifest are always revalidated
 asset_max_age_s = 31536000        # hashed build assets under /assets/ never change
 receipt_s = 300                   # the pay page shows "Paid" with the explorer link this long after the last payment
-# Landing video section (PRAHANTAR J6). Empty = the section is not built at all, so there is never a dead player or link.
-# Set both on P4e to a self-hosted MP4 under apps/web/public/ (e.g. "/video/lunas.mp4") and its poster frame.
-video_src = ""
-video_poster = ""
+# Landing video section (PRAHANTAR J6, P4e). Repo paths; the build emits them as hashed assets under /assets/ (ADR-0034),
+# so a rebuilt video gets a new URL. Empty video_file = the section is not built at all, never a dead player or link.
+video_file = "video/demo.mp4"
+video_poster = "video/poster.jpg"  # first frame of the video (PAID on the simulator lens, labelled)
 
 [web.csp]
 # Content-Security-Policy for every page. 'self' is always included. TON Connect reaches wallet bridges and the wallet

@@ -140,6 +140,7 @@
   "web.proof_col_s": "Seconds",
   "web.proof_col_tx": "Transaction",
   "web.video_title": "The demo on video",
+  "web.video_note": "Narrated in English by an AI clone of the builder's voice, with captions on screen. Lens scenes come from the Even Hub simulator, and each scene says where it was recorded.",
   "web.limits_title": "What it does not do yet",
   "web.limit_1": "Testnet only. Test GRAM has no value, and Lunas sends nothing on mainnet.",
   "web.limit_2": "Not yet tried on physical G2 glasses. The lens images on this page come from the Even Hub simulator.",
