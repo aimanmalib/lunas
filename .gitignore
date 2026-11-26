@@ -12,3 +12,4 @@ node_modules/
 /deploy/CURRENT_TAG
 /deploy/PREVIOUS_TAG
 /deploy/.uptime-state
+__pycache__/
