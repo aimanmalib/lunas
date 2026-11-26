@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chainId, errorKey, inTelegram, payOptions, pickLang, screenOf, shopIdFrom, timeLeft } from "./model.js";
+import { chainId, errorKey, inTelegram, payOptions, pickLang, screenOf, shopIdFrom, showOffline, timeLeft } from "./model.js";
 import type { ChargeView, PublicView } from "./model.js";
 
 const shop = { id: "abc23", name: "Shop", mode: "demo", network: "testnet" } as const;
@@ -75,5 +75,14 @@ describe("small helpers", () => {
     expect(shopIdFrom("/p/a b")).toBeNull();
     expect(errorKey("rate_limited")).toBe("pay.error.rate_limited");
     expect(errorKey("weird")).toBe("pay.error.other");
+  });
+});
+
+describe("showOffline", () => {
+  it("says reconnecting only while there is a shop to reconnect to", () => {
+    expect(showOffline(null, false)).toBe(true);
+    expect(showOffline(view(), false)).toBe(true);
+    expect(showOffline(view(), true)).toBe(false);
+    expect(showOffline("not_found", false)).toBe(false);
   });
 });

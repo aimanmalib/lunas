@@ -5,12 +5,16 @@ For WebKit iPhone 13, Chromium 320 px and Chromium 1280 px:
   → "Paid" on the pay page and PAID on the preview canvas;
   Telegram Mini App (fake Telegram object with initData): Pay with wallet present, demo wallet button NOT in the DOM (R3);
   landing, privacy, terms in EN and BM.
-Fails on horizontal overflow (checked after scrolling), touch targets under 44 px tall, console errors or failed same-origin requests.
+Also opens the pay page of a shop that does not exist: it must say so and must not also say it is reconnecting.
+Fails on horizontal overflow (checked after scrolling), touch targets under 44 px tall (every link, button, label and summary
+except inline links in running text), console errors or failed same-origin requests.
+LUNAS_PAID_WAIT_S (default 60) raises the wait for PAID on a slow testnet.
 External requests are stubbed or blocked, so the check needs no network. Run through ~/ops/autopilot/bin/ujian-pelayar.sh.
 On the real testnet chain (hosted demo) the paid receipt must link to the explorer instead of saying SIMULATED; pass one
 setup name as a third argument to keep a live run small (each run sends one real testnet transfer from the demo wallet).
 Usage: pay_flow.py <base_url> <out_dir> [webkit-iphone13|chromium-320|chromium-1280]"""
 import json
+import os
 import re
 import urllib.request
 import sys
@@ -20,12 +24,17 @@ from playwright.sync_api import sync_playwright
 
 TG_STUB = "window.Telegram = {WebApp: {initData: %s, initDataUnsafe: {user: {language_code: 'en'}}, ready() {}, expand() {}}};"
 STATIC = ["/", "/ms/", "/privacy", "/ms/privacy", "/terms", "/ms/terms"]
-# Controls a finger must hit (WCAG 2.5.5 / Apple HIG 44 pt). Inline links inside running text are exempt.
-TARGETS = "button, [role=button], label[for], nav a, .lang, .primary, .way__link, .phone__link, .pv__brand"
+# Every control a finger must hit (WCAG 2.5.5 / Apple HIG 44 pt). Measured by exclusion, not by an allow-list, so a new
+# control cannot slip past: the only exemption is an inline link inside running text (a, display:inline, within p or li).
+TARGETS = "a[href], button, [role=button], label[for], summary"
 MIN_TARGET_PX = 44
+# Testnet can take minutes when TON Center is slow; override for hosted runs (LUNAS_PAID_WAIT_S).
+PAID_WAIT_S = int(os.environ.get("LUNAS_PAID_WAIT_S", "60"))
 SMALL_TARGETS = """([sel, min]) => [...document.querySelectorAll(sel)].flatMap((el) => {
+  const cs = getComputedStyle(el);
+  if (el.tagName === "A" && cs.display === "inline" && el.closest("p, li")) return [];
   const r = el.getBoundingClientRect();
-  if (!r.width || !r.height || getComputedStyle(el).visibility === "hidden") return [];
+  if (!r.width || !r.height || cs.visibility === "hidden" || cs.display === "none") return [];
   return r.height < min ? [`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`] : [];
 })"""
 
@@ -113,7 +122,7 @@ def main() -> int:
             overflow(pay, "pay open")
             pay.screenshot(path=str(out / f"pay-open-{name}.png"), full_page=True)
             demo.click()
-            pay.wait_for_selector(".paid__stamp", timeout=60000)
+            pay.wait_for_selector(".paid__stamp", timeout=PAID_WAIT_S * 1000)
             receipt = pay.inner_text(".paid")
             if simulated and "SIMULATED" not in receipt:
                 bad.append(f"{name}: fake-chain payment not labelled SIMULATED on the pay page")
@@ -152,6 +161,15 @@ def main() -> int:
                 overflow(page, label)
                 page.screenshot(path=str(out / f"page-{label}-{name}.png"), full_page=True)
                 page.close()
+            # A shop that does not exist: only "does not exist", never "reconnecting" next to it. The 404 is expected here.
+            gone = ctx.new_page()
+            gone.goto(base + "/p/no-such-shop-xyz", wait_until="load")
+            gone.wait_for_selector(".ticket__quiet", timeout=10000)
+            gone.wait_for_timeout(1500)
+            if gone.locator(".ticket__link").count():
+                bad.append(f"{name}: missing shop page also says it is reconnecting")
+            overflow(gone, "pay not found")
+            gone.close()
             ctx.close()
             browser.close()
     print("\n".join(bad) if bad else "pay flow OK: preview → pay page → PAID, no demo button in Telegram, no overflow, no console errors")

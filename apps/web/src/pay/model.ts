@@ -55,6 +55,11 @@ export function screenOf(view: PublicView | null | "not_found", sentFor: string 
   return view.paid ? "paid" : "nothing";
 }
 
+/** The "reconnecting" line only matters while there is a shop to reconnect to; a missing shop is final. */
+export function showOffline(view: PublicView | null | "not_found", link: boolean): boolean {
+  return !link && view !== "not_found";
+}
+
 export interface PayOptions {
   readonly wallet: boolean;
   readonly demo: boolean;

@@ -4,7 +4,7 @@
 import { nanoToGram, t, type Messages } from "@lunas/shared";
 import { useEffect, useState } from "preact/hooks";
 import { demoPay, PayError, watchShop } from "./api.js";
-import { errorKey, payOptions, screenOf, timeLeft, type ChargeView, type Lang, type PublicView } from "./model.js";
+import { errorKey, payOptions, screenOf, showOffline, timeLeft, type ChargeView, type Lang, type PublicView } from "./model.js";
 import { payWithWallet } from "./wallet.js";
 
 export interface PayProps {
@@ -32,7 +32,10 @@ export function PayPage({ shopId, lang, messages: m, inTelegram }: PayProps) {
           setSkew(v.serverTime - Date.now());
           setView(v);
         },
-        onMissing: () => setView("not_found"),
+        onMissing: () => {
+          setView("not_found");
+          setLink(true);
+        },
         onLink: setLink,
       }),
     [shopId],
@@ -72,7 +75,7 @@ export function PayPage({ shopId, lang, messages: m, inTelegram }: PayProps) {
         </a>
       </header>
       <main id="main" class="ticket" aria-live="polite">
-        {!link && <p class="ticket__link">{t(m, "pay.offline")}</p>}
+        {showOffline(view, link) && <p class="ticket__link">{t(m, "pay.offline")}</p>}
         {screen === "loading" && <p class="ticket__quiet">{t(m, "pay.loading")}</p>}
         {screen === "not_found" && <p class="ticket__quiet">{t(m, "pay.not_found")}</p>}
         {v && screen !== "loading" && <p class="ticket__to">{t(m, "pay.to", { shop: v.shop.name })}</p>}
