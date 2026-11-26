@@ -79,6 +79,13 @@ toncenter = "https://toncenter.com/api/v3"
 explorer = "https://tonviewer.com"
 read_only = true
 
+[lens]
+marker_s = 5                 # the WAITING live marker (●○ / ○●) flips this often
+bridge_wait_ms = 1500        # no Even app bridge after this long = show the browser landing instead of the lens app
+stream_offline_after_s = 3   # live connection to the server lost this long = NO CONNECTION on the lens
+today_utc_offset_min = 480   # "today" on READY starts at local midnight for this UTC offset (480 = Malaysia)
+menu = ["new_charge", "cancel_charge", "today_total", "language"]   # glasses menu, in order (pair_shop arrives with the bot)
+
 [links]
 public_origin = "https://lunas.sasateguh.com"
 qr_target = "web"      # web | telegram

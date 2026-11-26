@@ -27,6 +27,14 @@ export function tonCenter(config: LunasConfig, secrets: Secrets): TonCenter {
   });
 }
 
+/** Merchant address used by demo shops on the fake chain (nobody's wallet; nothing is ever sent on a real network). */
+export const FAKE_DEMO_ADDRESS = `0:${"7a".repeat(32)}`;
+
+/** Offline mode: "demo pay" appends a transfer to the fake chain. Every PAID it causes is labelled SIMULATED by the chain. */
+export function fakeDemoPay(chain: FakeChain): DemoPay {
+  return { pay: (to, amountNano, code) => Promise.resolve(chain.send({ to, amountNano, comment: code, final: true })), low: () => false };
+}
+
 export function chainFor(config: LunasConfig, api: TonCenter): Chain {
   if (config.watcher.chain === "fake") return new FakeChain();
   return new TonCenterChain(api, { pageSize: config.watcher.page_size, lookbackMs: config.watcher.lookback_s * 1000 });

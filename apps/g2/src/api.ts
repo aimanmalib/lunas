@@ -1,0 +1,102 @@
+/// <reference lib="dom" />
+// HTTP + SSE client for the Lunas server (PRD §4.10). The device token goes in a header; the read-only stream token in the
+// EventSource URL (EventSource cannot send headers). Nothing here is logged.
+import type { ChargeJson, PaidJson, ReceivedJson, ShopJson, StateJson } from "./wire.js";
+
+export interface Registered {
+  readonly deviceToken: string;
+  readonly streamToken: string;
+  readonly shop: ShopJson;
+}
+
+export type StreamEvent =
+  | { readonly kind: "state"; readonly data: StateJson }
+  | { readonly kind: "charge"; readonly data: ChargeJson }
+  | { readonly kind: "paid"; readonly data: PaidJson }
+  | { readonly kind: "received"; readonly data: ReceivedJson };
+
+export interface StreamHandlers {
+  readonly onOpen: () => void;
+  readonly onEvent: (e: StreamEvent) => void;
+  readonly onError: () => void;
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(`${status} ${code}`);
+  }
+}
+
+export interface Api {
+  register(locale: "en" | "ms"): Promise<Registered>;
+  /** null = the token is unknown to the server (shop purged): register again. */
+  state(deviceToken: string): Promise<StateJson | null>;
+  createCharge(deviceToken: string, amountNano: bigint): Promise<ChargeJson>;
+  cancelCharge(deviceToken: string, id: string): Promise<ChargeJson>;
+  demoPay(shopId: string): Promise<void>;
+  stream(streamToken: string, h: StreamHandlers): () => void;
+}
+
+const KINDS = ["state", "charge", "paid", "received"] as const;
+
+export class HttpApi implements Api {
+  constructor(private readonly origin: string) {}
+
+  private async call<T>(method: string, path: string, token: string | null, body?: unknown): Promise<T> {
+    const headers: Record<string, string> = {};
+    if (token) headers["authorization"] = `Bearer ${token}`;
+    if (body !== undefined) headers["content-type"] = "application/json";
+    const res = await fetch(`${this.origin}${path}`, {
+      method,
+      headers,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const json = (await res.json().catch(() => ({}))) as { error?: string };
+    if (!res.ok) throw new ApiError(res.status, json.error ?? "http_error");
+    return json as T;
+  }
+
+  register(locale: "en" | "ms"): Promise<Registered> {
+    return this.call("POST", "/api/devices", null, { locale });
+  }
+
+  async state(deviceToken: string): Promise<StateJson | null> {
+    try {
+      return await this.call<StateJson>("GET", "/api/state", deviceToken);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) return null;
+      throw e;
+    }
+  }
+
+  createCharge(deviceToken: string, amountNano: bigint): Promise<ChargeJson> {
+    return this.call("POST", "/api/charges", deviceToken, { amountNano: amountNano.toString() });
+  }
+
+  cancelCharge(deviceToken: string, id: string): Promise<ChargeJson> {
+    return this.call("POST", `/api/charges/${encodeURIComponent(id)}/cancel`, deviceToken, {});
+  }
+
+  async demoPay(shopId: string): Promise<void> {
+    await this.call("POST", "/api/demo/pay", null, { shopId });
+  }
+
+  stream(streamToken: string, h: StreamHandlers): () => void {
+    const es = new EventSource(`${this.origin}/api/stream?t=${encodeURIComponent(streamToken)}`);
+    es.onopen = h.onOpen;
+    es.onerror = h.onError;
+    for (const kind of KINDS) {
+      es.addEventListener(kind, (ev) => {
+        try {
+          h.onEvent({ kind, data: JSON.parse((ev as MessageEvent<string>).data) } as StreamEvent);
+        } catch {
+          console.warn("[lunas] bad stream event", kind);
+        }
+      });
+    }
+    return () => es.close();
+  }
+}

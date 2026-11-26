@@ -1,0 +1,42 @@
+// What the lens shows, as data: a text page (4 slots) or the PICK list. Pure, tested without the SDK.
+// Lens rules (docs/DESIGN.md): at most 3 content lines plus 1 hint, main line brightness 4, secondary 2, hint 1,
+// exactly one event-capture container. Text comes from locales/<lang>.json through @lunas/shared, never from code.
+import { lensLines, pickItems, t, type LensLines, type LensState, type LensTextContext, type MenuItem, type Messages } from "@lunas/shared";
+
+export const LENS = { width: 576, height: 288 } as const;
+
+/** Text slots. One layout for every text screen, so most screen changes are in-place text updates. */
+export const SLOTS = [
+  { name: "main", x: 24, y: 36, width: 528, height: 64, brightness: 4, capture: true },
+  { name: "second", x: 24, y: 108, width: 528, height: 48, brightness: 2, capture: false },
+  { name: "third", x: 24, y: 160, width: 528, height: 48, brightness: 2, capture: false },
+  { name: "hint", x: 24, y: 228, width: 528, height: 40, brightness: 1, capture: false },
+] as const;
+
+/** PICK: a firmware list (it scrolls itself and reports the chosen row) above the hint slot. */
+export const LIST = { name: "pick", x: 24, y: 16, width: 528, height: 204, capture: true } as const;
+export const LIST_HINT = { name: "hint", x: 24, y: 228, width: 528, height: 40, brightness: 1 } as const;
+
+/** PAID is framed (PRD §4.4): a border on the main slot. Values are firmware greyscale levels and pixels. */
+export const PAID_FRAME = { borderWidth: 2, borderColor: 15, borderRadius: 6, paddingLength: 6 } as const;
+
+export type LensView =
+  | { readonly layout: "text"; readonly framed: boolean; readonly lines: LensLines }
+  | { readonly layout: "list"; readonly items: readonly string[]; readonly hint: string };
+
+export function lensView(state: LensState, ctx: LensTextContext): LensView {
+  if (state.screen === "PICK") {
+    return { layout: "list", items: pickItems(state, ctx), hint: t(ctx.messages, "screen.pick.hint") };
+  }
+  return { layout: "text", framed: state.screen === "PAID", lines: lensLines(state, ctx) };
+}
+
+/** Same layout = text can be updated in place; a different key = the page is rebuilt (always with the menu). */
+export function layoutKey(view: LensView, menu: readonly string[]): string {
+  const page = view.layout === "list" ? `list:${view.items.join("\u0001")}` : `text:${view.framed ? "framed" : "plain"}`;
+  return `${page}|menu:${menu.join("\u0001")}`;
+}
+
+export function menuLabels(messages: Messages, menu: readonly MenuItem[]): string[] {
+  return menu.map((item) => t(messages, `menu.${item}`));
+}

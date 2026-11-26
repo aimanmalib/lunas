@@ -1,6 +1,6 @@
 // Reads config/lunas.toml (not secret). Values an owner may change live there, not in code (house rule 3).
 import { readFileSync } from "node:fs";
-import { gramToNano } from "@lunas/shared";
+import { MENU_ITEMS, gramToNano } from "@lunas/shared";
 import { parse } from "smol-toml";
 import { z } from "zod";
 
@@ -69,6 +69,13 @@ export const configSchema = z
     }),
     voice: z.object({ model: z.string().min(1), max_seconds: positiveInt, requests_per_minute_per_device: positiveInt }),
     networks: z.object({ testnet: network, mainnet: network.extend({ read_only: z.literal(true) }) }),
+    lens: z.object({
+      marker_s: positiveInt,
+      bridge_wait_ms: positiveInt,
+      stream_offline_after_s: positiveInt,
+      today_utc_offset_min: z.number().int().min(-720).max(840),
+      menu: z.array(z.enum(MENU_ITEMS)).min(1).max(5),
+    }),
     links: z.object({ public_origin: z.url(), qr_target: z.enum(["web", "telegram"]) }),
   })
   .superRefine((c, ctx) => {
@@ -97,4 +104,16 @@ export function parseConfig(toml: string): LunasConfig {
 
 export function loadConfig(path: string): LunasConfig {
   return parseConfig(readFileSync(path, "utf8"));
+}
+
+/** Process overrides for local runs and tests (simulator flow, offline demo). Only these three keys; nothing secret. */
+export function withEnv(config: LunasConfig, env: Readonly<Record<string, string | undefined>>): LunasConfig {
+  const chain = env["LUNAS_CHAIN"];
+  const port = env["LUNAS_PORT"];
+  const host = env["LUNAS_HOST"];
+  return configSchema.parse({
+    ...config,
+    watcher: { ...config.watcher, ...(chain ? { chain } : {}) },
+    server: { ...config.server, ...(port ? { port: Number(port) } : {}), ...(host ? { host } : {}) },
+  });
 }

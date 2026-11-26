@@ -22,3 +22,15 @@ describe("config/lunas.toml", () => {
     expect(() => parseConfig(text.replace('network = "testnet"', 'network = "mainnet"'))).toThrow();
   });
 });
+
+describe("withEnv", () => {
+  it("overrides chain, port and host only, and still validates", async () => {
+    const { withEnv } = await import("./config.js");
+    const c = loadConfig(file.pathname);
+    const o = withEnv(c, { LUNAS_CHAIN: "fake", LUNAS_PORT: "18787", LUNAS_HOST: "127.0.0.1" });
+    expect(o.watcher.chain).toBe("fake");
+    expect(o.server).toMatchObject({ port: 18787, host: "127.0.0.1" });
+    expect(withEnv(c, {})).toEqual(c);
+    expect(() => withEnv(c, { LUNAS_CHAIN: "mainnet" })).toThrow();
+  });
+});

@@ -5,15 +5,16 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { nanoToGram } from "@lunas/shared";
 import { canonicalAddress } from "./address.js";
-import { loadConfig } from "./config.js";
+import { loadConfig, withEnv } from "./config.js";
 import { openDb } from "./db/schema.js";
 import { Store } from "./db/store.js";
-import { chainFor, demoFor, tonCenter } from "./demo/setup.js";
+import { FakeChain } from "./chain/fake.js";
+import { FAKE_DEMO_ADDRESS, chainFor, demoFor, fakeDemoPay, tonCenter } from "./demo/setup.js";
 import { buildApp } from "./http/app.js";
 import { readSecrets, secretsPath } from "./secrets.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const config = loadConfig(process.env["LUNAS_CONFIG"] ?? resolve(root, "config/lunas.toml"));
+const config = withEnv(loadConfig(process.env["LUNAS_CONFIG"] ?? resolve(root, "config/lunas.toml")), process.env);
 const secrets = readSecrets(secretsPath(root));
 const dbPath = process.env["LUNAS_DB"] ?? resolve(root, "data/lunas.db");
 mkdirSync(dirname(dbPath), { recursive: true });
@@ -36,8 +37,8 @@ const { app, watcher } = await buildApp({
   config,
   store,
   chain,
-  demoAddress: override ? canonicalAddress(override) : (demo?.merchantAddress ?? null),
-  demoPay: demo?.pay ?? null,
+  demoAddress: override ? canonicalAddress(override) : (demo?.merchantAddress ?? (chain instanceof FakeChain ? FAKE_DEMO_ADDRESS : null)),
+  demoPay: demo?.pay ?? (chain instanceof FakeChain ? fakeDemoPay(chain) : null),
   onWatcherError: (e) => app.log.warn({ err: e }, "watcher poll failed"),
   logger: {
     level: "info",

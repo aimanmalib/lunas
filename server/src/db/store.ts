@@ -319,6 +319,14 @@ export class Store {
     return r ? toPayment(r) : null;
   }
 
+  /** Paid charges closed since `since` (ms): the READY line "today N · total". */
+  paidSince(shopId: string, since: number): { count: number; totalNano: bigint } {
+    const rows = this.db
+      .prepare(`SELECT amount_nano FROM charges WHERE shop_id = ? AND status = 'paid' AND closed_at >= ?`)
+      .all(shopId, since) as { amount_nano: string }[];
+    return { count: rows.length, totalNano: rows.reduce((sum, r) => sum + BigInt(r.amount_nano), 0n) };
+  }
+
   logEvent(shopId: string | null, kind: string, data: unknown, at: number): void {
     this.db.prepare(`INSERT INTO events (shop_id, kind, data, at) VALUES (?, ?, ?, ?)`).run(shopId, kind, JSON.stringify(data), at);
   }

@@ -33,13 +33,22 @@ export function stateView(ctx: Ctx, shop: Shop) {
   const { store, now, chain, config } = ctx;
   const charge = store.openCharge(shop.id) ?? store.latestCharge(shop.id);
   const last = store.lastPaid(shop.id);
+  const today = store.paidSince(shop.id, dayStart(now(), config.lens.today_utc_offset_min));
   return {
     shop: shopPublicView(shop),
     presets: store.presets(shop.id).map(presetView),
     charge: charge ? chargeView(charge, now()) : null,
     lastPaid: last ? paymentView(last, chain.simulated) : null,
+    today: { count: today.count, totalNano: today.totalNano.toString() },
     chain: { name: chain.name, simulated: chain.simulated, online: ctx.chainOnline() },
     settings: { ttlS: config.charge.ttl_s, paidHoldS: config.charge.paid_hold_s },
     serverTime: now(),
   };
+}
+
+/** Start of the merchant's day (ms) for a fixed UTC offset in minutes (config lens.today_utc_offset_min). */
+export function dayStart(now: number, offsetMin: number): number {
+  const shift = offsetMin * 60_000;
+  const day = 86_400_000;
+  return Math.floor((now + shift) / day) * day - shift;
 }

@@ -15,3 +15,6 @@ One line per working session. Newest last.
 - 2026-11-26: TON Center testnet watcher (rate budget, 429 retry, backoff, offline), demo pay from a real testnet wallet with
   sweep and low-balance guard, matcher refuses transfers older than the charge; H2 n = 10 measured into `docs/measured.md`;
   `apps/g2/app.json` checked against the Even Hub CLI schema (network whitelisted to the public origin only).
+- 2026-11-26: full glasses app: lens loop over the server stream (READY, PICK list, WAITING, PAID framed, SHORT, EXPIRED,
+  NO CONNECTION, cancel), glasses menu, phone side (lens mirror, simulate a customer, auto-pay, pay page QR, EN/BM), browser
+  landing; offline demo pay on the fake chain; simulator flow READY to PAID passes against a local server, H4 2 inputs.

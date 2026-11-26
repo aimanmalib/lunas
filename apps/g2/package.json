@@ -10,7 +10,8 @@
     "dev": "vite"
   },
   "dependencies": {
-    "@evenrealities/even_hub_sdk": "0.0.16"
+    "@evenrealities/even_hub_sdk": "0.0.16",
+    "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "smol-toml": "1.9.1",
