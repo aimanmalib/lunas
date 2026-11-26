@@ -30,7 +30,7 @@ two facts were measured:
   address, the amount, and the code as the comment"; the receipt line is replaced by "The lens goes back to ready, and today's total
   goes up" (shown in the same recording). No "scans the code".
 - `tests/unit/video-film.test.ts` ties the on-screen and spoken numbers (30/30, median, p90, Gram Wallet 3 of 3, 3.1 s, 5 of 5) to
-  `docs/measured.md` and rejects originality claims, "TON Connect", "SIMULATED", "say amount" and "mainnet" in the film text.
+  `docs/measured.md` and rejects originality claims, "TON Connect", "SIMULATED", the hint for the unbuilt voice input and "mainnet" in the film text.
 - Committed: sources, generated `index.html`, footage cuts in `video/assets/`, voice files in `video/work/suara/`, `video/demo.mp4`,
   `video/JANA.json`. Not committed: the raw J1 recording (`dalaman/`), lens frame dumps (`video/work/lens/`), raw render (`video/out/`).
 
