@@ -17,6 +17,7 @@ import type { DemoPay } from "./demo.js";
 import { Window } from "./limits.js";
 import { pages } from "./pages.js";
 import type { PageRoots } from "./pages.js";
+import { publicRoutes } from "./public.js";
 import { routes } from "./routes.js";
 import { sse } from "./sse.js";
 
@@ -114,6 +115,7 @@ export async function buildApp(o: AppOptions) {
   await app.register(rateLimit, { max: config.server.rate_per_minute_ip, timeWindow: 60_000, keyGenerator: (req) => req.ip });
   routes(app, ctx);
   demoRoutes(app, ctx);
+  publicRoutes(app, ctx);
   sse(app, ctx);
   if (o.pages) await pages(app, config, o.pages);
   app.addHook("onClose", (_app, done) => {

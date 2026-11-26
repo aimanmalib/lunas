@@ -13,6 +13,8 @@ const gram = z.string().refine((s) => {
   }
 }, "must be a decimal GRAM amount like 0.05");
 const positiveInt = z.number().int().positive();
+// One CSP source: a scheme (`https:`, `data:`) or an https origin. No quotes, spaces or semicolons can reach the header.
+const cspSource = z.string().regex(/^(?:[a-z]+:|https:\/\/[a-z0-9.*-]+(?::\d+)?)$/, "a CSP scheme or https origin");
 const sitePath = z.string().regex(/^\/[a-z0-9./-]*$/, "a site path starting with /");
 const network = z.object({ toncenter: z.url(), explorer: z.url(), read_only: z.boolean().default(false) });
 
@@ -77,13 +79,20 @@ export const configSchema = z
       today_utc_offset_min: z.number().int().min(-720).max(840),
       menu: z.array(z.enum(MENU_ITEMS)).min(1).max(5),
     }),
-    links: z.object({ public_origin: z.url(), qr_target: z.enum(["web", "telegram"]) }),
+    links: z.object({ public_origin: z.url(), qr_target: z.enum(["web", "telegram"]), contact_email: z.email() }),
     web: z.object({
       icon_path: sitePath,
       terms_path: sitePath,
       privacy_path: sitePath,
       html_max_age_s: z.number().int().min(0),
       asset_max_age_s: z.number().int().min(0),
+      receipt_s: positiveInt,
+      csp: z.object({
+        script_src: z.array(cspSource),
+        connect_src: z.array(cspSource),
+        img_src: z.array(cspSource),
+        frame_ancestors: z.array(cspSource),
+      }),
     }),
   })
   .superRefine((c, ctx) => {

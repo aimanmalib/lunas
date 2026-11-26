@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { config, harness } from "../testing/harness.js";
-import { tonConnectManifest } from "./pages.js";
+import { pageCsp, tonConnectManifest } from "./pages.js";
 
 // Fixture builds in a temp dir: the real dist folders are build output and do not exist in a clean clone.
 const dir = mkdtempSync(join(tmpdir(), "lunas-pages-"));
@@ -15,6 +15,12 @@ writeFileSync(join(web, "index.html"), "<!doctype html><title>web fixture</title
 writeFileSync(join(web, "assets", "a-123.js"), "export {}");
 writeFileSync(join(web, "ms", "index.html"), "<!doctype html><title>ms fixture</title>");
 writeFileSync(join(g2, "index.html"), "<!doctype html><title>g2 fixture</title>");
+writeFileSync(join(web, "pay.html"), "<!doctype html><title>pay fixture</title>");
+writeFileSync(join(g2, "preview.html"), "<!doctype html><title>preview fixture</title>");
+for (const page of ["privacy", "terms"]) {
+  writeFileSync(join(web, `${page}.html`), `<!doctype html><title>${page} en fixture</title>`);
+  writeFileSync(join(web, "ms", `${page}.html`), `<!doctype html><title>${page} ms fixture</title>`);
+}
 
 async function withPages(roots = { web, g2, appName: "Fixture" }) {
   const h = await harness({ pages: roots });
@@ -45,6 +51,35 @@ describe("pages on the public origin", () => {
     }
   });
 
+  it("serves the pay shell, preview, privacy and terms behind clean paths, all with the page CSP", async () => {
+    const h = await withPages();
+    try {
+      const expected: Record<string, string> = {
+        "/p/abc23": "pay fixture",
+        "/preview/": "preview fixture",
+        "/preview/abc23": "preview fixture",
+        "/privacy": "privacy en fixture",
+        "/terms": "terms en fixture",
+        "/ms/privacy": "privacy ms fixture",
+        "/ms/terms": "terms ms fixture",
+      };
+      for (const [url, text] of Object.entries(expected)) {
+        const res = await h.app.inject({ url });
+        expect(res.statusCode, url).toBe(200);
+        expect(res.body, url).toContain(text);
+        expect(res.headers["content-type"], url).toMatch(/text\/html/);
+        expect(res.headers["content-security-policy"], url).toBe(pageCsp(config));
+        expect(res.headers["cache-control"], url).toMatch(/no-cache/);
+      }
+      expect((await h.app.inject({ url: "/preview" })).headers.location).toBe("/preview/");
+      expect((await h.app.inject({ url: "/" })).headers["content-security-policy"]).toBe(pageCsp(config));
+      // The API is not a page: no page CSP on JSON.
+      expect((await h.app.inject({ url: "/api/health" })).headers["content-security-policy"]).toBeUndefined();
+    } finally {
+      await h.app.close();
+    }
+  });
+
   it("starts without builds (API only) and still answers the manifest", async () => {
     const h = await withPages({ web: join(dir, "missing-web"), g2: join(dir, "missing-g2"), appName: "Fixture" });
     try {
@@ -55,6 +90,17 @@ describe("pages on the public origin", () => {
     } finally {
       await h.app.close();
     }
+  });
+});
+
+describe("pageCsp", () => {
+  it("allows only its own origin by default and adds the configured sources", () => {
+    const csp = pageCsp(config);
+    expect(csp).toMatch(/default-src 'self'/);
+    expect(csp).toMatch(/object-src 'none'/);
+    expect(csp).toMatch(/frame-ancestors 'self'/);
+    for (const src of config.web.csp.script_src) expect(csp).toContain(src);
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
   });
 });
 

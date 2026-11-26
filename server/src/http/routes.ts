@@ -115,13 +115,6 @@ export function routes(app: FastifyInstance, ctx: Ctx): void {
     return reply.code(202).send({ messageHash });
   });
 
-  app.get("/api/shops/:id/public", (req, reply) => {
-    const shop = store.shop(byId.parse(req.params).id);
-    if (!shop) return reply.code(404).send({ error: "not_found" });
-    const open = store.openCharge(shop.id);
-    return { shop: shopPublicView(shop), charge: open ? chargeView(open, now()) : null, simulated: ctx.chain.simulated };
-  });
-
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof z.ZodError) return reply.code(400).send({ error: "invalid", issues: err.issues.map((i) => i.message) });
     if (err instanceof ChargeError) return reply.code(err.status).send({ error: err.code });
