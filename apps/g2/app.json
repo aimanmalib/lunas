@@ -1,0 +1,16 @@
+{
+  "package_id": "com.sasateguh.lunas",
+  "edition": "202601",
+  "name": "Lunas",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Reads your shop's charges and payment confirmations from the Lunas server.",
+      "whitelist": ["https://lunas.sasateguh.com"]
+    }
+  ],
+  "supported_languages": ["en"]
+}

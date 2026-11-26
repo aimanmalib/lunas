@@ -13,4 +13,5 @@ One line per working session. Newest last.
 - 2026-11-26: server core on a fake chain: Fastify + SQLite (WAL), devices with hashed tokens, charges with codes unique per
   address enforced by the database, matcher applied in one transaction, SSE `paid` labelled simulated, late-payment window.
 - 2026-11-26: TON Center testnet watcher (rate budget, 429 retry, backoff, offline), demo pay from a real testnet wallet with
-  sweep and low-balance guard, matcher refuses transfers older than the charge; H2 n = 10 measured into `docs/measured.md`.
+  sweep and low-balance guard, matcher refuses transfers older than the charge; H2 n = 10 measured into `docs/measured.md`;
+  `apps/g2/app.json` checked against the Even Hub CLI schema (network whitelisted to the public origin only).
