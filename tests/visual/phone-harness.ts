@@ -18,6 +18,7 @@ const settings: Settings = {
   streamOfflineAfterS: 3,
   menu: ["new_charge", "cancel_charge", "today_total", "language"],
   autoPayDelayS: 3,
+  voice: false,
   voiceMaxS: 5,
   simulatorPackage: "@evenrealities/evenhub-simulator@0.9.5",
 };

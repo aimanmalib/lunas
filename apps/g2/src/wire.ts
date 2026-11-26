@@ -85,8 +85,8 @@ export function presetOrder(presets: readonly PresetJson[]): bigint[] {
   return orderPresets(presets.map((p) => BigInt(p.amountNano)), last ? BigInt(last.amountNano) : null);
 }
 
-export function paymentView(p: PaymentJson, seconds: number | undefined): PaymentView {
-  return { amountNano: BigInt(p.amountNano), from: p.from, simulated: p.simulated, ...(seconds === undefined ? {} : { seconds }) };
+export function paymentView(p: PaymentJson): PaymentView {
+  return { amountNano: BigInt(p.amountNano), from: p.from, simulated: p.simulated };
 }
 
 /**
@@ -100,7 +100,7 @@ export function stateEvents(s: StateJson, openId: string | null): LensEvent[] {
   const c = s.charge;
   if (c === null) return openId === null ? events : [...events, { type: "cancelled" }];
   if (c.status === "paid" && c.id === openId && s.lastPaid?.chargeId === c.id) {
-    return [...events, { type: "paid", payment: paymentView(s.lastPaid, undefined) }];
+    return [...events, { type: "paid", payment: paymentView(s.lastPaid) }];
   }
   if (c.status !== "open" && c.id !== openId) return events;
   return [...events, ...chargeEvents(c)];

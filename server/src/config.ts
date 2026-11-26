@@ -70,7 +70,7 @@ export const configSchema = z
         presets: z.array(z.object({ label_key: z.string().min(1), amount: gram })).min(1),
       }),
     }),
-    voice: z.object({ model: z.string().min(1), max_seconds: positiveInt, requests_per_minute_per_device: positiveInt }),
+    voice: z.object({ enabled: z.boolean(), model: z.string().min(1), max_seconds: positiveInt, requests_per_minute_per_device: positiveInt }),
     networks: z.object({ testnet: network, mainnet: network.extend({ read_only: z.literal(true) }) }),
     lens: z.object({
       marker_s: positiveInt,

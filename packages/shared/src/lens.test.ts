@@ -10,7 +10,7 @@ const B = 30_000_000n;
 const C = 50_000_000n;
 const NOW = 1_795_800_000_000;
 const charge = { code: "L7K2", amountNano: C, receivedNano: 0n, expiresAt: NOW + 161_000 };
-const payment = { amountNano: C, from: "0QAgItgd3MmIoJA9kFFCiN-ApR0JIXW5ZHallCy3y2pTKZhK", seconds: 1.8, simulated: false };
+const payment = { amountNano: C, from: "0QAgItgd3MmIoJA9kFFCiN-ApR0JIXW5ZHallCy3y2pTKZhK", simulated: false };
 
 function run(events: readonly LensEvent[], start: LensState = initialLens([A, B, C])): { state: LensState; effects: Effect[] } {
   let state = start;
@@ -43,24 +43,33 @@ describe("reduceLens", () => {
     expect(orderPresets([A, B, C], null)).toEqual([A, B, C]);
   });
 
-  it("PICK scrolls within the list; the last row is Say amount and starts listening", () => {
-    const { state, effects } = run([{ type: "scroll", step: -1 }, { type: "scroll", step: 1 }, { type: "scroll", step: 1 }, { type: "scroll", step: 1 }, { type: "scroll", step: 1 }, { type: "tap" }], at("PICK"));
+  it("voice off (default): hold does nothing, PICK stops at the last preset, no row starts listening (ADR-0024)", () => {
+    expect(run([{ type: "hold" }], at("READY"))).toEqual({ state: at("READY"), effects: [] });
+    const down = Array.from({ length: 6 }, () => ({ type: "scroll", step: 1 }) as const);
+    const end = run(down, at("PICK"));
+    expect(end.state.pick).toBe(2);
+    expect(run([{ type: "tap" }], end.state).effects).toEqual([{ type: "create_charge", amountNano: C }]);
+    expect(run([{ type: "select", index: 3 }], at("PICK"))).toEqual({ state: at("PICK"), effects: [] });
+  });
+
+  it("voice on: PICK scrolls within the list; the last row is Say amount and starts listening", () => {
+    const { state, effects } = run([{ type: "scroll", step: -1 }, { type: "scroll", step: 1 }, { type: "scroll", step: 1 }, { type: "scroll", step: 1 }, { type: "scroll", step: 1 }, { type: "tap" }], at("PICK", { voice: true }));
     expect(state.screen).toBe("LISTEN");
     expect(effects).toEqual([{ type: "start_listen" }]);
     expect(run([{ type: "select", index: 1 }], at("PICK")).effects).toEqual([{ type: "create_charge", amountNano: B }]);
     expect(run([{ type: "double_tap" }], at("PICK")).state.screen).toBe("READY");
   });
 
-  it("voice always goes through CONFIRM; a failed parse never charges", () => {
-    const heard = run([{ type: "hold" }, { type: "voice", amountNano: C }], at("READY"));
+  it("voice on: always goes through CONFIRM; a failed parse never charges", () => {
+    const heard = run([{ type: "hold" }, { type: "voice", amountNano: C }], at("READY", { voice: true }));
     expect(heard.state).toMatchObject({ screen: "CONFIRM", pending: C });
     expect(heard.effects.some((e) => e.type === "create_charge")).toBe(false);
     expect(run([{ type: "tap" }], heard.state).effects).toEqual([{ type: "create_charge", amountNano: C }]);
     expect(run([{ type: "swipe" }], heard.state).state.screen).toBe("READY");
 
-    const missed = run([{ type: "hold" }, { type: "voice", amountNano: null }, { type: "tap" }, { type: "tap" }], at("READY"));
+    const missed = run([{ type: "hold" }, { type: "voice", amountNano: null }, { type: "tap" }, { type: "tap" }], at("READY", { voice: true }));
     expect(missed.effects.filter((e) => e.type === "create_charge")).toEqual([{ type: "create_charge", amountNano: A }]);
-    expect(run([{ type: "hold" }, { type: "voice", amountNano: null }], at("READY")).state).toMatchObject({ screen: "LISTEN", listenFailed: true });
+    expect(run([{ type: "hold" }, { type: "voice", amountNano: null }], at("READY", { voice: true })).state).toMatchObject({ screen: "LISTEN", listenFailed: true });
   });
 
   it("WAITING → SEEN → PAID → READY after the hold, or on tap", () => {
@@ -159,13 +168,15 @@ describe("lens text", () => {
       main: "READY",
       second: "Fixture Shop · testnet",
       third: "today 14 · 1.26 test GRAM",
-      hint: "tap: charge · hold: say amount",
+      hint: "tap: charge",
     });
+    expect(lensLines(at("READY", { voice: true }), c).hint).toBe("tap: charge · hold: say amount");
     expect(lensLines(at("WAITING", { charge }), c)).toMatchObject({ main: "WAITING 0.05 test GRAM", second: "code L7K2 · 2:41", third: GLYPH.markerA });
     expect(lensLines(at("WAITING", { charge }), ctx(en, { tick: 1 })).third).toBe(GLYPH.markerB);
-    expect(lensLines(at("PAID", { payment }), c)).toMatchObject({ main: "■ PAID 0.05 test GRAM", second: "from 0Q…KZhK · 1.8 s" });
+    expect(lensLines(at("PAID", { payment }), c)).toMatchObject({ main: "■ PAID 0.05 test GRAM", second: "from 0Q…KZhK" });
     expect(lensLines(at("SHORT", { charge: { ...charge, receivedNano: B } }), c)).toMatchObject({ main: "SHORT 0.03 of 0.05", second: "ask for 0.02 more" });
-    expect(pickItems(at("PICK"), c)).toEqual(["Item A · 0.02 test GRAM", "Item B · 0.03 test GRAM", "Item C · 0.05 test GRAM", "Say amount"]);
+    expect(pickItems(at("PICK"), c)).toEqual(["Item A · 0.02 test GRAM", "Item B · 0.03 test GRAM", "Item C · 0.05 test GRAM"]);
+    expect(pickItems(at("PICK", { voice: true }), c).at(-1)).toBe("Say amount");
   });
 
   it("labels simulated payments SIMULATED and mainnet amounts plain GRAM", () => {
@@ -173,6 +184,15 @@ describe("lens text", () => {
     expect(lensLines(at("PAID", { payment: { ...payment, simulated: true } }), ctx(ms)).second).toMatch(/^SIMULASI · /);
     expect(lensLines(at("RECEIVED", { payment }), ctx(en, { network: "mainnet" })).main).toBe("RECEIVED 0.05 GRAM");
   });
+
+  for (const [lang, messages] of [["en", en], ["ms", ms]] as const) {
+    it(`${lang}: voice off = no speaking hint on any screen or PICK row; PAID carries no seconds figure (ADR-0024)`, () => {
+      const speak = [messages["screen.pick.say_amount"], messages["screen.ready.hint_voice"]];
+      const shown = [...ALL.filter((s) => s.screen !== "LISTEN").flatMap((s) => Object.values(lensLines(s, ctx(messages)))), ...pickItems(at("PICK"), ctx(messages))];
+      for (const line of shown) for (const w of speak) expect(line).not.toContain(w);
+      for (const p of [payment, { ...payment, simulated: true }]) expect(lensLines(at("PAID", { payment: p }), ctx(messages)).second).not.toMatch(/\d(\.\d)? s\b|–/);
+    });
+  }
 
   it("formats the countdown and the sender", () => {
     expect(clock(161)).toBe("2:41");

@@ -57,7 +57,7 @@ export interface ControllerDeps {
 const ARMED = new Set(["WAITING", "SEEN", "SHORT", "CANCEL"]);
 
 export class Controller {
-  private state: LensState = initialLens();
+  private state: LensState;
   private prefs: Prefs | null = null;
   private language: Language;
   private shop: ShopJson | null = null;
@@ -80,6 +80,7 @@ export class Controller {
 
   constructor(private readonly d: ControllerDeps) {
     this.language = d.defaultLanguage;
+    this.state = initialLens([], d.settings.voice);
     this.log = d.log ?? ((l) => console.info(l));
   }
 
@@ -200,16 +201,13 @@ export class Controller {
         return;
       case "paid": {
         if (e.data.charge.id !== this.chargeId) return;
-        const sent = this.sentAt.get(e.data.charge.id);
-        const now = this.d.clock.now();
-        const seconds = sent !== undefined ? (now - sent) / 1000 : Math.max(0, (now + this.clockSkew - e.data.payment.at) / 1000);
         this.chargeId = null;
-        this.dispatch({ type: "paid", payment: paymentView(e.data.payment, seconds) });
+        this.dispatch({ type: "paid", payment: paymentView(e.data.payment) });
         void this.refreshToday();
         return;
       }
       case "received":
-        this.dispatch({ type: "received", payment: paymentView(e.data.payment, undefined) });
+        this.dispatch({ type: "received", payment: paymentView(e.data.payment) });
         return;
     }
   }

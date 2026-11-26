@@ -11,6 +11,8 @@ export interface Settings {
   readonly streamOfflineAfterS: number;
   readonly menu: readonly MenuItem[];
   readonly autoPayDelayS: number;
+  /** Hold-to-speak and the "Say amount" row; off until voice input exists (ADR-0024). */
+  readonly voice: boolean;
   readonly voiceMaxS: number;
   readonly simulatorPackage: string;
 }
@@ -30,6 +32,7 @@ export function parseSettings(raw: unknown): Settings {
   if (!Array.isArray(menu) || menu.length === 0 || menu.length > 5 || !menu.every((m) => (MENU_ITEMS as readonly unknown[]).includes(m))) {
     fail("menu");
   }
+  if (typeof r["voice"] !== "boolean") fail("voice");
   if (typeof r["simulatorPackage"] !== "string" || r["simulatorPackage"] === "") fail("simulatorPackage");
   return r as unknown as Settings;
 }
@@ -49,6 +52,7 @@ export function settingsFromToml(toml: Record<string, unknown>, apiOverride: str
     streamOfflineAfterS: lens["stream_offline_after_s"],
     menu: lens["menu"],
     autoPayDelayS: demo["auto_pay_delay_s"],
+    voice: voice["enabled"],
     voiceMaxS: voice["max_seconds"],
     simulatorPackage,
   });

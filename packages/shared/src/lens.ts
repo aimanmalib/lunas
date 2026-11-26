@@ -18,8 +18,6 @@ export interface OpenChargeView {
 export interface PaymentView {
   readonly amountNano: bigint;
   readonly from: string;
-  /** Seconds from the transfer being sent to PAID; absent for RECEIVED. */
-  readonly seconds?: number;
   readonly simulated: boolean;
 }
 
@@ -27,13 +25,15 @@ export interface LensState {
   readonly screen: Screen;
   /** Preset amounts in list order (last used first, PRD §4.4 smart default). */
   readonly presets: readonly bigint[];
-  /** Selected row in PICK; presets.length = "Say amount". */
+  /** Selected row in PICK; presets.length = "Say amount" when voice is on. */
   readonly pick: number;
   readonly pending: bigint | null;
   readonly charge: OpenChargeView | null;
   readonly payment: PaymentView | null;
   readonly pairCode: string | null;
   readonly listenFailed: boolean;
+  /** Voice input built and switched on (config [voice] enabled). Off = no hold-to-speak, no "Say amount" row (ADR-0024). */
+  readonly voice: boolean;
 }
 
 export type LensEvent =
@@ -67,8 +67,8 @@ export interface Step {
   readonly effects: readonly Effect[];
 }
 
-export function initialLens(presets: readonly bigint[] = []): LensState {
-  return { screen: "BOOT", presets, pick: 0, pending: null, charge: null, payment: null, pairCode: null, listenFailed: false };
+export function initialLens(presets: readonly bigint[] = [], voice = false): LensState {
+  return { screen: "BOOT", presets, pick: 0, pending: null, charge: null, payment: null, pairCode: null, listenFailed: false, voice };
 }
 
 /** Put the last used amount first, keep the rest in configured order (PRD §4.4: repeat sale = tap, tap). */
@@ -136,9 +136,13 @@ function menu(s: LensState, item: MenuItem): Step {
   }
 }
 
+/** Last selectable PICK row: the presets, plus "Say amount" only when voice is on. */
+const lastPickRow = (s: LensState): number => Math.max(0, s.presets.length - (s.voice ? 0 : 1));
+
 function confirmPick(s: LensState, index: number): Step {
   const amount = s.presets[index];
   if (amount !== undefined) return go(s, { pick: index }, { type: "create_charge", amountNano: amount });
+  if (!s.voice) return stay(s);
   return go(s, { screen: "LISTEN", pick: index, listenFailed: false }, { type: "start_listen" });
 }
 
@@ -148,10 +152,10 @@ function input(s: LensState, e: LensEvent): Step {
   switch (s.screen) {
     case "READY":
       if (type === "tap") return go(s, { screen: "PICK", pick: 0 });
-      if (type === "hold") return go(s, { screen: "LISTEN", listenFailed: false }, { type: "start_listen" });
+      if (type === "hold" && s.voice) return go(s, { screen: "LISTEN", listenFailed: false }, { type: "start_listen" });
       return type === "double_tap" ? { state: s, effects: [{ type: "exit_dialog" }] } : stay(s);
     case "PICK":
-      if (type === "scroll") return go(s, { pick: Math.min(Math.max(s.pick + e.step, 0), s.presets.length) });
+      if (type === "scroll") return go(s, { pick: Math.min(Math.max(s.pick + e.step, 0), lastPickRow(s)) });
       if (type === "select") return confirmPick(s, e.index);
       if (type === "tap") return confirmPick(s, s.pick);
       return type === "double_tap" ? ready(s) : stay(s);

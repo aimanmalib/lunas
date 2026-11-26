@@ -16,11 +16,12 @@ const settings: Settings = {
   streamOfflineAfterS: 3,
   menu: ["new_charge", "cancel_charge", "today_total", "language"],
   autoPayDelayS: 3,
+  voice: false,
   voiceMaxS: 5,
   simulatorPackage: "sim@1",
 };
 
-async function boot(o: { kv?: MemoryKv; autoPay?: boolean } = {}) {
+async function boot(o: { kv?: MemoryKv; autoPay?: boolean; voice?: boolean } = {}) {
   const clock = new ManualClock();
   const display = new FakeDisplay();
   const api = new FakeApi(clock);
@@ -30,7 +31,7 @@ async function boot(o: { kv?: MemoryKv; autoPay?: boolean } = {}) {
     display,
     api,
     prefs: new PrefsStore([kv]),
-    settings,
+    settings: { ...settings, voice: o.voice ?? settings.voice },
     messages: { en, ms },
     clock,
     defaultLanguage: "en",
@@ -82,7 +83,7 @@ describe("Controller", () => {
     expect(t.lines).toContain("[lunas] screen=WAITING");
   });
 
-  it("auto-pays a demo charge after the configured delay, once, and shows PAID with the seconds since sending", async () => {
+  it("auto-pays a demo charge after the configured delay, once, and shows PAID without a latency figure (ADR-0024)", async () => {
     const t = await boot();
     t.display.press(tap);
     t.display.press(listTap(0));
@@ -104,7 +105,7 @@ describe("Controller", () => {
     const v = t.display.last();
     expect(v?.layout === "text" && v.framed).toBe(true);
     expect(main(t.display)).toContain("PAID 0.02");
-    expect(v?.layout === "text" && v.lines.second).toContain("2.5 s");
+    expect(v?.layout === "text" && v.lines.second).not.toMatch(/\d s\b/);
     expect(v?.layout === "text" && v.lines.second).toContain("SIMULATED");
     t.clock.advance(8000);
     await t.flush();
@@ -181,8 +182,19 @@ describe("Controller", () => {
     expect(t.api.demoPays).toBe(1);
   });
 
-  it("ends LISTEN honestly while voice is not built: Didn't catch that, then tap goes to PICK", async () => {
+  it("with voice off (config default) a long press does nothing and no lens line mentions speaking", async () => {
     const t = await boot();
+    const ready = t.display.last();
+    expect(ready?.layout === "text" && ready.lines.hint).toBe(en["screen.ready.hint"]);
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
+    expect(t.app.snapshot().screen).toBe("READY");
+    t.display.press(tap);
+    const pick = t.display.last();
+    expect(pick?.layout === "list" && pick.items).not.toContain(en["screen.pick.say_amount"]);
+  });
+
+  it("with voice on, LISTEN ends honestly until speech input exists: Didn't catch that, then tap goes to PICK", async () => {
+    const t = await boot({ voice: true });
     t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
     expect(t.app.snapshot().screen).toBe("LISTEN");
     t.clock.advance(settings.voiceMaxS * 1000);

@@ -16,7 +16,7 @@ Built for the Heads Up: Even Realities Hackathon, Track 02 (Crypto and DeFi, Gra
 
 ## What it does
 
-- The seller picks a preset (or says an amount) on the glasses. The server opens a charge with a short code.
+- The seller picks a preset on the glasses (two taps; the last used amount is first). The server opens a charge with a short code.
 - The customer opens the pay page (browser or Telegram Mini App) and pays with a testnet wallet through TON Connect.
 - The server watches TON testnet. Only a finalized transfer to the shop address, with the exact code as comment and at least
   the charged amount, turns the lens to `PAID`.

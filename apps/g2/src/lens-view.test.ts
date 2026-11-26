@@ -28,8 +28,10 @@ describe("lens layout", () => {
   it("uses a list for PICK, a framed page for PAID and the plain text page otherwise", () => {
     const pick = lensView(at("PICK"), ctx(en));
     expect(pick.layout).toBe("list");
-    expect(pick.layout === "list" && pick.items.at(-1)).toBe(en["screen.pick.say_amount"]);
-    const paid = reduceLens(at("WAITING"), { type: "paid", payment: { amountNano: 20_000_000n, from: "0QAgCustomerKZhK", seconds: 1.8, simulated: false } }).state;
+    expect(pick.layout === "list" && pick.items).not.toContain(en["screen.pick.say_amount"]);
+    const pickVoice = lensView({ ...at("PICK"), voice: true }, ctx(en));
+    expect(pickVoice.layout === "list" && pickVoice.items.at(-1)).toBe(en["screen.pick.say_amount"]);
+    const paid = reduceLens(at("WAITING"), { type: "paid", payment: { amountNano: 20_000_000n, from: "0QAgCustomerKZhK", simulated: false } }).state;
     expect(lensView(paid, ctx(en))).toMatchObject({ layout: "text", framed: true });
     expect(lensView(at("READY"), ctx(en))).toMatchObject({ layout: "text", framed: false });
   });

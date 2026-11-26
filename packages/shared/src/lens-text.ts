@@ -78,10 +78,10 @@ function paymentLines(state: LensState, ctx: LensTextContext, asset: string): Le
   if (state.screen === "RECEIVED") {
     return lines(t(m, "screen.received.title", { amount, asset }), t(m, "screen.received.sub", { from }), "", t(m, "screen.paid.hint"));
   }
-  const seconds = p.seconds === undefined ? "–" : p.seconds.toFixed(1);
+  // No latency on the lens: a per-payment figure would not be the measurement in docs/measured.md (ADR-0024).
   const sub = p.simulated
-    ? t(m, "screen.paid.sub_simulated", { mode: t(m, "mode.simulated"), from, seconds })
-    : t(m, "screen.paid.sub", { from, seconds });
+    ? t(m, "screen.paid.sub_simulated", { mode: t(m, "mode.simulated"), from })
+    : t(m, "screen.paid.sub", { from });
   return lines(`${GLYPH.paid} ${t(m, "screen.paid.title", { amount, asset })}`, sub, "", t(m, "screen.paid.hint"));
 }
 
@@ -98,7 +98,7 @@ export function lensLines(state: LensState, ctx: LensTextContext): LensLines {
         t(m, "screen.ready.title"),
         t(m, "screen.ready.shop", { shop: ctx.shopName, network: t(m, `network.${ctx.network}`) }),
         t(m, "screen.ready.today", { count: ctx.today.count, total: nanoToGram(ctx.today.totalNano), asset }),
-        t(m, "screen.ready.hint"),
+        t(m, state.voice ? "screen.ready.hint_voice" : "screen.ready.hint"),
       );
     case "LISTEN":
       return state.listenFailed
@@ -123,13 +123,13 @@ export function lensLines(state: LensState, ctx: LensTextContext): LensLines {
   }
 }
 
-/** PICK rows: presets (last used first) then "Say amount". */
+/** PICK rows: presets (last used first), then "Say amount" only when voice is on (ADR-0024: no hint for a missing feature). */
 export function pickItems(state: LensState, ctx: LensTextContext): string[] {
   const asset = assetLabel(ctx.messages, ctx.network);
   const rows = state.presets.map((amount) =>
     t(ctx.messages, "screen.pick.item", { label: ctx.presetLabels.get(amount) ?? "", amount: nanoToGram(amount), asset }),
   );
-  return [...rows, t(ctx.messages, "screen.pick.say_amount")];
+  return state.voice ? [...rows, t(ctx.messages, "screen.pick.say_amount")] : rows;
 }
 
 /** Words on a screen (lens rule: at most 14). Separators and glyphs such as "·" or "■" are not words. */

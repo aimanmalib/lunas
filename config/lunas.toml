@@ -66,6 +66,7 @@ label_key = "preset.roti_bakar"
 amount = "0.05"
 
 [voice]
+enabled = false        # hold-to-speak and "Say amount" on the lens; stays off until voice input is built (ADR-0024)
 model = "base.en"
 max_seconds = 5
 requests_per_minute_per_device = 10
