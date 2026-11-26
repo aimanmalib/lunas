@@ -6,6 +6,8 @@
 ttl_s = 180            # an open charge closes after this many seconds
 paid_hold_s = 8        # PAID stays on the lens this long before READY
 max_presets = 6
+settle_grace_s = 20    # a transfer sent before expiry but indexed later still pays; the charge closes this long after expiry
+late_watch_s = 300     # after a charge closes its address is still watched this long, so a late payment is reported (never PAID)
 
 [watcher]
 poll_ms = 1200         # poll interval for shops with an open charge or a connected device
@@ -13,6 +15,19 @@ idle_poll_ms = 10000   # poll interval for idle shops
 offline_after_s = 10   # show NO CONNECTION after this long without chain data
 rps_without_key = 1    # global request budget, TON Center without an API key
 rps_with_key = 10
+
+[server]
+port = 8787
+host = "0.0.0.0"
+trust_proxy_hops = 1          # traefik in front; Cloudflare is grey (DNS only) for this host
+body_limit_bytes = 16384
+sse_ping_s = 15
+rate_per_minute_ip = 120      # every route, per client IP
+rate_per_minute_token = 60    # authenticated routes, per device token
+devices_per_hour_ip = 20      # new demo devices per client IP
+
+[data]
+demo_retention_days = 30      # demo shops, their charges and payments are deleted after this many days
 
 [demo]
 network = "testnet"

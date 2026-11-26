@@ -1,0 +1,39 @@
+// Everything a route needs, built once in app.ts.
+import type { LunasConfig } from "../config.js";
+import type { Bus } from "../bus.js";
+import type { Chain } from "../chain/chain.js";
+import type { Charges } from "../charges.js";
+import type { Shop, Store } from "../db/store.js";
+import { chargeView, paymentView, presetView, shopPublicView } from "../views.js";
+import type { Window } from "./limits.js";
+
+export interface Ctx {
+  readonly config: LunasConfig;
+  readonly store: Store;
+  readonly bus: Bus;
+  readonly chain: Chain;
+  readonly charges: Charges;
+  readonly now: () => number;
+  readonly newId: () => string;
+  readonly newShopId: () => string;
+  /** Merchant demo wallet, canonical raw form; null = demo shops cannot be created (503). */
+  readonly demoAddress: string | null;
+  readonly perToken: Window;
+  readonly devicesPerIp: Window;
+}
+
+/** Full state for one shop's glasses or phone: sent by GET /api/state and as the first SSE event. */
+export function stateView(ctx: Ctx, shop: Shop) {
+  const { store, now, chain, config } = ctx;
+  const charge = store.openCharge(shop.id) ?? store.latestCharge(shop.id);
+  const last = store.lastPaid(shop.id);
+  return {
+    shop: shopPublicView(shop),
+    presets: store.presets(shop.id).map(presetView),
+    charge: charge ? chargeView(charge, now()) : null,
+    lastPaid: last ? paymentView(last, chain.simulated) : null,
+    chain: { name: chain.name, simulated: chain.simulated },
+    settings: { ttlS: config.charge.ttl_s, paidHoldS: config.charge.paid_hold_s },
+    serverTime: now(),
+  };
+}

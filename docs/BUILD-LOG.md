@@ -10,3 +10,5 @@ One line per working session. Newest last.
   watermark; secrets file helper that refuses readable files.
 - 2026-11-26: pure shared core: spoken-amount parser (30 reference phrases), PAID matcher with 1 720 seeded property cases and
   zero false PAID, lens screen reducer and lens text in EN and BM with the test GRAM label.
+- 2026-11-26: server core on a fake chain: Fastify + SQLite (WAL), devices with hashed tokens, charges with codes unique per
+  address enforced by the database, matcher applied in one transaction, SSE `paid` labelled simulated, late-payment window.

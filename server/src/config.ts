@@ -17,7 +17,24 @@ const network = z.object({ toncenter: z.url(), explorer: z.url(), read_only: z.b
 
 export const configSchema = z
   .object({
-    charge: z.object({ ttl_s: positiveInt, paid_hold_s: positiveInt, max_presets: positiveInt }),
+    charge: z.object({
+      ttl_s: positiveInt,
+      paid_hold_s: positiveInt,
+      max_presets: positiveInt,
+      settle_grace_s: z.number().int().min(0),
+      late_watch_s: z.number().int().min(0),
+    }),
+    server: z.object({
+      port: z.number().int().min(0).max(65535),
+      host: z.string().min(1),
+      trust_proxy_hops: z.number().int().min(0),
+      body_limit_bytes: positiveInt,
+      sse_ping_s: positiveInt,
+      rate_per_minute_ip: positiveInt,
+      rate_per_minute_token: positiveInt,
+      devices_per_hour_ip: positiveInt,
+    }),
+    data: z.object({ demo_retention_days: positiveInt }),
     watcher: z.object({
       poll_ms: positiveInt,
       idle_poll_ms: positiveInt,
