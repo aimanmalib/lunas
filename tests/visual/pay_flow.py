@@ -7,8 +7,12 @@ For WebKit iPhone 13, Chromium 320 px and Chromium 1280 px:
   landing, privacy, terms in EN and BM.
 Fails on horizontal overflow (checked after scrolling), console errors or failed same-origin requests.
 External requests are stubbed or blocked, so the check needs no network. Run through ~/ops/autopilot/bin/ujian-pelayar.sh.
-Usage: pay_flow.py <base_url> <out_dir>"""
+On the real testnet chain (hosted demo) the paid receipt must link to the explorer instead of saying SIMULATED; pass one
+setup name as a third argument to keep a live run small (each run sends one real testnet transfer from the demo wallet).
+Usage: pay_flow.py <base_url> <out_dir> [webkit-iphone13|chromium-320|chromium-1280]"""
+import json
 import re
+import urllib.request
 import sys
 from pathlib import Path
 
@@ -20,7 +24,10 @@ STATIC = ["/", "/ms/", "/privacy", "/ms/privacy", "/terms", "/ms/terms"]
 
 def main() -> int:
     base, out = sys.argv[1].rstrip("/"), Path(sys.argv[2])
+    only = sys.argv[3] if len(sys.argv) > 3 else None
     out.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(base + "/api/health", timeout=10) as r:
+        simulated = bool(json.load(r)["simulated"])
     bad: list[str] = []
     with sync_playwright() as p:
         setups = [
@@ -29,6 +36,8 @@ def main() -> int:
             ("chromium-1280", p.chromium, {"viewport": {"width": 1280, "height": 800}}),
         ]
         for name, engine, opts in setups:
+            if only and name != only:
+                continue
             browser = engine.launch()
 
             def context(init_data: str):
@@ -94,12 +103,15 @@ def main() -> int:
             overflow(pay, "pay open")
             pay.screenshot(path=str(out / f"pay-open-{name}.png"), full_page=True)
             demo.click()
-            pay.wait_for_selector(".paid__stamp", timeout=15000)
-            if "SIMULATED" not in pay.inner_text(".paid"):
+            pay.wait_for_selector(".paid__stamp", timeout=60000)
+            receipt = pay.inner_text(".paid")
+            if simulated and "SIMULATED" not in receipt:
                 bad.append(f"{name}: fake-chain payment not labelled SIMULATED on the pay page")
+            if not simulated and ("SIMULATED" in receipt or pay.locator("a.paid__link").count() != 1):
+                bad.append(f"{name}: real testnet payment without an explorer link (or labelled SIMULATED)")
             overflow(pay, "pay paid")
             pay.screenshot(path=str(out / f"pay-paid-{name}.png"), full_page=True)
-            pv.wait_for_selector("#lens[data-screen=PAID]", timeout=10000)
+            pv.wait_for_selector("#lens[data-screen=PAID]", timeout=60000)
             pv.screenshot(path=str(out / f"preview-paid-{name}.png"), full_page=True)
 
             # Next charge for the Telegram check: PAID → tap (READY) → tap (PICK) → tap (WAITING).
