@@ -5,7 +5,7 @@ For WebKit iPhone 13, Chromium 320 px and Chromium 1280 px:
   → "Paid" on the pay page and PAID on the preview canvas;
   Telegram Mini App (fake Telegram object with initData): Pay with wallet present, demo wallet button NOT in the DOM (R3);
   landing, privacy, terms in EN and BM.
-Fails on horizontal overflow (checked after scrolling), console errors or failed same-origin requests.
+Fails on horizontal overflow (checked after scrolling), touch targets under 44 px tall, console errors or failed same-origin requests.
 External requests are stubbed or blocked, so the check needs no network. Run through ~/ops/autopilot/bin/ujian-pelayar.sh.
 On the real testnet chain (hosted demo) the paid receipt must link to the explorer instead of saying SIMULATED; pass one
 setup name as a third argument to keep a live run small (each run sends one real testnet transfer from the demo wallet).
@@ -20,6 +20,14 @@ from playwright.sync_api import sync_playwright
 
 TG_STUB = "window.Telegram = {WebApp: {initData: %s, initDataUnsafe: {user: {language_code: 'en'}}, ready() {}, expand() {}}};"
 STATIC = ["/", "/ms/", "/privacy", "/ms/privacy", "/terms", "/ms/terms"]
+# Controls a finger must hit (WCAG 2.5.5 / Apple HIG 44 pt). Inline links inside running text are exempt.
+TARGETS = "button, [role=button], label[for], nav a, .lang, .primary, .way__link, .phone__link, .pv__brand"
+MIN_TARGET_PX = 44
+SMALL_TARGETS = """([sel, min]) => [...document.querySelectorAll(sel)].flatMap((el) => {
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height || getComputedStyle(el).visibility === "hidden") return [];
+  return r.height < min ? [`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`] : [];
+})"""
 
 
 def main() -> int:
@@ -72,6 +80,8 @@ def main() -> int:
                 page.evaluate("window.scrollTo(0, 0)")
                 if over > 0:
                     bad.append(f"{name} {label}: overflow {over}px")
+                for small in page.evaluate(SMALL_TARGETS, [TARGETS, MIN_TARGET_PX]):
+                    bad.append(f"{name} {label}: touch target under {MIN_TARGET_PX}px: {small}")
 
             ctx = context("")
             pv = ctx.new_page()

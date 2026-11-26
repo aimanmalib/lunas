@@ -19,7 +19,13 @@
   margin: 0 auto;
   padding: 16px 20px;
 }
+.pv__top {
+  padding-block: 6px;
+}
 .pv__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   color: var(--paper);
   font-weight: 700;
   text-underline-offset: 0.2em;

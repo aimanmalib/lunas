@@ -1,6 +1,7 @@
 /* Phone side inside the Even app: official Even tokens (docs/DESIGN.md). No display green on the phone. 4/8 px grid.
    The one deliberate moment: the lens mirror keeps the lens's 2:1 shape and frames PAID the way the lens does. */
 :root {
+  --tap: 44px; /* smallest touch target (Apple HIG 44 pt, WCAG 2.5.5) */
   --bg: #ffffff;
   --surface: #eeeeee;
   --text: #111111;
@@ -107,6 +108,10 @@ body {
   font-size: 0.8125rem;
 }
 .phone__link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--tap);
   color: inherit;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
@@ -203,7 +208,7 @@ body {
 }
 .seg__btn {
   min-width: 44px;
-  min-height: 36px;
+  min-height: var(--tap);
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -221,6 +226,7 @@ body {
 .switch {
   display: flex;
   align-items: center;
+  min-height: var(--tap);
   gap: calc(var(--space) * 1.5);
   margin-top: calc(var(--space) * 2);
   cursor: pointer;

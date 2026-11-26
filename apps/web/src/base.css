@@ -1,5 +1,6 @@
 /* Shared by every Lunas web page. Lunas identity (docs/DESIGN.md): dark ink, one amber accent for the single action, lens green only inside the lens mock. */
 :root {
+  --tap: 44px; /* smallest touch target (Apple HIG 44 pt, WCAG 2.5.5) */
   --ink: #0e0f0c;
   --tile: #17181b;
   --line: #2a2c30;
@@ -74,6 +75,9 @@ a {
   text-decoration: none;
 }
 .lang {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   color: var(--muted);
   font-size: 0.9375rem;
 }
@@ -124,10 +128,13 @@ a {
 .foot__nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-bottom: 12px;
+  gap: 0 20px;
+  margin-bottom: 4px;
 }
 .foot__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   color: var(--paper);
 }
 .foot p + p {

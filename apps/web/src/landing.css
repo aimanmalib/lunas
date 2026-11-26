@@ -121,6 +121,9 @@ h1 {
   max-width: 40ch;
 }
 .way__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   font-weight: 700;
   color: var(--paper);
 }
@@ -135,7 +138,7 @@ h1 {
   overflow-wrap: anywhere;
 }
 .copy-btn {
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 6px;
