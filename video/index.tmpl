@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- SOURCE of the Lunas demo video v1 (P4c). index.html is GENERATED: python3 -P -E ~/hackathon/pakej video bina ~/lunas.
+     Colours = docs/DESIGN.md tokens (ink, tile, line, paper, muted, amber, danger); lens green appears only inside lens footage.
+     Footage: video/assets/lens-*.mp4 (scripts/video-shots.sh, Even Hub simulator), wallet-pay.mp4 + preview-total.mp4
+     (scripts/video-assets.sh, the J1 Gram Wallet recording), docs/screens/paid.png (simulator, TON testnet). -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--TOKEN-->
+    <style>
+      :root { --ink: #0E0F0C; --tile: #17181B; --line: #2A2C30; --paper: #F4F1EA; --muted: #9A9890; --amber: #F2B33D; --danger: #E5484D; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); color: var(--paper); font-family: var(--fon-teks); }
+      .scene { position: absolute; inset: 0; overflow: hidden; background: var(--ink); }
+      .lens { position: absolute; background: #000; border: 2px solid var(--line); border-radius: 28px; overflow: hidden; }
+      .lens img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+      .lensv { position: absolute; display: block; background: #000; border: 2px solid var(--line); border-radius: 28px; object-fit: fill; }
+      .tag { position: absolute; font: 500 28px/1.3 var(--fon-mono); color: var(--muted); }
+      .say { font: 800 112px/1.02 var(--fon-paparan); letter-spacing: -0.025em; }
+      .soft { color: var(--muted); }
+      .cap { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 600 38px/1.25 var(--fon-teks); color: var(--paper); background: rgba(14, 15, 12, .86); padding: 8px 22px 10px; border-radius: 10px; max-width: 1600px; }
+
+      /* 1 hook */
+      #hook-lens { left: 240px; top: 110px; width: 1440px; height: 720px; }
+      #hook-bar { position: absolute; left: 240px; top: 856px; width: 1440px; height: 8px; background: var(--amber); transform-origin: left center; }
+      /* 2 problem */
+      #s-masalah .say { position: absolute; left: 200px; top: 300px; }
+      #masalah-b { margin-top: 28px; }
+      /* 3 two taps */
+      #ketik-lens { left: 160px; top: 150px; width: 1152px; height: 576px; }
+      .count { position: absolute; left: 1400px; font: 800 150px/1 var(--fon-mono); letter-spacing: -0.04em; }
+      .count small { display: block; font: 600 40px/1.2 var(--fon-teks); color: var(--muted); letter-spacing: 0; margin-top: 12px; }
+      #ketik-1, #ketik-2 { top: 300px; }
+      /* 4 Gram Wallet → PAID, one shot */
+      #dompet-vid { position: absolute; left: 150px; top: 70px; width: 880px; height: 901px; border-radius: 18px; border: 2px solid var(--line); object-fit: fill; }
+      .chip { position: absolute; font: 600 28px/1 var(--fon-teks); color: var(--paper); background: var(--tile); border: 2px solid var(--line); border-radius: 999px; padding: 12px 20px; }
+      #chip-wallet { left: 180px; top: 214px; }
+      #chip-preview { left: 618px; top: 12px; }
+      #jam { position: absolute; left: 1140px; top: 330px; }
+      #jam-n { font: 800 200px/1 var(--fon-mono); letter-spacing: -0.04em; color: var(--paper); }
+      #jam-l { font: 500 34px/1.3 var(--fon-teks); color: var(--muted); margin-top: 18px; max-width: 640px; }
+      /* 5 today total */
+      #jumlah-lens { left: 390px; top: 170px; width: 1140px; height: 570px; }
+      /* 6 what goes wrong */
+      .case { position: absolute; top: 120px; font: 700 48px/1 var(--fon-teks); color: var(--muted); }
+      .casev { left: 384px; top: 210px; width: 1152px; height: 576px; }
+      #case-short { left: 384px; } #case-late { left: 760px; } #case-off { left: 1060px; }
+      #gagal-nota { left: 384px; top: 812px; max-width: 1152px; }
+      /* 7 proof */
+      #bukti-n { position: absolute; left: 200px; top: 190px; font: 800 220px/1 var(--fon-mono); letter-spacing: -0.04em; }
+      #bukti-l { position: absolute; left: 210px; top: 430px; font: 600 54px/1.2 var(--fon-teks); }
+      #bukti-rows { position: absolute; left: 210px; top: 560px; font: 500 40px/1.6 var(--fon-teks); color: var(--muted); }
+      /* 8 end card */
+      #akhir-url { position: absolute; left: 200px; top: 300px; font: 800 96px/1 var(--fon-mono); letter-spacing: -0.03em; color: var(--paper); }
+      #akhir-repo { position: absolute; left: 204px; top: 440px; font: 500 48px/1 var(--fon-mono); color: var(--muted); }
+      #akhir-bar { position: absolute; left: 204px; top: 560px; width: 160px; height: 8px; background: var(--amber); }
+      #akhir-pen { position: absolute; left: 204px; top: 620px; font: 500 36px/1.4 var(--fon-teks); color: var(--paper); max-width: 1600px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
+
+      <div id="s-hook" class="clip scene" data-start="0" data-duration="7" data-track-index="1" data-track-kind="graphics">
+        <div id="hook-lens" class="lens"><img src="assets/lens-paid.png" alt="" /></div>
+        <div id="hook-bar"></div>
+        <div class="tag" style="left:240px; top:900px">Even Hub simulator · a real payment on TON testnet</div>
+      </div>
+
+      <div id="s-masalah" class="clip scene" data-start="7" data-duration="8" data-track-index="1" data-track-kind="graphics">
+        <div class="say"><div id="masalah-a">Seller looks down.</div><div id="masalah-b" class="soft">Customer waits.</div></div>
+      </div>
+
+      <div id="s-ketik" class="clip scene" data-start="15" data-duration="13" data-track-index="1" data-track-kind="graphics">
+        <div class="tag" style="left:160px; top:100px">Even Hub simulator</div>
+        <div class="count" id="ketik-1">1 tap<small>last item already selected</small></div>
+        <div class="count" id="ketik-2">2 taps<small>charge open, code on the lens</small></div>
+      </div>
+      <video id="ketik-lens" class="clip lensv" src="assets/lens-taps.mp4" data-start="15.6" data-duration="12.4" data-media-start="0" data-track-index="10" muted playsinline></video>
+
+      <div id="s-dompet" class="clip scene" data-start="28" data-duration="26" data-track-index="1" data-track-kind="graphics">
+        <div id="jam"><div id="jam-n">0.0 s</div><div id="jam-l">from Confirm in Gram Wallet to PAID on the lens preview. Same transfer as in docs/measured.md.</div></div>
+      </div>
+      <video id="dompet-vid" class="clip" src="assets/wallet-pay.mp4" data-start="29" data-duration="24.5" data-media-start="0" data-track-index="11" muted playsinline></video>
+      <div id="chips" class="clip" data-start="29" data-duration="25" data-track-index="3" data-track-kind="graphics" style="position:absolute; inset:0">
+        <div id="chip-wallet" class="chip">Gram Wallet · testnet</div>
+        <div id="chip-preview" class="chip">Lunas browser preview</div>
+      </div>
+
+      <div id="s-jumlah" class="clip scene" data-start="54" data-duration="9" data-track-index="1" data-track-kind="graphics">
+        <div class="tag" style="left:390px; top:120px">Lunas browser preview · same transfer, then back to READY</div>
+      </div>
+      <video id="jumlah-lens" class="clip lensv" src="assets/preview-total.mp4" data-start="54" data-duration="9" data-media-start="0" data-track-index="12" muted playsinline></video>
+
+      <div id="s-gagal" class="clip scene" data-start="63" data-duration="17" data-track-index="1" data-track-kind="graphics">
+        <h3 id="case-short" class="case">Too little</h3>
+        <h3 id="case-late" class="case">Late</h3>
+        <h3 id="case-off" class="case">No connection</h3>
+        <div id="gagal-nota" class="tag">Even Hub simulator on an offline test chain. The same cases as real transfers on TON testnet: docs/measured.md, 5 of 5 as specified.</div>
+      </div>
+
+      <video id="short-v" class="clip lensv casev" src="assets/lens-short.mp4" data-start="63" data-duration="4.8" data-media-start="1.5" data-track-index="13" muted playsinline ></video>
+      <video id="late-v" class="clip lensv casev" src="assets/lens-late.mp4" data-start="{{late_start}}" data-duration="{{late_dur}}" data-media-start="{{late_media}}" data-track-index="14" muted playsinline ></video>
+      <video id="off-v" class="clip lensv casev" src="assets/lens-offline.mp4" data-start="{{off_start}}" data-duration="{{off_dur}}" data-media-start="{{off_media}}" data-track-index="15" muted playsinline ></video>
+
+      <div id="s-bukti" class="clip scene" data-start="80" data-duration="8" data-track-index="1" data-track-kind="graphics">
+        <div id="bukti-n">{{bukti_n}}</div>
+        <div id="bukti-l">{{bukti_baris}}</div>
+        <div id="bukti-rows"><div>{{bukti_p50}}</div><div>{{bukti_gram}}</div><div>{{bukti_tx}}</div></div>
+      </div>
+
+      <div id="s-akhir" class="clip scene" data-start="88" data-duration="10" data-track-index="1" data-track-kind="graphics">
+        <div id="akhir-url">{{url}}</div>
+        <div id="akhir-repo">{{repo}}</div>
+        <div id="akhir-bar"></div>
+        <div id="akhir-pen">{{pendedahan}}</div>
+      </div>
+
+      <div id="captions" data-track-kind="captions">
+        <!--SARI-->
+      </div>
+      <!--SUARA-->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // Frame 0 is content (the PAID lens), so a paused player already shows the point of the film.
+      tl.fromTo("#hook-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 4.4);
+      tl.fromTo("#masalah-a", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, 7.2);
+      tl.fromTo("#masalah-b", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, 11.1);
+      // Tap counter follows the simulator: PICK at clip 2.09 s, WAITING at clip 4.42 s (video/work/lens/taps/frames.json).
+      tl.set("#ketik-1", { opacity: 0 }, 0);
+      tl.set("#ketik-2", { opacity: 0 }, 0);
+      tl.to("#ketik-1", { opacity: 1, duration: 0.15 }, 17.69);
+      tl.to("#ketik-1", { opacity: 0, duration: 0.1 }, 20.0);
+      tl.to("#ketik-2", { opacity: 1, duration: 0.15 }, 20.02);
+      // Stopwatch: Confirm at clip 14.9 s (scene 43.9 s) → PAID at clip 18.0 s (47.0 s); measured 3.1 s.
+      const jam = { v: 0 };
+      tl.to(jam, { v: +"{{jam}}", duration: +"{{jam}}", ease: "none", onUpdate: () => { document.getElementById("jam-n").textContent = jam.v.toFixed(1) + " s"; } }, 43.9);
+      tl.set("#jam-n", { color: "var(--amber)" }, 47.0);
+      // One case at a time, large enough to read; the label row shows which case is on screen.
+      tl.set("#case-short", { color: "var(--danger)" }, 63);
+      tl.set("#case-short", { color: "var(--muted)" }, {{late_start}});
+      tl.set("#case-late", { color: "var(--danger)" }, {{late_start}});
+      tl.set("#case-late", { color: "var(--muted)" }, {{off_start}});
+      tl.set("#case-off", { color: "var(--danger)" }, {{off_start}});
+      tl.fromTo("#bukti-n", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 80.2);
+      tl.fromTo("#bukti-rows", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 82.5);
+      tl.fromTo("#akhir-url", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power3.out" }, 88.2);
+      tl.fromTo("#akhir-pen", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 90.0);
+      document.querySelectorAll(".cap span").forEach((s) => {
+        const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
+        tl.to(s, { opacity: 0, duration: 0.1, ease: "power2.in" }, st + du - 0.1);
+      });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

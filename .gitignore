@@ -13,3 +13,6 @@ node_modules/
 /deploy/PREVIOUS_TAG
 /deploy/.uptime-state
 __pycache__/
+/video/out/
+/video/work/lens/
+/video/.hyperframes/

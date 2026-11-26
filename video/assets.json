@@ -1,0 +1,5 @@
+{
+ "_note": "Cut points in the J1 Gram Wallet recording (dalaman/j1/gram-wallet-web-20261126-2003.mp4, 840 x 860, 25 fps). Payment 2 (code 9EDZ): Confirm pressed at 132.9 s, PAID on the browser preview at 136.0 s (3.1 s, docs/measured.md). Used by scripts/video-assets.sh.",
+ "wallet": {"from": 118, "seconds": 24.5, "mask": {"x": 0, "y": 100, "w": 420, "h": 112, "color": "0x17181B"}},
+ "total": {"from": 139, "seconds": 8, "crop": "380:190:440:176"}
+}

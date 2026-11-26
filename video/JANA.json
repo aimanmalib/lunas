@@ -1,0 +1,86 @@
+{
+ "enjin": "pakej-juri",
+ "versi": "e30d642d4b43",
+ "masa": "2026-11-26T22:16:44Z",
+ "mp4": "video/demo.mp4",
+ "sha256_mp4": "755d73200169522d595d4088fbe512907e45444ed7d01a48de59b86dcfad91d1",
+ "bait_mp4": 4281202,
+ "ukur": {
+  "fail": "video/demo.mp4",
+  "tempoh_video": 98.0,
+  "tempoh_audio": 97.984,
+  "lufs": -16.5,
+  "puncak_dbtp": -3.3,
+  "lebar": 1920,
+  "tinggi": 1080,
+  "semak": {
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "lulus": true
+ },
+ "sebelum": {
+  "lufs": -14.1,
+  "puncak_dbtp": -1.0
+ },
+ "suara": {
+  "penjana": "vp",
+  "id": "Ote1SdIQw1HEueVQdGnX",
+  "model": "eleven_v3",
+  "bahasa": "en",
+  "baris": [
+   {
+    "id": "hook",
+    "sha256": "646cbd7d745e23c4a0bff2b404e70860e00445518347a22fd9cce332351c2726"
+   },
+   {
+    "id": "masalah",
+    "sha256": "016950c327cb62443ad160b319d1ea1a982fd8eb71859b671c6386f37bd0ddf2"
+   },
+   {
+    "id": "ketik",
+    "sha256": "46a55fafb0e150a08212b908c605c4823d9c4979fb40ff77ccffb7e73887f94d"
+   },
+   {
+    "id": "dompet",
+    "sha256": "8cb1599bfa39b91c782dcfe65ac5c91b6b57c7315182c6e8bc5ea3d2dc39bcaf"
+   },
+   {
+    "id": "jumlah",
+    "sha256": "e1c8c69093f19d128121157bb083f48ca681d7c0a47c7ec7cf07f150cf0cb3a9"
+   },
+   {
+    "id": "gagal",
+    "sha256": "34b5edb56e68f8610c178292bb6420649e240aaa1e15b832cc19949e56721934"
+   },
+   {
+    "id": "bukti",
+    "sha256": "4f71e4a76171cfc6aba89c1f0f754e242b99ca19ec2df8061d3dbc5650df560e"
+   },
+   {
+    "id": "akhir",
+    "sha256": "5a632cccf6e0c0005cfd278495fbc4945c878cbe51d3ffd5c7f72a445c7807cb"
+   }
+  ]
+ },
+ "hyperframes": "0.9.52",
+ "filem": {
+  "fail": "video/filem.json",
+  "sha256": "97bb073f792fc9588c568b09ca98efdd7eb2ac25f9c87467d68c45713a7e4886"
+ },
+ "tema": {
+  "fail": [],
+  "token": {
+   "latar": "sandaran",
+   "dakwat": "sandaran",
+   "aksen": "sandaran",
+   "lembut": "sandaran",
+   "garis": "sandaran",
+   "fon_teks": "sandaran",
+   "fon_paparan": "sandaran",
+   "fon_mono": "sandaran"
+  },
+  "fon_dibuang": []
+ }
+}

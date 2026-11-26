@@ -1,0 +1,59 @@
+{
+ "_nota": "Lunas demo video v1 (P4c, PRAHANTAR §7 storyboard). Voice start times (seconds) are set so the words land on the footage: 'tap once' on the first tap, 'says PAID' on the PAID frame of the Gram Wallet clip (clip 18.0 s + scene start 29.0 s). Scene times live in index.tmpl. After a change: python3 -P -E ~/hackathon/pakej video bina ~/lunas Late/offline panels: start, duration and media offset (lens-late: NO PAYMENT at 4.33 s, RECEIVED at 8.27 s; lens-offline: NO CONNECTION at 4.18 s).",
+ "tempoh": 98,
+ "sari": {
+  "maks_perkataan": 7,
+  "tanpa": []
+ },
+ "suara": [
+  {
+   "id": "hook",
+   "mula": 0.3
+  },
+  {
+   "id": "masalah",
+   "mula": 7.6
+  },
+  {
+   "id": "ketik",
+   "mula": 16.0
+  },
+  {
+   "id": "dompet",
+   "mula": 35.9
+  },
+  {
+   "id": "jumlah",
+   "mula": 57.8
+  },
+  {
+   "id": "gagal",
+   "mula": 64.0
+  },
+  {
+   "id": "bukti",
+   "mula": 80.8
+  },
+  {
+   "id": "akhir",
+   "mula": 88.8
+  }
+ ],
+ "teks": {
+  "url": "lunas.sasateguh.com/preview",
+  "repo": "github.com/aimanmalib/lunas",
+  "pendedahan": "Unofficial. Testnet only. Narration: AI clone of my own voice. Built with Claude Code.",
+  "bukti_n": "30 / 30",
+  "bukti_baris": "runs reached PAID on TON testnet",
+  "bukti_p50": "median 2.7 s, p90 3.3 s",
+  "bukti_gram": "Paid from Gram Wallet itself: 3 of 3 reached PAID",
+  "bukti_tx": "Every run links to its transaction in docs/measured.md",
+  "jam": "3.1",
+  "late_start": "67.8",
+  "late_dur": "3.2",
+  "late_media": "7.0",
+  "off_start": "71.0",
+  "off_dur": "9",
+  "off_media": "3.4"
+ }
+}
