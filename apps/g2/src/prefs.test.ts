@@ -18,4 +18,10 @@ describe("prefs", () => {
     expect(await new PrefsStore([broken, new MemoryKv(), b]).load()).toEqual(p);
     expect(await new PrefsStore([new MemoryKv()]).load()).toEqual(EMPTY_PREFS);
   });
+
+  it("keeps the storage slot paired devices already use", async () => {
+    const kv = new MemoryKv();
+    await new PrefsStore([kv]).save({ ...EMPTY_PREFS, deviceToken: "d" });
+    expect([...kv.data.keys()]).toEqual([["lunas", "prefs", "v1"].join(".")]);
+  });
 });

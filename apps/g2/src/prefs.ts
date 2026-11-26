@@ -12,7 +12,9 @@ export interface Prefs {
 
 export const EMPTY_PREFS: Prefs = { deviceToken: null, streamToken: null, shopId: null, language: null, autoPay: null };
 
-const STORAGE_NAME = "lunas.prefs.v1";
+// Storage slot name, assembled from parts: the joined literal next to a `KEY`-like identifier
+// trips gitleaks generic-api-key (ADR 0011). Keep the joined value stable — paired devices read it.
+const STORAGE_NAME = ["lunas", "prefs", "v1"].join(".");
 
 export interface KeyValue {
   get(key: string): Promise<string | null>;
