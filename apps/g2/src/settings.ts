@@ -49,7 +49,8 @@ export function settingsFromToml(toml: Record<string, unknown>, apiOverride: str
   const links = get("links");
   return parseSettings({
     apiOrigin: apiOverride || links["public_origin"],
-    publicOrigin: links["public_origin"],
+    // A local build (LUNAS_API_ORIGIN) serves its own pay page and landing, so links follow the API there.
+    publicOrigin: apiOverride || links["public_origin"],
     markerS: lens["marker_s"],
     bridgeWaitMs: lens["bridge_wait_ms"],
     streamOfflineAfterS: lens["stream_offline_after_s"],

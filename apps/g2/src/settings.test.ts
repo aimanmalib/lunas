@@ -14,6 +14,12 @@ describe("settings", () => {
     expect(settingsFromToml(toml, "http://host.docker.internal:18787", "sim@1").apiOrigin).toBe("http://host.docker.internal:18787");
   });
 
+  it("a local build links the pay page and landing to the local server, not the hosted one (demo/run.sh)", () => {
+    const s = settingsFromToml(toml, "http://localhost:8787", "sim@1");
+    expect(s.publicOrigin).toBe("http://localhost:8787");
+    expect(settingsFromToml(toml, undefined, "sim@1").publicOrigin).toBe((toml["links"] as { public_origin: string }).public_origin);
+  });
+
   it("refuses a broken config instead of shipping a broken lens", () => {
     const good = settingsFromToml(toml, undefined, "sim@1");
     expect(() => parseSettings({ ...good, apiOrigin: "not a url" })).toThrow(/apiOrigin/);
