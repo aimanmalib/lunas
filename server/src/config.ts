@@ -1,0 +1,69 @@
+// Reads config/lunas.toml (not secret). Values an owner may change live there, not in code (house rule 3).
+import { readFileSync } from "node:fs";
+import { gramToNano } from "@lunas/shared";
+import { parse } from "smol-toml";
+import { z } from "zod";
+
+const gram = z.string().refine((s) => {
+  try {
+    gramToNano(s);
+    return true;
+  } catch {
+    return false;
+  }
+}, "must be a decimal GRAM amount like 0.05");
+const positiveInt = z.number().int().positive();
+const network = z.object({ toncenter: z.url(), explorer: z.url(), read_only: z.boolean().default(false) });
+
+export const configSchema = z
+  .object({
+    charge: z.object({ ttl_s: positiveInt, paid_hold_s: positiveInt, max_presets: positiveInt }),
+    watcher: z.object({
+      poll_ms: positiveInt,
+      idle_poll_ms: positiveInt,
+      offline_after_s: positiveInt,
+      rps_without_key: positiveInt,
+      rps_with_key: positiveInt,
+    }),
+    demo: z.object({
+      network: z.literal("testnet"),
+      min_amount: gram,
+      max_amount: gram,
+      pays_per_minute_global: positiveInt,
+      pays_per_day_per_device: positiveInt,
+      low_balance_warn: gram,
+      sweep_above: gram,
+      auto_pay_delay_s: positiveInt,
+      shop: z.object({
+        name: z.string().min(1),
+        presets: z.array(z.object({ label_key: z.string().min(1), amount: gram })).min(1),
+      }),
+    }),
+    voice: z.object({ model: z.string().min(1), max_seconds: positiveInt, requests_per_minute_per_device: positiveInt }),
+    networks: z.object({ testnet: network, mainnet: network.extend({ read_only: z.literal(true) }) }),
+    links: z.object({ public_origin: z.url(), qr_target: z.enum(["web", "telegram"]) }),
+  })
+  .superRefine((c, ctx) => {
+    const min = gramToNano(c.demo.min_amount);
+    const max = gramToNano(c.demo.max_amount);
+    if (min > max) ctx.addIssue({ code: "custom", path: ["demo", "min_amount"], message: "min_amount is above max_amount" });
+    if (c.demo.shop.presets.length > c.charge.max_presets) {
+      ctx.addIssue({ code: "custom", path: ["demo", "shop", "presets"], message: "more presets than charge.max_presets" });
+    }
+    c.demo.shop.presets.forEach((p, i) => {
+      const n = gramToNano(p.amount);
+      if (n < min || n > max) {
+        ctx.addIssue({ code: "custom", path: ["demo", "shop", "presets", i, "amount"], message: "preset outside demo limits" });
+      }
+    });
+  });
+
+export type LunasConfig = z.infer<typeof configSchema>;
+
+export function parseConfig(toml: string): LunasConfig {
+  return configSchema.parse(parse(toml));
+}
+
+export function loadConfig(path: string): LunasConfig {
+  return parseConfig(readFileSync(path, "utf8"));
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@lunas/g2",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Even G2 glasses app (Vite + Even Hub SDK). Stub until the simulator slice.",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  }
+}

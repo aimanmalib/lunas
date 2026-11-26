@@ -1,0 +1,58 @@
+# Lunas runtime settings. Not secret. Edit here, restart the server, no code change needed.
+# Secrets (bot token, demo wallet mnemonics, API keys) never go here: they live in state/secrets.env.
+# Amounts are decimal strings in GRAM; code converts them to integer nanograms (no floats anywhere).
+
+[charge]
+ttl_s = 180            # an open charge closes after this many seconds
+paid_hold_s = 8        # PAID stays on the lens this long before READY
+max_presets = 6
+
+[watcher]
+poll_ms = 1200         # poll interval for shops with an open charge or a connected device
+idle_poll_ms = 10000   # poll interval for idle shops
+offline_after_s = 10   # show NO CONNECTION after this long without chain data
+rps_without_key = 1    # global request budget, TON Center without an API key
+rps_with_key = 10
+
+[demo]
+network = "testnet"
+min_amount = "0.01"
+max_amount = "0.10"
+pays_per_minute_global = 6
+pays_per_day_per_device = 20
+low_balance_warn = "0.3"   # below this the demo switches to SIMULATED (labelled) and the operator is warned
+sweep_above = "0.5"        # merchant demo wallet sweeps back to the customer demo wallet above this
+auto_pay_delay_s = 3
+
+[demo.shop]
+name = "Kopi Demo"
+
+[[demo.shop.presets]]
+label_key = "preset.kopi_o"
+amount = "0.02"
+
+[[demo.shop.presets]]
+label_key = "preset.teh_tarik"
+amount = "0.03"
+
+[[demo.shop.presets]]
+label_key = "preset.roti_bakar"
+amount = "0.05"
+
+[voice]
+model = "base.en"
+max_seconds = 5
+requests_per_minute_per_device = 10
+
+[networks.testnet]
+toncenter = "https://testnet.toncenter.com/api/v3"
+explorer = "https://testnet.tonviewer.com"
+
+[networks.mainnet]
+toncenter = "https://toncenter.com/api/v3"
+explorer = "https://tonviewer.com"
+read_only = true
+
+[links]
+public_origin = "https://lunas.sasateguh.com"
+qr_target = "web"      # web | telegram

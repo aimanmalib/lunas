@@ -1,0 +1,11 @@
+{
+  "name": "@lunas/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Landing, pay, preview, privacy pages (Vite + Preact + TON Connect UI). Stub until the pages slice.",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  }
+}
