@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
-import { consoleEntries, frame, input, litPixels, simApi, waitFor } from "./automation.js";
+import { appErrors, consoleEntries, frame, input, litPixels, simApi, waitFor } from "./automation.js";
 
 const api = simApi();
 const H4_MS = 1000;
@@ -71,7 +71,7 @@ describe("lens flow against a local server (fake chain)", () => {
   });
 
   it("logged no console errors while the server was up", async () => {
-    const errors = (await consoleEntries(api)).filter((e) => e.level === "error" || e.message.startsWith("[uncaught]") || e.message.startsWith("[unhandledrejection]"));
+    const errors = appErrors(await consoleEntries(api));
     expect(errors).toEqual([]);
   });
 

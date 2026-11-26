@@ -51,3 +51,17 @@ export async function waitFor<T>(probe: () => Promise<T | undefined>, timeoutMs:
     await new Promise((r) => setTimeout(r, stepMs));
   }
 }
+
+/**
+ * Simulator shell noise, not the app: when the app loads from a remote https URL, the simulator's Tauri webview first tries its
+ * ipc:// custom protocol, logs "[fetch] Load failed ipc://localhost/<command>" and falls back to postMessage (it warns so).
+ * Measured on simulator 0.9.5 against https://lunas.sasateguh.com/g2/; the app still reaches READY. Only this exact shape is ignored.
+ */
+const SHELL_NOISE = /^\[fetch\] Load failed ipc:\/\/localhost\/[a-z_]+$/;
+
+/** Console errors the app is responsible for: error level, uncaught errors and unhandled rejections. */
+export function appErrors(entries: readonly ConsoleEntry[]): ConsoleEntry[] {
+  return entries.filter(
+    (e) => (e.level === "error" && !SHELL_NOISE.test(e.message)) || e.message.startsWith("[uncaught]") || e.message.startsWith("[unhandledrejection]"),
+  );
+}

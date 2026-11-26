@@ -1,6 +1,6 @@
 // H1 (PRD §2): a clean simulator shows a useful screen within 8 s, double tap changes the frame (exit), no console errors.
 import { describe, expect, it } from "vitest";
-import { consoleEntries, frame, input, litPixels, simApi, waitFor } from "./automation.js";
+import { appErrors, consoleEntries, frame, input, litPixels, simApi, waitFor } from "./automation.js";
 
 const BOOT_BUDGET_MS = 8_000;
 const MIN_LIT_PIXELS = 100;
@@ -33,7 +33,7 @@ describe("H1 boot without setup", () => {
   });
 
   it("logged no console errors", async () => {
-    const errors = (await consoleEntries(api)).filter((e) => e.level === "error" || e.message.startsWith("[uncaught]") || e.message.startsWith("[unhandledrejection]"));
+    const errors = appErrors(await consoleEntries(api));
     expect(errors).toEqual([]);
   });
 });

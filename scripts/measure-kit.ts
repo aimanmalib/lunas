@@ -1,7 +1,7 @@
 // Shared setup for the testnet measuring scripts (measure-loop.ts, measure-states.ts): config, secrets, TON Center, the demo
 // wallets, an in-process server on a throwaway database, and the block writer for docs/measured.md. Mnemonics stay in this
 // process; scripts write only public hashes. Do not run while the hosted server sends from the same demo wallets (seqno race).
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,6 +12,7 @@ import { chainFor, demoFor, tonCenter } from "../server/src/demo/setup.js";
 import type { DemoPay } from "../server/src/http/demo.js";
 import { buildApp } from "../server/src/http/app.js";
 import { readSecrets, secretsPath } from "../server/src/secrets.js";
+export { writeBlock } from "./measured-block.js";
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const config = loadConfig(join(root, "config", "lunas.toml"));
@@ -62,18 +63,4 @@ export async function server(net: Testnet, demoPay: DemoPay | null = null) {
       rmSync(dir, { recursive: true, force: true });
     },
   };
-}
-
-/** Replaces (or appends) the block `<!-- id:start … -->…<!-- id:end -->` in docs/measured.md. */
-export function writeBlock(id: string, lines: readonly string[]): void {
-  const file = join(root, "docs", "measured.md");
-  let doc: string;
-  try {
-    doc = readFileSync(file, "utf8");
-  } catch {
-    doc = "# Measured\n\nEvery number in the README, video and description comes from this file. Each block is written by the script named in it.\n\n";
-  }
-  const block = lines.join("\n");
-  const re = new RegExp(`<!-- ${id}:start[\\s\\S]*?<!-- ${id}:end -->`);
-  writeFileSync(file, re.test(doc) ? doc.replace(re, block) : `${doc.trimEnd()}\n\n${block}\n`);
 }
