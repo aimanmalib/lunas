@@ -12,7 +12,9 @@ COPY apps/g2/package.json apps/g2/
 COPY apps/web/package.json apps/web/
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build --silent && npm prune --omit=dev --no-audit --no-fund
+# Empty for the hosted image (the glasses app calls links.public_origin). demo/run.sh sets it to the local origin.
+ARG LUNAS_API_ORIGIN=""
+RUN LUNAS_API_ORIGIN="$LUNAS_API_ORIGIN" npm run build --silent && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production

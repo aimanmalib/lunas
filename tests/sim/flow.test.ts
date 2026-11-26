@@ -25,7 +25,8 @@ async function next(name: string, timeoutMs: number, stepMs = 100): Promise<void
 async function shot(name: string): Promise<PNG> {
   await new Promise((r) => setTimeout(r, 400)); // let the simulator paint the last update
   const png = await frame(api);
-  writeFileSync(new URL(`../../docs/screens/${name}.png`, import.meta.url), PNG.sync.write(png));
+  const dir = process.env["LUNAS_SIM_SHOTS"]; // measuring runs keep docs/screens/ untouched
+  writeFileSync(dir ? join(dir, `${name}.png`) : new URL(`../../docs/screens/${name}.png`, import.meta.url), PNG.sync.write(png));
   expect(litPixels(png), name).toBeGreaterThan(100);
   return png;
 }
@@ -46,7 +47,7 @@ describe("lens flow against a local server (fake chain)", () => {
     await input(api, "click");
     await waiting;
     const armedMs = Date.now() - t0;
-    // Upper bound: includes the 25 ms console polling step. P4a folds this into docs/measured.md.
+    // Upper bound: includes the 25 ms console polling step. scripts/measure-lens.ts folds this into docs/measured.md.
     writeFileSync(process.env["LUNAS_SIM_H4_OUT"] ?? join(tmpdir(), "lunas-h4.json"), JSON.stringify({ inputs: 2, armedMsAtMost: armedMs }) + "\n");
     expect(armedMs).toBeLessThanOrEqual(H4_MS);
     await shot("waiting");
