@@ -25,3 +25,4 @@ One line per working session. Newest last.
 - 2026-11-27: review fixes: header brand link and skip link 44 px; a missing shop's pay page no longer also says "reconnecting" (showOffline, unit test); pay_flow.py measures every link, button, label and summary except inline links in running text, opens a missing shop's pay page, and LUNAS_PAID_WAIT_S raises the PAID wait on a slow testnet.
 - 2026-11-27: wording: pay page and DESIGN.md describe the receipt look as "a printed shop receipt" (no competitor names in repo text; PRAHANTAR §8 #8).
 - 2026-11-27: secret scan of full history: `.gitleaksignore` with one fingerprint for the old prefs slot name (ADR-0023); clean-clone `gitleaks git . --log-opts=--all` exits 0.
+- 2026-11-27: `.gitleaksignore` removed again: the build fence treats a scanner allowlist as the owner's decision (ADR-0023 rewritten); the one old-history finding (prefs slot name, not a secret) waits for the owner.
