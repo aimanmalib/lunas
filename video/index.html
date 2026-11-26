@@ -177,7 +177,11 @@
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
       // Frame 0 is content (the PAID lens), so a paused player already shows the point of the film.
+      // Slow push-in on the PAID lens and a slow drift on the problem lines: the opening reads as moving picture, not a still
+      // (hackathon video check: at most 12 s frozen in the first 15 s).
+      tl.fromTo("#hook-lens", { scale: 1 }, { scale: 1.04, duration: 7, ease: "none" }, 0);
       tl.fromTo("#hook-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 4.4);
+      tl.fromTo("#s-masalah .say", { x: 0 }, { x: 48, duration: 8, ease: "none" }, 7);
       tl.fromTo("#masalah-a", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, 7.2);
       tl.fromTo("#masalah-b", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, 11.1);
       // Tap counter follows the simulator: PICK at clip 2.09 s, WAITING at clip 4.42 s (video/work/lens/taps/frames.json).
