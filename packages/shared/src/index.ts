@@ -9,5 +9,5 @@ export { CODE_ALPHABET, CODE_LENGTH, isChargeCode, matchTransfer, newChargeCode 
 export type { Charge, ChargeStatus, IncomingTransfer, Match, Network } from "./matcher.js";
 export { MENU_ITEMS, initialLens, orderPresets, reduceLens } from "./lens.js";
 export type { Effect, LensEvent, LensState, MenuItem, OpenChargeView, PaymentView, Screen, Step } from "./lens.js";
-export { GLYPH, assetLabel, clock, lensLines, pickItems, shortAddress, wordCount } from "./lens-text.js";
-export type { LensLines, LensTextContext } from "./lens-text.js";
+export { GLYPH, assetLabel, clock, lensHero, lensLines, pickItems, shortAddress, wordCount } from "./lens-text.js";
+export type { LensHero, LensLines, LensTextContext } from "./lens-text.js";

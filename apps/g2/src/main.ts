@@ -7,6 +7,7 @@ import ms from "../../../locales/ms.json" with { type: "json" };
 import { HttpApi } from "./api.js";
 import { Controller, type Clock, type Language } from "./controller.js";
 import { EvenDisplay } from "./even-display.js";
+import { heroBitmaps } from "./hero-bitmap.js";
 import { mountLanding } from "./landing.js";
 import { mountPhone } from "./phone.js";
 import { PrefsStore, browserStorage, type KeyValue } from "./prefs.js";
@@ -52,7 +53,7 @@ async function main(): Promise<void> {
   const bridge = await waitForEvenAppBridge();
   clearTimeout(landing);
   const app = new Controller({
-    display: new EvenDisplay(bridge),
+    display: new EvenDisplay(bridge, settings.bigType ? heroBitmaps : null),
     api: new HttpApi(settings.apiOrigin),
     prefs: new PrefsStore([bridgeStorage(bridge), browserStorage]),
     settings,

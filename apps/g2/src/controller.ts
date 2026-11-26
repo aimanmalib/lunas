@@ -107,7 +107,7 @@ export class Controller {
     const autoPay = this.prefs?.autoPay ?? true;
     return {
       screen: this.state.screen,
-      view: lensView(this.state, this.textContext()),
+      view: lensView(this.state, this.textContext(), this.d.settings.bigType),
       pick: this.state.pick,
       language: this.language,
       shop: this.shop,
@@ -361,7 +361,7 @@ export class Controller {
   }
 
   private render(): void {
-    const view = lensView(this.state, this.textContext());
+    const view = lensView(this.state, this.textContext(), this.d.settings.bigType);
     const menu = menuLabels(this.messages(), this.d.settings.menu);
     const screen = this.state.screen;
     this.rendering = this.rendering

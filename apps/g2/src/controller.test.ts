@@ -18,6 +18,7 @@ const settings: Settings = {
   autoPayDelayS: 3,
   voice: false,
   voiceMaxS: 5,
+  bigType: false,
   simulatorPackage: "sim@1",
 };
 

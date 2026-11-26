@@ -6,7 +6,7 @@ Level: polished. Lunas has its own deliberate identity and must not look like a 
 
 | Surface | Follows | Why |
 |---|---|---|
-| Glasses lens (576 × 288, G2) | Even display rules below | green monochrome display, text only |
+| Glasses lens (576 × 288, G2) | Even display rules below | green monochrome display: text, plus one bitmap band on `WAITING` and `PAID` |
 | Phone side of the glasses app (`/g2/` inside the Even app) | official Even design tokens | it lives inside the Even app and should feel native there |
 | Pay page inside Telegram (`/p/<shop>` as Mini App) | Telegram `themeParams` | it lives inside Telegram |
 | Landing, pay page in a browser, preview, privacy, deck | Lunas identity | our own surface |
@@ -51,6 +51,9 @@ Background `#FFFFFF` / dark `#111111`; surface `#EEEEEE` / dark `#1A1A1A`; accen
 - Exactly one container with event capture. Update text in place; rebuild only when the layout changes, always with the menu.
 - Glyphs only from the documented set: `■ ● ○ ▶ ━ ─`. Text width measured so no line wraps.
 - `PAID` is framed and at brightness 4. Simulated payments add `SIMULATED` on the second line. Testnet shops show "test GRAM".
+- Big type (ADR-0027): on `WAITING` and `PAID` the decision word and the amount are a 576 × 144 bitmap band (amount 80 px bold
+  monospace on the right; `PAID` 80 px bright and framed, `WAITING` small and dim), painted by `apps/g2/src/hero-paint.ts`
+  for the glasses and the preview alike. The other lines stay firmware text under it.
 
 ## Words
 

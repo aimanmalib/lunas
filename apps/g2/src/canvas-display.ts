@@ -4,20 +4,11 @@
 // fonts and anti-aliasing differ from the firmware, and the page says so.
 import type { Display } from "./display.js";
 import type { HubEventLike } from "./events.js";
-import { LENS, LIST, LIST_HINT, PAID_FRAME, SLOTS, type LensView } from "./lens-view.js";
+import { BAND, paintHero, type HeroPen } from "./hero-paint.js";
+import { HERO_SLOTS, LENS, LIST, LIST_HINT, PAID_FRAME, SLOTS, type LensView } from "./lens-view.js";
 
-/** The part of CanvasRenderingContext2D the drawing uses (tests pass a recorder). */
-export interface Pen {
-  fillStyle: string | CanvasGradient | CanvasPattern;
-  strokeStyle: string | CanvasGradient | CanvasPattern;
-  lineWidth: number;
-  font: string;
-  textBaseline: CanvasTextBaseline;
-  globalAlpha: number;
-  fillRect(x: number, y: number, w: number, h: number): void;
-  strokeRect(x: number, y: number, w: number, h: number): void;
-  fillText(text: string, x: number, y: number, maxWidth?: number): void;
-}
+/** The part of CanvasRenderingContext2D the drawing uses (tests pass a recorder). Same surface as the band painter. */
+export type Pen = HeroPen;
 
 export interface LensLook {
   readonly ink: string;
@@ -54,6 +45,20 @@ export function drawLens(pen: Pen, view: LensView, pick: number, look: LensLook)
     pen.globalAlpha = alpha(LIST_HINT.brightness);
     pen.font = `400 18px ${look.font}`;
     pen.fillText(view.hint, LIST_HINT.x, LIST_HINT.y + LIST_HINT.height / 2, LIST_HINT.width);
+    return;
+  }
+  if (view.hero) {
+    // The band through the glasses' own painter (hero-paint.ts), then the lines under it, as on the hero page.
+    paintHero(pen, view.hero, BAND.x, BAND.y, { ink: look.ink, glow: look.glow });
+    pen.textBaseline = "middle";
+    for (const slot of HERO_SLOTS) {
+      const text = view.lines[slot.name];
+      if (!text) continue;
+      pen.globalAlpha = alpha(slot.brightness);
+      pen.font = `400 ${slot.name === "hint" ? 18 : 22}px ${look.font}`;
+      pen.fillText(text, slot.x, slot.y + slot.height / 2, slot.width);
+    }
+    pen.globalAlpha = 1;
     return;
   }
   for (const slot of SLOTS) {

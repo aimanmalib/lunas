@@ -76,6 +76,7 @@ export const configSchema = z
       marker_s: positiveInt,
       bridge_wait_ms: positiveInt,
       stream_offline_after_s: positiveInt,
+      big_type: z.boolean(),
       today_utc_offset_min: z.number().int().min(-720).max(840),
       menu: z.array(z.enum(MENU_ITEMS)).min(1).max(5),
     }),

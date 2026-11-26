@@ -30,6 +30,8 @@
   "screen.waiting.hint": "dwi-ketik: batal",
   "screen.cancel.title": "Batal caj?",
   "screen.seen.title": "DILIHAT… mengesahkan",
+  "screen.paid.word": "PAID",
+  "screen.waiting.word": "MENUNGGU",
   "screen.paid.title": "PAID {amount} {asset}",
   "screen.paid.sub": "dari {from}",
   "screen.paid.sub_simulated": "{mode} · dari {from}",

@@ -17,6 +17,7 @@ function recorder() {
     fillText(text) {
       texts.push({ text, alpha: this.globalAlpha });
     },
+    measureText: (text) => ({ width: text.length * 10 }),
   };
   return { pen, texts, rects };
 }

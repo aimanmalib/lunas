@@ -5,8 +5,10 @@
 #   scripts/sim.sh shot <out.png>        save the 576 x 288 lens frame
 #   scripts/sim.sh input <action>        click | double_click | up | down | long_press | long_press_release | context_menu
 #   scripts/sim.sh console               print captured console entries (JSON)
-#   scripts/sim.sh flow                  build apps/g2 against a local fake-chain server, run each tests/sim file in a fresh
-#                                        simulator (boot, then flow), stop (exit code = tests)
+#   scripts/sim.sh flow                  build apps/g2 against a local server, run each tests/sim file in a fresh
+#                                        simulator (boot, then flow), stop (exit code = tests). Fake chain by default
+#                                        (PAID labelled SIMULATED); LUNAS_SIM_CHAIN=toncenter = TON testnet with the demo
+#                                        wallets from state/secrets.env (real transfers, how docs/screens/ is made)
 #   scripts/sim.sh down                  stop and remove the container
 # Env: LUNAS_SIM_PORT (host port on 127.0.0.1, default 19898), LUNAS_SIM_NAME (container name, default lunas-sim),
 #      LUNAS_SIM_SERVER_PORT (local server port on the Docker bridge gateway, default 18787).
@@ -52,12 +54,12 @@ case "${1:-}" in
   input) curl -fsS -X POST -H 'content-type: application/json' -d "{\"action\":\"${2:?action}\"}" "$API/input"; echo ;;
   console) curl -fsS "$API/console"; echo ;;
   flow)
-    # The real server on the fake chain (every PAID labelled SIMULATED), on the Docker bridge gateway so the simulator reaches
+    # The real server (fake chain unless LUNAS_SIM_CHAIN says otherwise), on the Docker bridge gateway so the simulator reaches
     # it as host.docker.internal; fresh database per run. Started before the simulator so the app never boots without it.
     gateway=$(docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}')
     LUNAS_API_ORIGIN="http://host.docker.internal:${SERVER_PORT}" npm run build --silent -w apps/g2 >/dev/null
     work=$(mktemp -d)
-    LUNAS_CHAIN=fake LUNAS_HOST="$gateway" LUNAS_PORT="$SERVER_PORT" LUNAS_DB="$work/lunas.db" \
+    LUNAS_CHAIN="${LUNAS_SIM_CHAIN:-fake}" LUNAS_HOST="$gateway" LUNAS_PORT="$SERVER_PORT" LUNAS_DB="$work/lunas.db" \
       node --import tsx server/src/main.ts >"$work/server.log" 2>&1 &
     server=$!
     trap 'down; kill "$server" 2>/dev/null || true; rm -rf "$work"' EXIT

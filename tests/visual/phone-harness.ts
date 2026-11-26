@@ -20,6 +20,7 @@ const settings: Settings = {
   autoPayDelayS: 3,
   voice: false,
   voiceMaxS: 5,
+  bigType: false,
   simulatorPackage: "@evenrealities/evenhub-simulator@0.9.5",
 };
 

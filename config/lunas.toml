@@ -83,6 +83,7 @@ read_only = true
 [lens]
 marker_s = 5                 # the WAITING live marker (●○ / ○●) flips this often
 bridge_wait_ms = 1500        # no Even app bridge after this long = show the browser landing instead of the lens app
+big_type = true              # WAITING and PAID drawn as a big-type bitmap band on the lens (plain text if the bitmap fails)
 stream_offline_after_s = 3   # live connection to the server lost this long = NO CONNECTION on the lens
 today_utc_offset_min = 480   # "today" on READY starts at local midnight for this UTC offset (480 = Malaysia)
 menu = ["new_charge", "cancel_charge", "today_total", "pair_shop", "language"]   # glasses menu, in order (pair_shop: the bot is live, ADR-0025)

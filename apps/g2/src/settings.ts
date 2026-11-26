@@ -14,6 +14,8 @@ export interface Settings {
   /** Hold-to-speak and the "Say amount" row; off until voice input exists (ADR-0024). */
   readonly voice: boolean;
   readonly voiceMaxS: number;
+  /** WAITING and PAID as a big-type bitmap band (PRAHANTAR J2); off = the plain text page everywhere. */
+  readonly bigType: boolean;
   readonly simulatorPackage: string;
 }
 
@@ -33,6 +35,7 @@ export function parseSettings(raw: unknown): Settings {
     fail("menu");
   }
   if (typeof r["voice"] !== "boolean") fail("voice");
+  if (typeof r["bigType"] !== "boolean") fail("bigType");
   if (typeof r["simulatorPackage"] !== "string" || r["simulatorPackage"] === "") fail("simulatorPackage");
   return r as unknown as Settings;
 }
@@ -54,6 +57,7 @@ export function settingsFromToml(toml: Record<string, unknown>, apiOverride: str
     autoPayDelayS: demo["auto_pay_delay_s"],
     voice: voice["enabled"],
     voiceMaxS: voice["max_seconds"],
+    bigType: lens["big_type"],
     simulatorPackage,
   });
 }

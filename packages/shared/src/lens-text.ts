@@ -123,6 +123,28 @@ export function lensLines(state: LensState, ctx: LensTextContext): LensLines {
   }
 }
 
+/** The big-type band (PRAHANTAR J2): the decision word and the amount, drawn as a bitmap on the lens. */
+export interface LensHero {
+  /** "PAID" (decided: bright, large, framed) or "WAITING" (dim, small). */
+  readonly word: string;
+  readonly amount: string;
+  readonly asset: string;
+  readonly decided: boolean;
+}
+
+/** Only the two screens a shopkeeper glances at for the amount: an open charge and a matched payment. */
+export function lensHero(state: LensState, ctx: LensTextContext): LensHero | null {
+  const m = ctx.messages;
+  const asset = assetLabel(m, ctx.network);
+  if (state.screen === "WAITING" && state.charge) {
+    return { word: t(m, "screen.waiting.word"), amount: nanoToGram(state.charge.amountNano), asset, decided: false };
+  }
+  if (state.screen === "PAID" && state.payment) {
+    return { word: t(m, "screen.paid.word"), amount: nanoToGram(state.payment.amountNano), asset, decided: true };
+  }
+  return null;
+}
+
 /** PICK rows: presets (last used first), then "Say amount" only when voice is on (ADR-0024: no hint for a missing feature). */
 export function pickItems(state: LensState, ctx: LensTextContext): string[] {
   const asset = assetLabel(ctx.messages, ctx.network);
