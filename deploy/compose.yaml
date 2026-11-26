@@ -1,0 +1,23 @@
+# lunas.sasateguh.com: one container (PRD §4.14). Run through deploy/deploy.sh, not by hand.
+# Bind mounts only (no named or anonymous volumes): ~/lunas/data (SQLite) and ~/lunas/state (secrets.env, 0600, read only).
+# The container runs as the host user that owns those folders (LUNAS_UID/LUNAS_GID from deploy.sh).
+services:
+  lunas-server:
+    image: lunas-server:${LUNAS_TAG:-latest}
+    container_name: lunas-server
+    restart: unless-stopped
+    user: "${LUNAS_UID:?}:${LUNAS_GID:?}"
+    environment:
+      TZ: UTC
+    volumes:
+      - ${HOME}/lunas/data:/app/data
+      - ${HOME}/lunas/state:/app/state:ro
+    cpus: 1
+    mem_limit: 384m
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [coolify]
+
+networks:
+  coolify:
+    external: true

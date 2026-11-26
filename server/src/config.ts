@@ -13,6 +13,7 @@ const gram = z.string().refine((s) => {
   }
 }, "must be a decimal GRAM amount like 0.05");
 const positiveInt = z.number().int().positive();
+const sitePath = z.string().regex(/^\/[a-z0-9./-]*$/, "a site path starting with /");
 const network = z.object({ toncenter: z.url(), explorer: z.url(), read_only: z.boolean().default(false) });
 
 export const configSchema = z
@@ -77,6 +78,13 @@ export const configSchema = z
       menu: z.array(z.enum(MENU_ITEMS)).min(1).max(5),
     }),
     links: z.object({ public_origin: z.url(), qr_target: z.enum(["web", "telegram"]) }),
+    web: z.object({
+      icon_path: sitePath,
+      terms_path: sitePath,
+      privacy_path: sitePath,
+      html_max_age_s: z.number().int().min(0),
+      asset_max_age_s: z.number().int().min(0),
+    }),
   })
   .superRefine((c, ctx) => {
     const min = gramToNano(c.demo.min_amount);

@@ -78,5 +78,19 @@
   "landing.copy": "Salin arahan",
   "landing.copied": "Disalin",
   "landing.qr": "Atau imbas ini dengan apl Even untuk memuatkannya ke cermin mata anda.",
-  "landing.more": "Lihat cara Lunas berfungsi"
+  "landing.more": "Lihat cara Lunas berfungsi",
+  "web.title": "Lunas: nampak PAID di cermin mata Even G2",
+  "web.description": "Peniaga nampak PAID di cermin mata Even G2 sebaik pelanggan membayar dari Gram Wallet melalui TON Connect. Demo TON testnet.",
+  "web.og_note": "Even G2 · Gram Wallet · demo TON testnet",
+  "web.lead": "Lunas membawa bayaran ke cermin mata Even G2 peniaga: tetapkan amaun, pelanggan membayar dari Gram Wallet, dan kanta memaparkan PAID hanya selepas pindahan muktamad di TON.",
+  "web.testnet": "Ini demo di TON testnet. Test GRAM tiada nilai dan tiada wang sebenar berpindah.",
+  "web.open_g2": "Buka apl cermin mata",
+  "web.open_g2_note": "Berjalan dalam apl Even, atau dalam pelayar dengan pratonton kanta.",
+  "web.lens_label": "Apa yang peniaga nampak di kanta",
+  "web.lens_hint": "Kopi O  0.02 test GRAM",
+  "web.lang_switch": "English",
+  "web.lang_href": "/",
+  "web.skip": "Langkau ke kandungan",
+  "web.home_href": "/ms/",
+  "web.alt_lang": "en"
 }

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0E0F0C" />
+    <title>{{web.title}}</title>
+    <meta name="description" content="{{web.description}}" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="canonical" href="{{origin}}{{web.home_href}}" />
+    <link rel="alternate" hreflang="{{web.alt_lang}}" href="{{origin}}{{web.lang_href}}" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{app.name}}" />
+    <meta property="og:title" content="{{web.title}}" />
+    <meta property="og:description" content="{{web.description}}" />
+    <meta property="og:image" content="{{origin}}/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/landing.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{{web.skip}}</a>
+    <header class="top">
+      <a class="brand" href="{{web.home_href}}" aria-label="{{app.name}}">
+        <img src="/favicon.svg" width="32" height="32" alt="" />
+        <span>{{app.name}}</span>
+      </a>
+      <a class="lang" href="{{web.lang_href}}" hreflang="{{web.alt_lang}}" lang="{{web.alt_lang}}">{{web.lang_switch}}</a>
+    </header>
+    <main id="main" class="page">
+      <div class="copy">
+        <h1>{{app.tagline}}</h1>
+        <p class="lead">{{web.lead}}</p>
+        <p class="act">
+          <a class="primary" href="/g2/">{{web.open_g2}}</a>
+          <span class="note">{{web.open_g2_note}}</span>
+        </p>
+        <p class="testnet">{{web.testnet}}</p>
+      </div>
+      <figure class="lens">
+        <div class="lens__glass" aria-hidden="true">
+          <span class="lens__paid">PAID</span>
+          <span class="lens__hint">{{web.lens_hint}}</span>
+        </div>
+        <figcaption>{{web.lens_label}}</figcaption>
+      </figure>
+    </main>
+    <footer class="foot">
+      <p>{{app.unofficial}}</p>
+    </footer>
+  </body>
+</html>

@@ -19,3 +19,4 @@ One line per working session. Newest last.
   NO CONNECTION, cancel), glasses menu, phone side (lens mirror, simulate a customer, auto-pay, pay page QR, EN/BM), browser
   landing; offline demo pay on the fake chain; simulator flow READY to PAID passes against a local server, H4 2 inputs.
 - 2026-11-26: prefs storage slot name built from parts so the secret scanner no longer flags it (ADR-0020); slot value unchanged, pinned by a test.
+- 2026-11-26: hosted demo on one origin (ADR-0021): server serves the landing (EN/BM) and the glasses app next to the API, TON Connect manifest from config, Docker image, own traefik route, deploy with rollback, uptime cron LUNAS-JAGA.

@@ -4,8 +4,12 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Landing, pay, preview, privacy pages (Vite + Preact + TON Connect UI). Stub until the pages slice.",
+  "description": "Landing (EN at /, BM at /ms/). Pay, preview, privacy and terms pages arrive with the pages slice.",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json"
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "smol-toml": "1.9.1",
+    "vite": "8.4.0"
   }
 }

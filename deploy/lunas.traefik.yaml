@@ -1,0 +1,32 @@
+# lunas.sasateguh.com → lunas-server:8787. Installed by deploy/deploy.sh (docker cp into coolify-proxy). Own file, ONE host name:
+# the HTTP-01 resolver fails every name of a router when one does not resolve (PRD §4.14). DNS grey (no Cloudflare proxy) for
+# the SSE stream. `compress` must never touch text/event-stream (it would buffer the stream).
+http:
+  routers:
+    lunas:
+      entryPoints: [https]
+      service: lunas-svc
+      rule: Host(`lunas.sasateguh.com`)
+      middlewares: [lunas-compress]
+      tls:
+        certResolver: letsencrypt
+      priority: 100
+    lunas-http:
+      entryPoints: [http]
+      service: lunas-svc
+      rule: Host(`lunas.sasateguh.com`)
+      middlewares: [lunas-https]
+      priority: 100
+  middlewares:
+    lunas-compress:
+      compress:
+        excludedContentTypes: [text/event-stream, image/png, image/jpeg, image/webp]
+    lunas-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  services:
+    lunas-svc:
+      loadBalancer:
+        servers:
+          - url: http://lunas-server:8787

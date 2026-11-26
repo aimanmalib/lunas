@@ -89,3 +89,11 @@ menu = ["new_charge", "cancel_charge", "today_total", "language"]   # glasses me
 [links]
 public_origin = "https://lunas.sasateguh.com"
 qr_target = "web"      # web | telegram
+
+[web]
+# Pages served by the server from the built apps (apps/web/dist at /, apps/g2/dist at /g2/).
+icon_path = "/icon-180.png"       # TON Connect manifest icon (180 x 180 PNG)
+terms_path = "/terms"
+privacy_path = "/privacy"
+html_max_age_s = 0                # HTML and the manifest are always revalidated
+asset_max_age_s = 31536000        # hashed build assets under /assets/ never change

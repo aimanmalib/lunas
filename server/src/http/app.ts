@@ -15,6 +15,8 @@ import type { Ctx } from "./context.js";
 import { demoRoutes } from "./demo.js";
 import type { DemoPay } from "./demo.js";
 import { Window } from "./limits.js";
+import { pages } from "./pages.js";
+import type { PageRoots } from "./pages.js";
 import { routes } from "./routes.js";
 import { sse } from "./sse.js";
 
@@ -28,6 +30,8 @@ export interface AppOptions {
   readonly randomIndex?: (n: number) => number;
   readonly logger?: FastifyServerOptions["logger"];
   readonly onWatcherError?: (e: unknown) => void;
+  /** Built pages to serve next to the API; omitted in API tests. */
+  readonly pages?: PageRoots;
 }
 
 const SHOP_ID_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -111,6 +115,7 @@ export async function buildApp(o: AppOptions) {
   routes(app, ctx);
   demoRoutes(app, ctx);
   sse(app, ctx);
+  if (o.pages) await pages(app, config, o.pages);
   app.addHook("onClose", (_app, done) => {
     watcher.stop();
     done();

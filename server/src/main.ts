@@ -1,7 +1,7 @@
 // Process entry: config + secrets + database + chain, then listen. Default chain = TON Center testnet; `watcher.chain = "fake"`
 // runs offline and labels every PAID SIMULATED. Secrets stay in this process (never logged, never in argv).
 import { fileURLToPath } from "node:url";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { nanoToGram } from "@lunas/shared";
 import { canonicalAddress } from "./address.js";
@@ -39,6 +39,11 @@ const { app, watcher } = await buildApp({
   chain,
   demoAddress: override ? canonicalAddress(override) : (demo?.merchantAddress ?? (chain instanceof FakeChain ? FAKE_DEMO_ADDRESS : null)),
   demoPay: demo?.pay ?? (chain instanceof FakeChain ? fakeDemoPay(chain) : null),
+  pages: {
+    web: resolve(root, "apps/web/dist"),
+    g2: resolve(root, "apps/g2/dist"),
+    appName: (JSON.parse(readFileSync(resolve(root, "locales/en.json"), "utf8")) as Record<string, string>)["app.name"] ?? "",
+  },
   onWatcherError: (e) => app.log.warn({ err: e }, "watcher poll failed"),
   logger: {
     level: "info",

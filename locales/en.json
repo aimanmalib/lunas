@@ -78,5 +78,19 @@
   "landing.copy": "Copy command",
   "landing.copied": "Copied",
   "landing.qr": "Or scan this with the Even app to load it on your glasses.",
-  "landing.more": "See how Lunas works"
+  "landing.more": "See how Lunas works",
+  "web.title": "Lunas: see PAID in your Even G2 glasses",
+  "web.description": "A merchant sees PAID in Even G2 glasses the moment a customer pays from Gram Wallet over TON Connect. TON testnet demo.",
+  "web.og_note": "Even G2 · Gram Wallet · TON testnet demo",
+  "web.lead": "Lunas puts a payment on the merchant's Even G2 glasses: set an amount, the customer pays from Gram Wallet, and the lens shows PAID only once the transfer is final on TON.",
+  "web.testnet": "This is a demo on TON testnet. Test GRAM has no value and no real money moves.",
+  "web.open_g2": "Open the glasses app",
+  "web.open_g2_note": "Runs in the Even app, or in a browser with a preview of the lens.",
+  "web.lens_label": "What the merchant sees on the lens",
+  "web.lens_hint": "Kopi O  0.02 test GRAM",
+  "web.lang_switch": "Bahasa Melayu",
+  "web.lang_href": "/ms/",
+  "web.skip": "Skip to content",
+  "web.home_href": "/",
+  "web.alt_lang": "ms"
 }
