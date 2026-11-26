@@ -31,6 +31,10 @@ speech-to-text service, built in a few days by a small team. Amounts are money a
 | @types/node | 22.20.7 | matches the Node 22 runtime |
 | zod | 4.6.7 | |
 | smol-toml | 1.9.1 | TOML parser for `config/lunas.toml` |
+| @evenrealities/even_hub_sdk | 0.0.16 | glasses bridge (`apps/g2`) |
+| vite | 8.4.0 | `apps/g2` build |
+| @evenrealities/evenhub-simulator | 0.9.5 | pinned inside the `lunas-sim` image only |
+| pngjs / @types/pngjs | 7.0.0 / 6.0.5 | reads lens frames in simulator tests |
 
 Runtime packages for later slices (Vite, Preact, SDK, TON, grammY, Fastify) are pinned exactly in the slice that adds them and
 added to this table.

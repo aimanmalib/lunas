@@ -4,8 +4,16 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Even G2 glasses app (Vite + Even Hub SDK). Stub until the simulator slice.",
+  "description": "Even G2 glasses app (Vite + Even Hub SDK).",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json"
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.16"
+  },
+  "devDependencies": {
+    "smol-toml": "1.9.1",
+    "vite": "8.4.0"
   }
 }

@@ -1,0 +1,42 @@
+/* Phone side inside the Even app: official Even tokens (docs/DESIGN.md). No display green on the phone. 4/8 px grid. */
+:root {
+  --bg: #ffffff;
+  --surface: #eeeeee;
+  --text: #111111;
+  --muted: #555555;
+  --space: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111;
+    --surface: #1a1a1a;
+    --text: #ffffff;
+    --muted: #aaaaaa;
+  }
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+.phone {
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: calc(var(--space) * 3) calc(var(--space) * 2);
+}
+.phone__name {
+  margin: 0 0 var(--space);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.phone__status {
+  margin: 0;
+  padding: calc(var(--space) * 2);
+  border-radius: var(--space);
+  background: var(--surface);
+  color: var(--muted);
+  line-height: 1.5;
+}

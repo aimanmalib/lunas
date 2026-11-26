@@ -11,6 +11,7 @@
   "screen.boot.title": "Lunas",
   "screen.boot.sub": "connecting…",
   "screen.ready.title": "READY",
+  "screen.ready.shop": "{shop} · {network}",
   "screen.ready.hint": "tap: charge · hold: say amount",
   "screen.pick.say_amount": "Say amount",
   "screen.listen.title": "Listening…",
@@ -42,5 +43,6 @@
   "pay.with_wallet": "Pay with wallet",
   "pay.with_demo_wallet": "Pay with demo wallet (testnet)",
   "pay.testnet_note": "This shop is on testnet: use a testnet wallet or the demo wallet.",
-  "pay.paid": "Paid"
+  "pay.paid": "Paid",
+  "phone.status": "The glasses app is running. Look at your lens."
 }

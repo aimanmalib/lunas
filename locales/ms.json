@@ -11,6 +11,7 @@
   "screen.boot.title": "Lunas",
   "screen.boot.sub": "menyambung…",
   "screen.ready.title": "SEDIA",
+  "screen.ready.shop": "{shop} · {network}",
   "screen.ready.hint": "ketik: caj · tahan: sebut amaun",
   "screen.pick.say_amount": "Sebut amaun",
   "screen.listen.title": "Mendengar…",
@@ -42,5 +43,6 @@
   "pay.with_wallet": "Bayar dengan dompet",
   "pay.with_demo_wallet": "Bayar dengan dompet demo (testnet)",
   "pay.testnet_note": "Kedai ini di testnet: guna dompet testnet atau dompet demo.",
-  "pay.paid": "Dibayar"
+  "pay.paid": "Dibayar",
+  "phone.status": "Apl cermin mata sedang berjalan. Lihat kanta anda."
 }
