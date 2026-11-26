@@ -148,6 +148,20 @@ html.tg {
 .btn--demo:hover:not(:disabled) {
   border-color: var(--paper);
 }
+.actions__tg {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--muted);
+}
+.actions__tg:hover {
+  text-decoration-color: var(--paper);
+}
 .ticket__sent {
   margin-top: 24px !important;
   font-weight: 700;

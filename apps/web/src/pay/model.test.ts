@@ -22,6 +22,7 @@ const view = (over: Partial<PublicView> = {}): PublicView => ({
   simulated: false,
   online: true,
   serverTime: 0,
+  telegramUrl: null,
   ...over,
 });
 const paid = { chargeId: "c1", amountNano: "20000000", code: "K7QM", hash: "ab", explorerUrl: "https://x.test/transaction/ab", at: 1 };
@@ -43,9 +44,16 @@ describe("screenOf", () => {
 
 describe("payOptions (R3: no demo wallet inside Telegram)", () => {
   it("offers TON Connect always and the demo wallet only for a demo shop outside Telegram", () => {
-    expect(payOptions(shop, false)).toEqual({ wallet: true, demo: true });
-    expect(payOptions(shop, true)).toEqual({ wallet: true, demo: false });
-    expect(payOptions({ ...shop, mode: "merchant" }, false)).toEqual({ wallet: true, demo: false });
+    expect(payOptions(shop, false)).toEqual({ wallet: true, demo: true, telegram: null });
+    expect(payOptions(shop, true)).toEqual({ wallet: true, demo: false, telegram: null });
+    expect(payOptions({ ...shop, mode: "merchant" }, false)).toEqual({ wallet: true, demo: false, telegram: null });
+  });
+
+  it("links to the bot only outside Telegram and only when the server gives a bot link", () => {
+    const url = "https://t.me/example_bot?start=shop_x";
+    expect(payOptions(shop, false, url).telegram).toBe(url);
+    expect(payOptions(shop, true, url).telegram).toBeNull();
+    expect(payOptions(shop, false, null).telegram).toBeNull();
   });
 
   it("detects a Mini App by Telegram initData only", () => {

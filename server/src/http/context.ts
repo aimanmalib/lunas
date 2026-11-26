@@ -26,6 +26,8 @@ export interface Ctx {
   readonly demoLimits: { readonly global: Window; readonly perShop: Window; readonly perIp: Window };
   /** Chain link state from the watcher: false = lenses show NO CONNECTION. */
   readonly chainOnline: () => boolean;
+  /** Bot username when the bot token is configured, else null (no page links to a bot that is not running). */
+  readonly telegramBot: string | null;
 }
 
 /** Full state for one shop's glasses or phone: sent by GET /api/state and as the first SSE event. */

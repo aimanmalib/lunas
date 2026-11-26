@@ -36,6 +36,8 @@ export function publicView(ctx: Ctx, shop: Shop) {
       : null,
     simulated: chain.simulated,
     online: ctx.chainOnline(),
+    /** "Open in Telegram" target: the bot's shop card for this shop; null while the bot is not configured. */
+    telegramUrl: ctx.telegramBot ? `https://t.me/${ctx.telegramBot}?start=shop_${shop.id}` : null,
     serverTime: now(),
   };
 }

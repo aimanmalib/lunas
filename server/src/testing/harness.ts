@@ -1,5 +1,6 @@
 // Test harness: the real app in memory on the fake chain, a movable clock and the repo's config file (shape only — tests derive
 // amounts from it instead of copying owner values).
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gramToNano } from "@lunas/shared";
 import { FakeChain } from "../chain/fake.js";
@@ -9,6 +10,11 @@ import { Store } from "../db/store.js";
 import { buildApp } from "../http/app.js";
 import type { DemoPay } from "../http/demo.js";
 import type { PageRoots } from "../http/pages.js";
+
+const readLocale = (name: string): Record<string, string> =>
+  JSON.parse(readFileSync(fileURLToPath(new URL(`../../../locales/${name}.json`, import.meta.url)), "utf8")) as Record<string, string>;
+export const en = readLocale("en");
+export const ms = readLocale("ms");
 
 export const DEMO_ADDRESS = `0:${"7a".repeat(32)}`;
 export const config = loadConfig(fileURLToPath(new URL("../../../config/lunas.toml", import.meta.url)));
@@ -21,14 +27,17 @@ export async function harness(
     demoAddress?: string | null;
     demoPay?: (chain: FakeChain) => DemoPay;
     pages?: PageRoots;
+    /** Bot against a fake Bot API (fake-telegram.ts); omitted = no bot, as on a host without a token. */
+    telegram?: { apiRoot: string; token: string; webhookSecret: string };
   } = {},
 ) {
   let clock = Date.UTC(2026, 10, 27, 3, 0, 0);
   const now = (): number => clock;
   const store = new Store(openDb(":memory:"));
   const chain = new FakeChain(now);
+  const cfg = o.telegram ? { ...config, telegram: { ...config.telegram, api_root: o.telegram.apiRoot } } : config;
   const built = await buildApp({
-    config,
+    config: cfg,
     store,
     chain,
     now,
@@ -36,6 +45,9 @@ export async function harness(
     demoPay: o.demoPay ? o.demoPay(chain) : null,
     ...(o.randomIndex ? { randomIndex: o.randomIndex } : {}),
     ...(o.pages ? { pages: o.pages } : {}),
+    ...(o.telegram
+      ? { telegram: { token: o.telegram.token, webhookSecret: o.telegram.webhookSecret, messages: (l: string) => (l === "ms" ? ms : en) } }
+      : {}),
   });
   const { app } = built;
 

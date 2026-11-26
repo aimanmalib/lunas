@@ -19,7 +19,7 @@ const sentBody = z.object({ boc: z.string().min(8).max(8192) }).strict();
 const byId = z.object({ id });
 
 /** Authenticated caller and their shop, or a 401/429 reply already sent. */
-function authed(ctx: Ctx, req: FastifyRequest, reply: FastifyReply): { caller: Caller; shop: Shop } | null {
+export function authed(ctx: Ctx, req: FastifyRequest, reply: FastifyReply): { caller: Caller; shop: Shop } | null {
   const caller = bearer(req, ctx.store);
   const shop = caller ? ctx.store.shop(caller.shopId) : null;
   if (!caller || !shop) {

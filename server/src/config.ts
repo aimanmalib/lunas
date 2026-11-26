@@ -80,6 +80,15 @@ export const configSchema = z
       menu: z.array(z.enum(MENU_ITEMS)).min(1).max(5),
     }),
     links: z.object({ public_origin: z.url(), qr_target: z.enum(["web", "telegram"]), contact_email: z.email() }),
+    telegram: z.object({
+      bot_username: z.string().regex(/^[A-Za-z][A-Za-z0-9_]{3,31}bot$/i, "a Telegram bot username without @"),
+      api_root: z.url(),
+      allowed_updates: z.array(z.enum(["message"])).min(1),
+      init_data_max_age_s: positiveInt,
+      pair_code_ttl_s: positiveInt,
+      pair_claims_per_hour_chat: positiveInt,
+      send_timeout_s: positiveInt,
+    }),
     web: z.object({
       icon_path: sitePath,
       terms_path: sitePath,

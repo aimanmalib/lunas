@@ -39,6 +39,8 @@ export interface PublicView {
   readonly simulated: boolean;
   readonly online: boolean;
   readonly serverTime: number;
+  /** The bot's card for this shop (t.me link); null while no bot runs, so the page never links to a dead bot. */
+  readonly telegramUrl: string | null;
 }
 
 export type Screen = "loading" | "not_found" | "nothing" | "open" | "sent" | "expired" | "paid";
@@ -63,11 +65,13 @@ export function showOffline(view: PublicView | null | "not_found", link: boolean
 export interface PayOptions {
   readonly wallet: boolean;
   readonly demo: boolean;
+  /** "Open in Telegram" target, outside Telegram only. */
+  readonly telegram: string | null;
 }
 
 /** Buttons for an open charge. TON Connect always; the demo wallet only for demo shops and never inside Telegram. */
-export function payOptions(shop: ShopView, inTelegram: boolean): PayOptions {
-  return { wallet: true, demo: shop.mode === "demo" && !inTelegram };
+export function payOptions(shop: ShopView, inTelegram: boolean, telegramUrl: string | null = null): PayOptions {
+  return { wallet: true, demo: shop.mode === "demo" && !inTelegram, telegram: inTelegram ? null : telegramUrl };
 }
 
 interface TelegramLike {

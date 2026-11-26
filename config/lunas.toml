@@ -92,6 +92,17 @@ public_origin = "https://lunas.sasateguh.com"
 qr_target = "web"      # web | telegram
 contact_email = "hello@sasateguh.com"   # shown on /privacy and /terms (public company address from sasateguh.com)
 
+[telegram]
+# The bot (PRD §4.6). The token and the webhook secret live in state/secrets.env (TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET);
+# without a token the bot routes answer 503 and no page links to Telegram.
+bot_username = "lunas_pay_bot"
+api_root = "https://api.telegram.org"
+allowed_updates = ["message"]     # the smallest set the bot needs (commands and a pasted address)
+init_data_max_age_s = 86400       # Mini App initData older than this is refused
+pair_code_ttl_s = 600             # the 6-digit code on the glasses PAIR screen is valid this long
+pair_claims_per_hour_chat = 10    # pair attempts per chat (6 digits = 1,000,000 codes; this keeps guessing useless)
+send_timeout_s = 10               # one Bot API call (a receipt) gives up after this long
+
 [web]
 # Pages served by the server from the built apps (apps/web/dist at /, apps/g2/dist at /g2/).
 icon_path = "/icon-180.png"       # TON Connect manifest icon (180 x 180 PNG)

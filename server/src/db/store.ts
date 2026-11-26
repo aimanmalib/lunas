@@ -331,6 +331,65 @@ export class Store {
     this.db.prepare(`INSERT INTO events (shop_id, kind, data, at) VALUES (?, ?, ?, ?)`).run(shopId, kind, JSON.stringify(data), at);
   }
 
+  /** One live pair code per shop (PRD §4.6): a new request replaces the old one; expired codes are swept on the way. */
+  putPairCode(code: string, shopId: string, expiresAt: number, now: number): void {
+    this.tx(() => {
+      this.db.prepare(`DELETE FROM pair_codes WHERE shop_id = ? OR expires_at <= ?`).run(shopId, now);
+      this.db.prepare(`INSERT INTO pair_codes (code, shop_id, expires_at) VALUES (?, ?, ?)`).run(code, shopId, expiresAt);
+    });
+  }
+
+  pairCodeTaken(code: string, now: number): boolean {
+    return this.db.prepare(`SELECT 1 FROM pair_codes WHERE code = ? AND expires_at > ?`).get(code, now) !== undefined;
+  }
+
+  /** Single use: a valid code is deleted as it is read. Returns the shop id, or null for an unknown or expired code. */
+  takePairCode(code: string, now: number): string | null {
+    return this.tx(() => {
+      const r = this.db.prepare(`SELECT shop_id FROM pair_codes WHERE code = ? AND expires_at > ?`).get(code, now) as
+        | { shop_id: string }
+        | undefined;
+      this.db.prepare(`DELETE FROM pair_codes WHERE code = ?`).run(code);
+      return r?.shop_id ?? null;
+    });
+  }
+
+  linkChat(shopId: string, chatId: string, at: number): void {
+    this.db.prepare(`INSERT OR IGNORE INTO tg_links (shop_id, chat_id, created_at) VALUES (?, ?, ?)`).run(shopId, chatId, at);
+  }
+
+  chatsOf(shopId: string): string[] {
+    const rows = this.db.prepare(`SELECT chat_id FROM tg_links WHERE shop_id = ? ORDER BY created_at`).all(shopId) as { chat_id: string }[];
+    return rows.map((r) => r.chat_id);
+  }
+
+  shopsOfChat(chatId: string): Shop[] {
+    const rows = this.db
+      .prepare(`SELECT s.* FROM shops s JOIN tg_links l ON l.shop_id = s.id WHERE l.chat_id = ? ORDER BY l.created_at`)
+      .all(chatId) as ShopRow[];
+    return rows.map(toShop);
+  }
+
+  /** A merchant's own receiving address, pasted in the bot: unverified until ton_proof exists (ADR-0006). */
+  setShopAddress(shopId: string, mode: ShopMode, network: Network, address: string, verified: boolean): void {
+    this.db
+      .prepare(`UPDATE shops SET mode = ?, network = ?, address = ?, address_verified = ? WHERE id = ?`)
+      .run(mode, network, address, verified ? 1 : 0, shopId);
+  }
+
+  /** `/delete`: every shop linked to the chat and everything under it, then the chat's links. Returns shops removed. */
+  deleteChatShops(chatId: string): number {
+    return this.tx(() => {
+      const ids = this.shopsOfChat(chatId).map((s) => s.id);
+      for (const id of ids) {
+        this.db.prepare(`DELETE FROM payments WHERE charge_id IN (SELECT id FROM charges WHERE shop_id = ?)`).run(id);
+        this.db.prepare(`DELETE FROM shops WHERE id = ?`).run(id);
+      }
+      this.db.prepare(`DELETE FROM tg_links WHERE chat_id = ?`).run(chatId);
+      return ids.length;
+    });
+  }
+
   /** PRD §4.11: demo shops and everything under them go after the retention period. Returns shops removed. */
   purgeDemo(before: number): number {
     return this.tx(() => {

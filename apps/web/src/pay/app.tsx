@@ -4,7 +4,7 @@
 import { nanoToGram, t, type Messages } from "@lunas/shared";
 import { useEffect, useState } from "preact/hooks";
 import { demoPay, PayError, watchShop } from "./api.js";
-import { errorKey, payOptions, screenOf, showOffline, timeLeft, type ChargeView, type Lang, type PublicView } from "./model.js";
+import { errorKey, payOptions, screenOf, showOffline, timeLeft, type ChargeView, type Lang, type PayOptions, type PublicView } from "./model.js";
 import { payWithWallet } from "./wallet.js";
 
 export interface PayProps {
@@ -93,7 +93,7 @@ export function PayPage({ shopId, lang, messages: m, inTelegram }: PayProps) {
           <Actions
             m={m}
             busy={busy}
-            options={payOptions(v.shop, inTelegram)}
+            options={payOptions(v.shop, inTelegram, v.telegramUrl)}
             onPay={(kind) => void pay(kind, v.charge as ChargeView)}
           />
         )}
@@ -163,7 +163,7 @@ function Charge({ m, charge, asset, left }: { m: Messages; charge: ChargeView; a
 function Actions(p: {
   m: Messages;
   busy: Busy;
-  options: { wallet: boolean; demo: boolean };
+  options: PayOptions;
   onPay: (kind: "wallet" | "demo") => void;
 }) {
   const { m, busy, options } = p;
@@ -181,6 +181,11 @@ function Actions(p: {
           </button>
           <p class="actions__note">{t(m, "pay.demo_note")}</p>
         </>
+      )}
+      {options.telegram && (
+        <a class="actions__tg" href={options.telegram} target="_blank" rel="noopener">
+          {t(m, "pay.open_telegram")}
+        </a>
       )}
     </div>
   );

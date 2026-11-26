@@ -32,6 +32,12 @@ const demo =
         }),
       );
 const override = process.env["LUNAS_DEMO_ADDRESS"];
+const locales = {
+  en: JSON.parse(readFileSync(resolve(root, "locales/en.json"), "utf8")) as Record<string, string>,
+  ms: JSON.parse(readFileSync(resolve(root, "locales/ms.json"), "utf8")) as Record<string, string>,
+};
+const botToken = secrets["TELEGRAM_BOT_TOKEN"];
+const webhookSecret = secrets["TELEGRAM_WEBHOOK_SECRET"];
 
 const { app, watcher } = await buildApp({
   config,
@@ -42,8 +48,13 @@ const { app, watcher } = await buildApp({
   pages: {
     web: resolve(root, "apps/web/dist"),
     g2: resolve(root, "apps/g2/dist"),
-    appName: (JSON.parse(readFileSync(resolve(root, "locales/en.json"), "utf8")) as Record<string, string>)["app.name"] ?? "",
+    appName: locales.en["app.name"] ?? "",
   },
+  // The bot runs only with both secrets; the token never leaves this process (no log, no argv, no client bundle).
+  ...(botToken && webhookSecret
+    ? { telegram: { token: botToken, webhookSecret, messages: (l: string) => (l === "ms" ? locales.ms : locales.en) } }
+    : {}),
+  onTelegramError: (e) => app.log.warn({ err: e instanceof Error ? e.message : "telegram error" }, "telegram call failed"),
   onWatcherError: (e) => app.log.warn({ err: e }, "watcher poll failed"),
   logger: {
     level: "info",
@@ -66,5 +77,5 @@ if (demo) {
   setInterval(check, config.demo.balance_check_s * 1000).unref();
 }
 watcher.start();
-app.log.info({ chain: chain.name, simulated: chain.simulated, demo: demo !== null }, "lunas server starting");
+app.log.info({ chain: chain.name, simulated: chain.simulated, demo: demo !== null, bot: botToken !== undefined }, "lunas server starting");
 await app.listen({ port: config.server.port, host: config.server.host });

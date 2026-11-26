@@ -13,7 +13,8 @@ export type StreamEvent =
   | { readonly kind: "state"; readonly data: StateJson }
   | { readonly kind: "charge"; readonly data: ChargeJson }
   | { readonly kind: "paid"; readonly data: PaidJson }
-  | { readonly kind: "received"; readonly data: ReceivedJson };
+  | { readonly kind: "received"; readonly data: ReceivedJson }
+  | { readonly kind: "paired"; readonly data: Record<string, never> };
 
 export interface StreamHandlers {
   readonly onOpen: () => void;
@@ -37,10 +38,12 @@ export interface Api {
   createCharge(deviceToken: string, amountNano: bigint): Promise<ChargeJson>;
   cancelCharge(deviceToken: string, id: string): Promise<ChargeJson>;
   demoPay(shopId: string): Promise<void>;
+  /** 6-digit code for the PAIR screen; the merchant sends it to the bot (503 = no bot on this server). */
+  pairCode(deviceToken: string): Promise<{ readonly code: string; readonly expiresAt: number }>;
   stream(streamToken: string, h: StreamHandlers): () => void;
 }
 
-const KINDS = ["state", "charge", "paid", "received"] as const;
+const KINDS = ["state", "charge", "paid", "received", "paired"] as const;
 
 export class HttpApi implements Api {
   constructor(private readonly origin: string) {}
@@ -82,6 +85,10 @@ export class HttpApi implements Api {
 
   async demoPay(shopId: string): Promise<void> {
     await this.call("POST", "/api/demo/pay", null, { shopId });
+  }
+
+  pairCode(deviceToken: string): Promise<{ readonly code: string; readonly expiresAt: number }> {
+    return this.call("POST", "/api/pair/code", deviceToken, {});
   }
 
   stream(streamToken: string, h: StreamHandlers): () => void {

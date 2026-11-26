@@ -130,6 +130,11 @@ export class FakeApi implements Api {
     this.demoPays += 1;
     return Promise.resolve();
   }
+  pairCodes = 0;
+  pairCode(): Promise<{ code: string; expiresAt: number }> {
+    this.pairCodes += 1;
+    return Promise.resolve({ code: "483201", expiresAt: this.clock.now() + 600_000 });
+  }
   stream(_token: string, h: StreamHandlers): () => void {
     this.handlers = h;
     h.onOpen();

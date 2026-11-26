@@ -209,6 +209,22 @@ export class Controller {
       case "received":
         this.dispatch({ type: "received", payment: paymentView(e.data.payment) });
         return;
+      case "paired":
+        this.dispatch({ type: "paired" });
+        return;
+    }
+  }
+
+  private async requestPairCode(): Promise<void> {
+    const token = this.prefs?.deviceToken;
+    if (!token) return;
+    try {
+      const { code } = await this.d.api.pairCode(token);
+      this.setProblem(null);
+      // "483201" → "483 201": two groups read faster on the lens.
+      this.dispatch({ type: "pair_code", code: `${code.slice(0, 3)} ${code.slice(3)}` });
+    } catch (e) {
+      this.setProblem(problemKey(e));
     }
   }
 
@@ -304,6 +320,7 @@ export class Controller {
         this.clearTimer("listen");
         return;
       case "request_pair_code":
+        void this.requestPairCode();
         return;
       case "toggle_language":
         void this.setLanguage(this.language === "en" ? "ms" : "en");

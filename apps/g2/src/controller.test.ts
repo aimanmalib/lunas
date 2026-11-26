@@ -21,7 +21,7 @@ const settings: Settings = {
   simulatorPackage: "sim@1",
 };
 
-async function boot(o: { kv?: MemoryKv; autoPay?: boolean; voice?: boolean } = {}) {
+async function boot(o: { kv?: MemoryKv; autoPay?: boolean; voice?: boolean; menu?: Settings["menu"] } = {}) {
   const clock = new ManualClock();
   const display = new FakeDisplay();
   const api = new FakeApi(clock);
@@ -31,7 +31,7 @@ async function boot(o: { kv?: MemoryKv; autoPay?: boolean; voice?: boolean } = {
     display,
     api,
     prefs: new PrefsStore([kv]),
-    settings: { ...settings, voice: o.voice ?? settings.voice },
+    settings: { ...settings, voice: o.voice ?? settings.voice, menu: o.menu ?? settings.menu },
     messages: { en, ms },
     clock,
     defaultLanguage: "en",
@@ -165,6 +165,19 @@ describe("Controller", () => {
     expect(t.display.menus.at(-1)).toEqual(settings.menu.map((m) => ms[`menu.${m}`]));
     const again = await boot({ kv: t.kv });
     expect(again.app.snapshot().language).toBe("ms");
+  });
+
+  it("Pair shop: asks the server for a code, shows it on PAIR, and returns to READY when the bot pairs", async () => {
+    const menu: Settings["menu"] = ["new_charge", "pair_shop", "language"];
+    const t = await boot({ menu });
+    t.display.press({ menuItemClickEvent: { itemID: menu.indexOf("pair_shop") + 1 } });
+    await t.flush();
+    expect(t.api.pairCodes).toBe(1);
+    expect(t.app.snapshot().screen).toBe("PAIR");
+    expect(main(t.display)).toBe(en["screen.pair.title"].replace("{code}", "483 201"));
+    t.api.push({ kind: "paired", data: {} });
+    await t.flush();
+    expect(t.app.snapshot().screen).toBe("READY");
   });
 
   it("reports a refused demo payment on the phone and lets the merchant try again", async () => {

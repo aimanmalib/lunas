@@ -4,6 +4,7 @@ For WebKit iPhone 13, Chromium 320 px and Chromium 1280 px:
   preview: READY → tap → PICK → tap → WAITING (auto-pay off), then the pay page /p/<shop> pays with the demo wallet
   → "Paid" on the pay page and PAID on the preview canvas;
   Telegram Mini App (fake Telegram object with initData): Pay with wallet present, demo wallet button NOT in the DOM (R3);
+  "Open in Telegram" on the pay page exactly when the server runs a bot, and never inside the Mini App;
   landing, privacy, terms in EN and BM.
 Also opens the pay page of a shop that does not exist: it must say so and must not also say it is reconnecting.
 Fails on horizontal overflow (checked after scrolling), touch targets under 44 px tall (every link, button, label and summary
@@ -119,6 +120,12 @@ def main() -> int:
             demo.wait_for(timeout=10000)
             if pay.get_by_role("button", name="Pay with wallet").count() != 1:
                 bad.append(f"{name}: pay page has no Pay with wallet button")
+            # "Open in Telegram" exists exactly when the server runs a bot (public view telegramUrl), never inside Telegram.
+            with urllib.request.urlopen(f"{base}/api/shops/{shop_id}/public") as r:
+                bot_url = json.load(r).get("telegramUrl")
+            tg_links = pay.locator("a.actions__tg")
+            if (tg_links.count() == 1) != bool(bot_url) or (bot_url and tg_links.get_attribute("href") != bot_url):
+                bad.append(f"{name}: Open in Telegram link does not match the server's bot link ({bot_url})")
             overflow(pay, "pay open")
             pay.screenshot(path=str(out / f"pay-open-{name}.png"), full_page=True)
             demo.click()
@@ -147,6 +154,8 @@ def main() -> int:
             tg.get_by_role("button", name="Pay with wallet").wait_for(timeout=10000)
             if tg.locator(".btn--demo").count() != 0 or "demo wallet" in tg.inner_text("body").lower():
                 bad.append(f"{name}: demo wallet button rendered inside Telegram (R3)")
+            if tg.locator("a.actions__tg").count() != 0:
+                bad.append(f"{name}: Open in Telegram link rendered inside Telegram")
             if not tg.evaluate("document.documentElement.classList.contains('tg')"):
                 bad.append(f"{name}: Telegram theme class missing")
             overflow(tg, "telegram")

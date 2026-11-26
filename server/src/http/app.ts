@@ -20,6 +20,11 @@ import type { PageRoots } from "./pages.js";
 import { publicRoutes } from "./public.js";
 import { routes } from "./routes.js";
 import { sse } from "./sse.js";
+import { tgRoutes } from "./tg.js";
+import type { TgRuntime } from "./tg.js";
+import { createBot } from "../tg/bot.js";
+import { attachReceipts } from "../tg/receipts.js";
+import type { Messages } from "@lunas/shared";
 
 export interface AppOptions {
   readonly config: LunasConfig;
@@ -33,6 +38,9 @@ export interface AppOptions {
   readonly onWatcherError?: (e: unknown) => void;
   /** Built pages to serve next to the API; omitted in API tests. */
   readonly pages?: PageRoots;
+  /** The bot. Omitted (no token in state/secrets.env) = bot routes answer 503 and pages show no Telegram link. */
+  readonly telegram?: { readonly token: string; readonly webhookSecret: string; readonly messages: (locale: string) => Messages };
+  readonly onTelegramError?: (e: unknown) => void;
 }
 
 const SHOP_ID_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -100,8 +108,40 @@ export async function buildApp(o: AppOptions) {
       perIp: new Window(config.demo.pays_per_day_per_device, 86_400_000, now),
     },
     chainOnline: () => watcher.online(),
+    telegramBot: o.telegram ? config.telegram.bot_username : null,
   };
   ctxRef = ctx;
+
+  let tg: TgRuntime | null = null;
+  let stopReceipts = (): void => undefined;
+  if (o.telegram) {
+    const { token, webhookSecret, messages } = o.telegram;
+    const onError = o.onTelegramError ?? ((): void => undefined);
+    const claims = new Window(config.telegram.pair_claims_per_hour_chat, 3_600_000, now);
+    const bot = createBot(token, {
+      config,
+      store,
+      bus,
+      charges,
+      now,
+      messages,
+      claims,
+      refresh: (shopId) => {
+        const shop = store.shop(shopId);
+        if (shop) bus.publish(shopId, { kind: "state", data: stateView(ctx, shop) });
+      },
+      onError,
+    });
+    tg = { bot, token, webhookSecret, claims };
+    stopReceipts = attachReceipts({
+      bus,
+      store,
+      messages,
+      explorer: (network) => config.networks[network].explorer,
+      send: async (chatId, text) => void (await bot.api.sendMessage(chatId, text, { link_preview_options: { is_disabled: true } })),
+      onError,
+    });
+  }
 
   const app = Fastify({
     logger: o.logger ?? false,
@@ -117,10 +157,12 @@ export async function buildApp(o: AppOptions) {
   demoRoutes(app, ctx);
   publicRoutes(app, ctx);
   sse(app, ctx);
+  tgRoutes(app, ctx, tg);
   if (o.pages) await pages(app, config, o.pages);
   app.addHook("onClose", (_app, done) => {
     watcher.stop();
+    stopReceipts();
     done();
   });
-  return { app, bus, charges, watcher };
+  return { app, bus, charges, watcher, bot: tg?.bot ?? null };
 }

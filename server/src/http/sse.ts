@@ -31,7 +31,7 @@ export function sse(app: FastifyInstance, ctx: Ctx): void {
       raw.write(`event: ${kind}\ndata: ${JSON.stringify(data)}\n\n`);
     };
     send("state", stateView(ctx, shop));
-    const unsubscribe = ctx.bus.subscribe(shop.id, (e) => send(e.kind, e.data));
+    const unsubscribe = ctx.bus.subscribe(shop.id, (e) => send(e.kind, e.data), "device");
     const ping = setInterval(() => send("ping", { at: ctx.now() }), ctx.config.server.sse_ping_s * 1000);
     const entry = {
       raw,
