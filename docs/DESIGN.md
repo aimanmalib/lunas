@@ -16,7 +16,7 @@ Level: polished. Lunas has its own deliberate identity and must not look like a 
 - Mark: dark tile, one amber accent, a check mark inside a lens frame (`brand/logo.svg`). Even Hub icon 24 × 24 monochrome, built
   from 2 × 2 blocks.
 - One accent colour. Amber is for the single primary action and for the `PAID` moment, nothing else.
-- Type: a plain grotesque for UI text, a monospace for amounts, codes and lens mockups (amounts read like a till receipt).
+- Type: a plain grotesque for UI text, a monospace for amounts, codes and lens mockups (amounts read like a printed shop receipt).
 - Layout: mobile first; one primary action per screen; the amount is the largest thing on the pay page.
 
 | Token | Value | Use |
@@ -34,7 +34,7 @@ Level: polished. Lunas has its own deliberate identity and must not look like a 
 
 ## Pay page and preview
 
-- Pay page: a till receipt. Shop name, then the amount in monospace as the largest thing, the payment code between dashed
+- Pay page: a printed shop receipt. Shop name, then the amount in monospace as the largest thing, the payment code between dashed
   rules, time left, one amber "Pay with wallet", the demo wallet as an outlined secondary button. `Paid` is an amber framed
   stamp, the page's one animation (respects reduced motion). Inside Telegram the same tokens take `--tg-theme-*`.
 - Browser preview: the lens canvas in display green on black inside the dark Lunas band, labelled "Browser preview, not the

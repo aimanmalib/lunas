@@ -1,4 +1,4 @@
-/* Pay page (/p/<shop>): a till receipt. The amount is the largest thing; amber only on the primary action and on PAID.
+/* Pay page (/p/<shop>): a printed shop receipt. The amount is the largest thing; amber only on the primary action and on PAID.
    Inside Telegram (html.tg) the same tokens take the Telegram theme colours. */
 html.tg {
   color-scheme: light dark;
