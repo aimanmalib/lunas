@@ -1,83 +1,4 @@
-/* Lunas identity (docs/DESIGN.md): dark ink, one amber accent for the single action, lens green only inside the lens mock. */
-:root {
-  --ink: #0e0f0c;
-  --tile: #17181b;
-  --line: #2a2c30;
-  --paper: #f4f1ea;
-  --muted: #9a9890;
-  --amber: #f2b33d;
-  --lens: #3cfa44;
-  --sans: "Helvetica Neue", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
-  color-scheme: dark;
-}
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-html {
-  background: var(--ink);
-  color: var(--paper);
-  font: 400 1rem/1.5 var(--sans);
-  -webkit-text-size-adjust: 100%;
-}
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-::selection {
-  background: var(--amber);
-  color: var(--ink);
-}
-a {
-  color: inherit;
-  text-underline-offset: 0.2em;
-}
-:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-.skip {
-  position: absolute;
-  left: 16px;
-  top: -48px;
-  padding: 8px 12px;
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 6px;
-}
-.skip:focus {
-  top: 16px;
-}
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-  max-width: 1120px;
-  width: 100%;
-  margin: 0 auto;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 700;
-  font-size: 1.125rem;
-  text-decoration: none;
-}
-.lang {
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-.lang:hover {
-  color: var(--paper);
-}
+/* Landing only (/ and /ms/). Tokens and shared parts: base.css. */
 .page {
   flex: 1;
   display: grid;
@@ -113,19 +34,6 @@ h1 {
   align-items: center;
   gap: 12px 20px;
   margin: 0 0 32px;
-}
-.primary {
-  display: inline-block;
-  padding: 14px 22px;
-  border-radius: 6px;
-  background: var(--amber);
-  color: var(--ink);
-  font-weight: 700;
-  text-decoration: none;
-  transition: background-color 120ms ease-out;
-}
-.primary:hover {
-  background: #f6c665;
 }
 .note {
   color: var(--muted);
@@ -176,18 +84,6 @@ h1 {
   color: var(--muted);
   font-size: 0.875rem;
 }
-.foot {
-  max-width: 1120px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 20px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  border-top: 1px solid var(--line);
-}
-.foot p {
-  margin: 0;
-}
 @media (min-width: 880px) {
   .page {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -195,8 +91,75 @@ h1 {
     gap: 64px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .primary {
-    transition: none;
+.ways {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 20px 64px;
+}
+.ways h2 {
+  margin: 0 0 24px;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+.ways__list {
+  display: grid;
+  gap: 0 40px;
+}
+.way {
+  min-width: 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.way h3 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+}
+.way p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  max-width: 40ch;
+}
+.way__link {
+  font-weight: 700;
+  color: var(--paper);
+}
+.cmd {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 0.8125rem/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.copy-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+.copy-btn:hover {
+  border-color: var(--muted);
+}
+.qr {
+  width: 168px;
+  padding: 8px;
+  background: #fff;
+  border-radius: 6px;
+  line-height: 0;
+}
+.qr svg {
+  width: 100%;
+  height: auto;
+}
+@media (min-width: 880px) {
+  .ways__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

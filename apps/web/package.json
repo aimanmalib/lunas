@@ -4,11 +4,14 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Landing (EN at /, BM at /ms/). Pay, preview, privacy and terms pages arrive with the pages slice.",
+  "description": "Web pages: landing (EN at /, BM at /ms/), the pay page for /p/<shop> (Preact + TON Connect UI), privacy and terms. Bundled at build time, so every package is a build dependency.",
   "scripts": {
     "build": "vite build"
   },
   "devDependencies": {
+    "@tonconnect/ui": "5.0.4",
+    "preact": "11.2.0",
+    "qrcode-generator": "2.0.4",
     "smol-toml": "1.9.1",
     "vite": "8.4.0"
   }

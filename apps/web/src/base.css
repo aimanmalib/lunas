@@ -1,0 +1,135 @@
+/* Shared by every Lunas web page. Lunas identity (docs/DESIGN.md): dark ink, one amber accent for the single action, lens green only inside the lens mock. */
+:root {
+  --ink: #0e0f0c;
+  --tile: #17181b;
+  --line: #2a2c30;
+  --paper: #f4f1ea;
+  --muted: #9a9890;
+  --amber: #f2b33d;
+  --amber-hi: #f6c665;
+  --danger: #e5484d;
+  --lens: #3cfa44;
+  --sans: "Helvetica Neue", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 1rem/1.5 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  padding: 8px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+}
+.skip:focus {
+  top: 16px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+.lang {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.lang:hover {
+  color: var(--paper);
+}
+.primary {
+  display: inline-block;
+  padding: 14px 22px;
+  border-radius: 6px;
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 120ms ease-out;
+}
+.primary:hover {
+  background: var(--amber-hi);
+}
+.foot {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  border-top: 1px solid var(--line);
+}
+.foot p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.foot__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 12px;
+}
+.foot__nav a {
+  color: var(--paper);
+}
+.foot p + p {
+  margin-top: 4px;
+}

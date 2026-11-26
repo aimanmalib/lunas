@@ -1,0 +1,32 @@
+/* Privacy and terms (EN + BM): a readable column on the Lunas page. */
+.legal {
+  flex: 1;
+  width: 100%;
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 24px 20px 56px;
+}
+.legal h1 {
+  margin: 8px 0 16px;
+  font-size: clamp(2rem, 1.4rem + 2.5vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.legal h2 {
+  margin: 40px 0 8px;
+  font-size: 1.125rem;
+}
+.legal p {
+  margin: 0 0 16px;
+  max-width: 65ch;
+}
+.legal__lead {
+  font-size: 1.125rem;
+}
+.legal__meta {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}

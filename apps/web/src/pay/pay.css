@@ -1,0 +1,212 @@
+/* Pay page (/p/<shop>): a till receipt. The amount is the largest thing; amber only on the primary action and on PAID.
+   Inside Telegram (html.tg) the same tokens take the Telegram theme colours. */
+html.tg {
+  color-scheme: light dark;
+  --ink: var(--tg-theme-bg-color, #0e0f0c);
+  --paper: var(--tg-theme-text-color, #f4f1ea);
+  --tile: var(--tg-theme-secondary-bg-color, #17181b);
+  --muted: var(--tg-theme-hint-color, #9a9890);
+  --line: var(--tg-theme-section-separator-color, #2a2c30);
+  --amber: var(--tg-theme-button-color, #f2b33d);
+  --amber-hi: var(--tg-theme-button-color, #f6c665);
+  --on-amber: var(--tg-theme-button-text-color, #0e0f0c);
+}
+.pay-root,
+.pay {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.pay-boot {
+  margin: auto;
+  color: var(--muted);
+}
+.pay {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.pay__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 4px;
+}
+.ticket {
+  margin: 8px 0 24px;
+  padding: 28px 20px 24px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.ticket p {
+  margin: 0;
+}
+.ticket__to {
+  font-weight: 700;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+.ticket__quiet {
+  margin-top: 16px !important;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+.ticket__link {
+  margin-bottom: 16px !important;
+  color: var(--danger);
+  font-size: 0.9375rem;
+}
+.ticket__testnet {
+  margin-top: 24px !important;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.charge__amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 12px 0 4px !important;
+}
+.charge__num {
+  font: 700 clamp(3.25rem, 2rem + 12vw, 5rem) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+.charge__unit {
+  font: 500 1.125rem/1.2 var(--mono);
+  color: var(--muted);
+}
+.charge__part {
+  color: var(--danger);
+  font-size: 0.9375rem;
+}
+.charge__code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 8px;
+  padding: 14px 0;
+  border-top: 1px dashed var(--line);
+  border-bottom: 1px dashed var(--line);
+}
+.charge__code dt {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.charge__code dd {
+  margin: 0;
+  font: 700 1.75rem/1 var(--mono);
+  letter-spacing: 0.16em;
+}
+.charge__note,
+.actions__note {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.charge__left {
+  margin-top: 12px !important;
+  font: 0.9375rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.btn {
+  min-height: 52px;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font: 700 1.0625rem/1.2 var(--sans);
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.btn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.btn--primary {
+  border: 0;
+  background: var(--amber);
+  color: var(--on-amber, var(--ink));
+}
+.btn--primary:hover:not(:disabled) {
+  background: var(--amber-hi);
+}
+.btn--demo {
+  border: 1px solid var(--muted);
+  background: transparent;
+  color: var(--paper);
+}
+.btn--demo:hover:not(:disabled) {
+  border-color: var(--paper);
+}
+.ticket__sent {
+  margin-top: 24px !important;
+  font-weight: 700;
+}
+.ticket__error {
+  margin-top: 16px !important;
+  color: var(--danger);
+}
+.paid {
+  margin-top: 24px;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.paid__stamp {
+  padding: 0.12em 0.4em;
+  border: 3px solid var(--amber);
+  border-radius: 6px;
+  color: var(--amber);
+  font: 700 clamp(3rem, 2rem + 10vw, 4.5rem) / 1 var(--mono);
+  letter-spacing: 0.04em;
+  animation: stamp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.paid__detail {
+  font-size: 1.0625rem;
+}
+.paid__sim {
+  font: 700 0.9375rem/1.4 var(--mono);
+  color: var(--paper);
+}
+.paid__link {
+  color: var(--paper);
+  font-weight: 700;
+}
+.pay__foot {
+  margin-top: auto;
+  padding: 0 4px 24px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.pay__foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 8px;
+}
+.pay__foot a {
+  color: var(--paper);
+}
+.pay__foot p {
+  margin: 0;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

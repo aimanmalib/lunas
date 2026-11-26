@@ -2,15 +2,21 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "rootDir": "."
+    "rootDir": ".",
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
   },
   "include": [
     "packages/*/src/**/*.ts",
     "server/src/**/*.ts",
     "apps/*/src/**/*.ts",
+    "apps/*/src/**/*.tsx",
     "tests/**/*.ts",
     "scripts/**/*.ts",
     "vitest.config.ts"
   ],
-  "exclude": ["**/node_modules", "**/dist"]
+  "exclude": [
+    "**/node_modules",
+    "**/dist"
+  ]
 }

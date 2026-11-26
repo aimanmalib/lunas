@@ -1,17 +1,11 @@
 <!doctype html>
 <html lang="{{lang}}">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0E0F0C" />
+<!--#head-->
     <title>{{web.title}}</title>
     <meta name="description" content="{{web.description}}" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="canonical" href="{{origin}}{{web.home_href}}" />
     <link rel="alternate" hreflang="{{web.alt_lang}}" href="{{origin}}{{web.lang_href}}" />
-    <link rel="apple-touch-icon" href="/icon-180.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="{{app.name}}" />
     <meta property="og:title" content="{{web.title}}" />
@@ -20,37 +14,52 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/base.css" />
     <link rel="stylesheet" href="/src/landing.css" />
+    <script type="module" src="/src/landing.ts"></script>
   </head>
   <body>
-    <a class="skip" href="#main">{{web.skip}}</a>
-    <header class="top">
-      <a class="brand" href="{{web.home_href}}" aria-label="{{app.name}}">
-        <img src="/favicon.svg" width="32" height="32" alt="" />
-        <span>{{app.name}}</span>
-      </a>
-      <a class="lang" href="{{web.lang_href}}" hreflang="{{web.alt_lang}}" lang="{{web.alt_lang}}">{{web.lang_switch}}</a>
-    </header>
-    <main id="main" class="page">
-      <div class="copy">
-        <h1>{{app.tagline}}</h1>
-        <p class="lead">{{web.lead}}</p>
-        <p class="act">
-          <a class="primary" href="/g2/">{{web.open_g2}}</a>
-          <span class="note">{{web.open_g2_note}}</span>
-        </p>
-        <p class="testnet">{{web.testnet}}</p>
-      </div>
-      <figure class="lens">
-        <div class="lens__glass" aria-hidden="true">
-          <span class="lens__paid">PAID</span>
-          <span class="lens__hint">{{web.lens_hint}}</span>
+<!--#header-->
+    <main id="main">
+      <div class="page">
+        <div class="copy">
+          <h1>{{app.tagline}}</h1>
+          <p class="lead">{{web.lead}}</p>
+          <p class="act">
+            <a class="primary" href="/preview/">{{web.try_browser_cta}}</a>
+            <span class="note">{{web.testnet}}</span>
+          </p>
         </div>
-        <figcaption>{{web.lens_label}}</figcaption>
-      </figure>
+        <figure class="lens">
+          <div class="lens__glass" aria-hidden="true">
+            <span class="lens__paid">PAID</span>
+            <span class="lens__hint">{{web.lens_hint}}</span>
+          </div>
+          <figcaption>{{web.lens_label}}</figcaption>
+        </figure>
+      </div>
+      <section class="ways" aria-labelledby="ways-title">
+        <h2 id="ways-title">{{web.try_title}}</h2>
+        <div class="ways__list">
+          <article class="way">
+            <h3>{{web.try_browser}}</h3>
+            <p>{{web.try_browser_text}}</p>
+            <a class="way__link" href="/preview/">{{web.try_browser_cta}}</a>
+          </article>
+          <article class="way">
+            <h3>{{web.try_sim}}</h3>
+            <p>{{web.try_sim_text}}</p>
+            <pre class="cmd"><code id="sim-command">{{build.sim_command}}</code></pre>
+            <button class="copy-btn" type="button" data-copy="sim-command" data-done="{{web.copied}}">{{web.copy}}</button>
+          </article>
+          <article class="way">
+            <h3>{{web.try_glasses}}</h3>
+            <p>{{web.try_glasses_text}}</p>
+            <div class="qr" role="img" aria-label="{{web.qr_label}}">{{{build.qr_g2}}}</div>
+          </article>
+        </div>
+      </section>
     </main>
-    <footer class="foot">
-      <p>{{app.unofficial}}</p>
-    </footer>
+<!--#footer-->
   </body>
 </html>
