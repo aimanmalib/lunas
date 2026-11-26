@@ -26,4 +26,4 @@ One line per working session. Newest last.
 - 2026-11-27: wording: pay page and DESIGN.md describe the receipt look as "a printed shop receipt" (no competitor names in repo text; PRAHANTAR §8 #8).
 - 2026-11-27: secret scan of full history: `.gitleaksignore` with one fingerprint for the old prefs slot name (ADR-0023); clean-clone `gitleaks git . --log-opts=--all` exits 0.
 - 2026-11-27: `.gitleaksignore` removed again: the build fence treats a scanner allowlist as the owner's decision (ADR-0023 rewritten); the one old-history finding (prefs slot name, not a secret) waits for the owner.
-- 2026-11-27: no dead hints: voice behind `[voice] enabled = false` (no "hold: say amount", no "Say amount" row, long press ignored) and no seconds figure on the PAID line (ADR-0024); unit tests for both languages; lens frames regenerated.
+- 2026-11-27: no dead hints: voice behind `[voice] enabled = false` (no hold-to-speak hint on READY, no voice row in PICK, long press ignored) and no seconds figure on the PAID line (ADR-0024); unit tests for both languages; lens frames regenerated.
