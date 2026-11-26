@@ -10,7 +10,10 @@ import { Charges } from "../charges.js";
 import type { LunasConfig } from "../config.js";
 import type { Store } from "../db/store.js";
 import { Watcher } from "../watcher.js";
+import { stateView } from "./context.js";
 import type { Ctx } from "./context.js";
+import { demoRoutes } from "./demo.js";
+import type { DemoPay } from "./demo.js";
 import { Window } from "./limits.js";
 import { routes } from "./routes.js";
 import { sse } from "./sse.js";
@@ -20,9 +23,11 @@ export interface AppOptions {
   readonly store: Store;
   readonly chain: Chain;
   readonly demoAddress: string | null;
+  readonly demoPay?: DemoPay | null;
   readonly now?: () => number;
   readonly randomIndex?: (n: number) => number;
   readonly logger?: FastifyServerOptions["logger"];
+  readonly onWatcherError?: (e: unknown) => void;
 }
 
 const SHOP_ID_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -41,12 +46,35 @@ export async function buildApp(o: AppOptions) {
     newId: randomUUID,
     ttlMs: config.charge.ttl_s * 1000,
     graceMs: config.charge.settle_grace_s * 1000,
+    clockSlackMs: config.charge.chain_clock_slack_s * 1000,
     simulated: chain.simulated,
   });
+  // Chain link changes go to every open stream as a fresh state, so lenses switch to and from NO CONNECTION.
+  let ctxRef: Ctx | null = null;
   const watcher = new Watcher(
-    { store, bus, chain, charges, now },
-    config.watcher.poll_ms,
-    config.charge.late_watch_s * 1000,
+    {
+      store,
+      bus,
+      chain,
+      charges,
+      now,
+      onOnline: () => {
+        const c = ctxRef;
+        if (!c) return;
+        for (const id of bus.connectedShops()) {
+          const shop = store.shop(id);
+          if (shop) bus.publish(id, { kind: "state", data: stateView(c, shop) });
+        }
+      },
+      ...(o.onWatcherError ? { onError: o.onWatcherError } : {}),
+    },
+    {
+      pollMs: config.watcher.poll_ms,
+      idlePollMs: config.watcher.idle_poll_ms,
+      lateWatchMs: config.charge.late_watch_s * 1000,
+      offlineAfterMs: config.watcher.offline_after_s * 1000,
+      backoffMaxMs: config.watcher.backoff_max_s * 1000,
+    },
   );
   const ctx: Ctx = {
     config,
@@ -60,7 +88,15 @@ export async function buildApp(o: AppOptions) {
     demoAddress: o.demoAddress,
     perToken: new Window(config.server.rate_per_minute_token, 60_000, now),
     devicesPerIp: new Window(config.server.devices_per_hour_ip, 3_600_000, now),
+    demoPay: o.demoPay ?? null,
+    demoLimits: {
+      global: new Window(config.demo.pays_per_minute_global, 60_000, now),
+      perShop: new Window(config.demo.pays_per_day_per_device, 86_400_000, now),
+      perIp: new Window(config.demo.pays_per_day_per_device, 86_400_000, now),
+    },
+    chainOnline: () => watcher.online(),
   };
+  ctxRef = ctx;
 
   const app = Fastify({
     logger: o.logger ?? false,
@@ -73,6 +109,7 @@ export async function buildApp(o: AppOptions) {
   await app.register(cors, { origin: "*", methods: ["GET", "POST", "PUT", "DELETE"], allowedHeaders: ["authorization", "content-type"] });
   await app.register(rateLimit, { max: config.server.rate_per_minute_ip, timeWindow: 60_000, keyGenerator: (req) => req.ip });
   routes(app, ctx);
+  demoRoutes(app, ctx);
   sse(app, ctx);
   app.addHook("onClose", (_app, done) => {
     watcher.stop();

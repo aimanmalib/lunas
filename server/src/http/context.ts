@@ -5,6 +5,7 @@ import type { Chain } from "../chain/chain.js";
 import type { Charges } from "../charges.js";
 import type { Shop, Store } from "../db/store.js";
 import { chargeView, paymentView, presetView, shopPublicView } from "../views.js";
+import type { DemoPay } from "./demo.js";
 import type { Window } from "./limits.js";
 
 export interface Ctx {
@@ -20,6 +21,11 @@ export interface Ctx {
   readonly demoAddress: string | null;
   readonly perToken: Window;
   readonly devicesPerIp: Window;
+  /** Customer demo wallet; null = demo pay answers 503 (no mnemonic, or the fake chain). */
+  readonly demoPay: DemoPay | null;
+  readonly demoLimits: { readonly global: Window; readonly perShop: Window; readonly perIp: Window };
+  /** Chain link state from the watcher: false = lenses show NO CONNECTION. */
+  readonly chainOnline: () => boolean;
 }
 
 /** Full state for one shop's glasses or phone: sent by GET /api/state and as the first SSE event. */
@@ -32,7 +38,7 @@ export function stateView(ctx: Ctx, shop: Shop) {
     presets: store.presets(shop.id).map(presetView),
     charge: charge ? chargeView(charge, now()) : null,
     lastPaid: last ? paymentView(last, chain.simulated) : null,
-    chain: { name: chain.name, simulated: chain.simulated },
+    chain: { name: chain.name, simulated: chain.simulated, online: ctx.chainOnline() },
     settings: { ttlS: config.charge.ttl_s, paidHoldS: config.charge.paid_hold_s },
     serverTime: now(),
   };

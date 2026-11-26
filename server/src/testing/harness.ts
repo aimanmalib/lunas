@@ -7,13 +7,16 @@ import { loadConfig } from "../config.js";
 import { openDb } from "../db/schema.js";
 import { Store } from "../db/store.js";
 import { buildApp } from "../http/app.js";
+import type { DemoPay } from "../http/demo.js";
 
 export const DEMO_ADDRESS = `0:${"7a".repeat(32)}`;
 export const config = loadConfig(fileURLToPath(new URL("../../../config/lunas.toml", import.meta.url)));
 export const minNano = gramToNano(config.demo.min_amount);
 export const maxNano = gramToNano(config.demo.max_amount);
 
-export async function harness(o: { randomIndex?: (n: number) => number; demoAddress?: string | null } = {}) {
+export async function harness(
+  o: { randomIndex?: (n: number) => number; demoAddress?: string | null; demoPay?: (chain: FakeChain) => DemoPay } = {},
+) {
   let clock = Date.UTC(2026, 10, 27, 3, 0, 0);
   const now = (): number => clock;
   const store = new Store(openDb(":memory:"));
@@ -24,6 +27,7 @@ export async function harness(o: { randomIndex?: (n: number) => number; demoAddr
     chain,
     now,
     demoAddress: o.demoAddress === undefined ? DEMO_ADDRESS : o.demoAddress,
+    demoPay: o.demoPay ? o.demoPay(chain) : null,
     ...(o.randomIndex ? { randomIndex: o.randomIndex } : {}),
   });
   const { app } = built;

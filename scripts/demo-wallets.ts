@@ -10,7 +10,7 @@ import { nanoToGram } from "../packages/shared/src/index.js";
 import { loadConfig } from "../server/src/config.js";
 import { DEMO_ROLES, MNEMONIC_KEY, demoWallet, newMnemonic, testnetAddress } from "../server/src/demo/wallet.js";
 import type { DemoRole } from "../server/src/demo/wallet.js";
-import { fetchBalance } from "../server/src/demo/toncenter.js";
+import { tonCenter } from "../server/src/demo/setup.js";
 import { readSecrets, secretsPath, writeSecrets } from "../server/src/secrets.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -73,12 +73,10 @@ async function fund(): Promise<void> {
 
 async function balance(): Promise<void> {
   const cfg = loadConfig(join(root, "config", "lunas.toml"));
-  const base = cfg.networks.testnet.toncenter;
-  const key = readSecrets(file)["TONCENTER_KEY"];
+  const api = tonCenter(cfg, readSecrets(file)); // shared rate budget: about 1 rps without a key (ADR-0009)
   for (const [role, a] of Object.entries(await addresses())) {
-    const b = await fetchBalance(base, a, key);
-    console.info(`${role}: ${a} ${nanoToGram(b.nano)} test GRAM (${b.status})`);
-    await new Promise((r) => setTimeout(r, 1100)); // stay under 1 rps without a key (ADR-0009)
+    const b = (await api.get("testnet", "/walletInformation", { address: a, use_v2: "false" })) as { balance?: string; status?: string };
+    console.info(`${role}: ${a} ${nanoToGram(BigInt(b.balance ?? "0"))} test GRAM (${b.status ?? "?"})`);
   }
 }
 

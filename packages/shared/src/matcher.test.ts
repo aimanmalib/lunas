@@ -38,6 +38,7 @@ function validScenario(r: () => number): { charge: Charge; tx: IncomingTransfer 
     amountNano,
     receivedNano: 0n,
     status: "open",
+    createdAt: NOW,
     expiresAt: NOW + 180_000,
   };
   const tx: IncomingTransfer = {
@@ -71,6 +72,7 @@ const MUTATIONS: Record<string, Mutation> = {
   }),
   "amount short": ({ charge, tx }, r) => ({ charge, tx: { ...tx, amountNano: charge.amountNano - 1n - nano(r, 0, 9) } }),
   "hash already matched": ({ charge, tx }) => ({ charge, tx, seen: tx.hash }),
+  "sent before the charge existed": ({ charge, tx }, r) => ({ charge, tx: { ...tx, at: charge.createdAt - 1 - pickInt(r, 600_000) } }),
   "paid after expiry": ({ charge, tx }, r) => ({ charge, tx: { ...tx, at: charge.expiresAt + 1 + pickInt(r, 600_000) } }),
   "charge expired": ({ charge, tx }) => ({ charge: { ...charge, status: "expired" }, tx }),
   "charge cancelled": ({ charge, tx }) => ({ charge: { ...charge, status: "cancelled" }, tx }),
@@ -141,12 +143,21 @@ describe("matchTransfer — properties (H3: zero false PAID)", () => {
         s.tx.comment === s.charge.code &&
         s.charge.status === "open" &&
         s.tx.at <= s.charge.expiresAt &&
+        s.tx.at >= s.charge.createdAt &&
         s.tx.amountNano >= s.charge.amountNano &&
         s.tx.amountNano > 0n;
       expect(m.kind === "paid", `#${i} ${names.join("+")}`).toBe(allHold);
       if (m.kind === "paid") paid += 1;
     }
-    expect(paid).toBeGreaterThan(100);
+    expect(paid).toBeGreaterThan(80);
+  });
+});
+
+describe("matchTransfer — chain clock slack", () => {
+  it("accepts a transfer stamped within the slack before the charge, refuses one older than that", () => {
+    const { charge, tx } = validScenario(rng(11));
+    expect(matchTransfer({ ...tx, at: charge.createdAt - 999 }, [charge], new Set(), 1000).kind).toBe("paid");
+    expect(matchTransfer({ ...tx, at: charge.createdAt - 1001 }, [charge], new Set(), 1000).kind).not.toBe("paid");
   });
 });
 
@@ -179,7 +190,7 @@ describe("matchTransfer — outcomes", () => {
   });
 
   it("picks the open charge when an old closed one on the address had the same code", () => {
-    const old: Charge = { ...charge, id: "old", status: "paid", expiresAt: charge.expiresAt - 900_000 };
+    const old: Charge = { ...charge, id: "old", status: "paid", createdAt: charge.createdAt - 1_080_000, expiresAt: charge.expiresAt - 900_000 };
     const m = matchTransfer({ ...tx, amountNano: 50_000_000n }, [old, charge], new Set());
     expect(m).toMatchObject({ kind: "paid", chargeId: charge.id });
   });

@@ -281,15 +281,19 @@ export class Store {
   }
 
   /** Addresses the watcher must poll: open charges, charges closed after `closedSince` (late payments), open streams. */
-  watchTargets(shopIds: readonly string[], closedSince: number): { address: string; network: Network }[] {
+  /** Addresses to poll. `hot` = an open charge or a connected device there (poll fast); otherwise only a recently closed charge. */
+  watchTargets(shopIds: readonly string[], closedSince: number): { address: string; network: Network; hot: boolean }[] {
     const rows = this.db
       .prepare(
-        `SELECT DISTINCT address, network FROM charges WHERE status = 'open' OR closed_at >= ?
-         UNION
-         SELECT DISTINCT address, network FROM shops WHERE id IN (SELECT value FROM json_each(?))`,
+        `SELECT address, network, MAX(hot) AS hot FROM (
+           SELECT address, network, CASE WHEN status = 'open' THEN 1 ELSE 0 END AS hot FROM charges
+             WHERE status = 'open' OR closed_at >= ?
+           UNION ALL
+           SELECT address, network, 1 AS hot FROM shops WHERE id IN (SELECT value FROM json_each(?))
+         ) GROUP BY address, network`,
       )
-      .all(closedSince, JSON.stringify(shopIds)) as { address: string; network: Network }[];
-    return rows;
+      .all(closedSince, JSON.stringify(shopIds)) as { address: string; network: Network; hot: number }[];
+    return rows.map((r) => ({ address: r.address, network: r.network, hot: r.hot === 1 }));
   }
 
   paymentSeen(hash: string): boolean {

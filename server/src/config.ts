@@ -23,6 +23,7 @@ export const configSchema = z
       max_presets: positiveInt,
       settle_grace_s: z.number().int().min(0),
       late_watch_s: z.number().int().min(0),
+      chain_clock_slack_s: z.number().int().min(0).max(60),
     }),
     server: z.object({
       port: z.number().int().min(0).max(65535),
@@ -41,6 +42,13 @@ export const configSchema = z
       offline_after_s: positiveInt,
       rps_without_key: positiveInt,
       rps_with_key: positiveInt,
+      chain: z.enum(["toncenter", "fake"]),
+      lookback_s: positiveInt,
+      page_size: z.number().int().min(1).max(256),
+      backoff_max_s: positiveInt,
+      request_timeout_s: positiveInt,
+      retries_429: z.number().int().min(0).max(10),
+      retry_base_ms: positiveInt,
     }),
     demo: z.object({
       network: z.literal("testnet"),
@@ -50,6 +58,9 @@ export const configSchema = z
       pays_per_day_per_device: positiveInt,
       low_balance_warn: gram,
       sweep_above: gram,
+      sweep_keep: gram,
+      balance_check_s: positiveInt,
+      seqno_wait_s: positiveInt,
       auto_pay_delay_s: positiveInt,
       shop: z.object({
         name: z.string().min(1),
@@ -63,6 +74,9 @@ export const configSchema = z
   .superRefine((c, ctx) => {
     const min = gramToNano(c.demo.min_amount);
     const max = gramToNano(c.demo.max_amount);
+    if (gramToNano(c.demo.sweep_keep) >= gramToNano(c.demo.sweep_above)) {
+      ctx.addIssue({ code: "custom", path: ["demo", "sweep_keep"], message: "sweep_keep must be below sweep_above" });
+    }
     if (min > max) ctx.addIssue({ code: "custom", path: ["demo", "min_amount"], message: "min_amount is above max_amount" });
     if (c.demo.shop.presets.length > c.charge.max_presets) {
       ctx.addIssue({ code: "custom", path: ["demo", "shop", "presets"], message: "more presets than charge.max_presets" });

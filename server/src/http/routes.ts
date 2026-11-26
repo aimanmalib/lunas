@@ -42,7 +42,14 @@ function amountLimits(ctx: Ctx, shop: Shop): { min: bigint; max: bigint | null }
 export function routes(app: FastifyInstance, ctx: Ctx): void {
   const { store, config, now } = ctx;
 
-  app.get("/api/health", () => ({ ok: true, chain: ctx.chain.name, simulated: ctx.chain.simulated, time: now() }));
+  app.get("/api/health", () => ({
+    ok: true,
+    chain: ctx.chain.name,
+    simulated: ctx.chain.simulated,
+    online: ctx.chainOnline(),
+    demo: { available: ctx.demoPay !== null, low: ctx.demoPay?.low() ?? false },
+    time: now(),
+  }));
 
   app.post("/api/devices", (req, reply) => {
     const body = newDevice.parse(req.body ?? {});

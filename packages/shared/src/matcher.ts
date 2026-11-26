@@ -19,6 +19,8 @@ export interface Charge {
   /** GRAM already matched to this charge by earlier (short) transfers. */
   readonly receivedNano: bigint;
   readonly status: ChargeStatus;
+  /** Server clock, ms since epoch. A transfer older than this cannot have known the code. */
+  readonly createdAt: number;
   /** Server clock, ms since epoch. */
   readonly expiresAt: number;
 }
@@ -62,15 +64,25 @@ export function newChargeCode(randomIndex: (n: number) => number, takenOnAddress
   throw new Error("no free charge code on this address");
 }
 
-const isLive = (c: Charge, at: number): boolean => c.status === "open" && at <= c.expiresAt;
+const isLive = (c: Charge, at: number, slackMs: number): boolean =>
+  c.status === "open" && at <= c.expiresAt && at >= c.createdAt - slackMs;
 
-/** Decide what one transfer means. Pure: the caller records the hash and applies the result. */
-export function matchTransfer(tx: IncomingTransfer, charges: readonly Charge[], seenHashes: ReadonlySet<string>): Match {
+/**
+ * Decide what one transfer means. Pure: the caller records the hash and applies the result.
+ * `clockSlackMs` tolerates chain time (whole seconds) running slightly behind the server clock; a transfer older than the charge
+ * minus this slack is an old transfer that happens to carry the same code (a watcher replaying history), never PAID.
+ */
+export function matchTransfer(
+  tx: IncomingTransfer,
+  charges: readonly Charge[],
+  seenHashes: ReadonlySet<string>,
+  clockSlackMs = 0,
+): Match {
   if (seenHashes.has(tx.hash)) return { kind: "duplicate" };
   const candidates = charges.filter(
     (c) => tx.comment !== null && c.code === tx.comment && c.address === tx.to && c.network === tx.network,
   );
-  const live = candidates.find((c) => isLive(c, tx.at));
+  const live = candidates.find((c) => isLive(c, tx.at, clockSlackMs));
   if (!tx.final) return live ? { kind: "seen", chargeId: live.id } : { kind: "pending" };
   if (!live) {
     const latest = [...candidates].sort((a, b) => b.expiresAt - a.expiresAt)[0];

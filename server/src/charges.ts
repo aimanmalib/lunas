@@ -23,6 +23,8 @@ export interface ChargeDeps {
   readonly newId: () => string;
   readonly ttlMs: number;
   readonly graceMs: number;
+  /** Chain time may trail the server clock by this much (PRD §4.7 matcher, ADR-0018). */
+  readonly clockSlackMs: number;
   readonly simulated: boolean;
 }
 
@@ -105,7 +107,7 @@ export class Charges {
     const result = store.tx(() => {
       const candidates = tx.comment === null ? [] : store.chargesWithCode(tx.to, tx.network, tx.comment);
       const seen = store.paymentSeen(tx.hash) ? new Set([tx.hash]) : new Set<string>();
-      const m = matchTransfer(tx, candidates, seen);
+      const m = matchTransfer(tx, candidates, seen, this.d.clockSlackMs);
       if (m.kind === "duplicate" || m.kind === "pending" || m.kind === "seen") return { m, charge: null };
       const chargeId = "chargeId" in m ? m.chargeId : null;
       store.insertPayment(

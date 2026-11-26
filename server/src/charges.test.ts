@@ -88,7 +88,7 @@ describe("matching transfers to charges", () => {
     expect(h.store.watchTargets([], h.now() - config.charge.late_watch_s * 1000)).toHaveLength(1);
     h.advance(config.charge.late_watch_s * 1000 + 1);
     expect(h.store.watchTargets([], h.now() - config.charge.late_watch_s * 1000)).toHaveLength(0);
-    expect(h.store.watchTargets([d.shop.id], h.now())).toEqual([{ address: DEMO_ADDRESS, network: "testnet" }]);
+    expect(h.store.watchTargets([d.shop.id], h.now())).toEqual([{ address: DEMO_ADDRESS, network: "testnet", hot: true }]);
   });
 
   it("still pays a transfer sent before expiry that is indexed during the settle grace", async () => {
