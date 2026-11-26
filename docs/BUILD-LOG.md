@@ -24,3 +24,4 @@ One line per working session. Newest last.
 - 2026-11-27: touch targets: every control on the landing, pay page, preview and legal pages is at least 44 px tall (--tap token); pay_flow.py now fails on any button, label, nav link or standalone link under 44 px.
 - 2026-11-27: review fixes: header brand link and skip link 44 px; a missing shop's pay page no longer also says "reconnecting" (showOffline, unit test); pay_flow.py measures every link, button, label and summary except inline links in running text, opens a missing shop's pay page, and LUNAS_PAID_WAIT_S raises the PAID wait on a slow testnet.
 - 2026-11-27: wording: pay page and DESIGN.md describe the receipt look as "a printed shop receipt" (no competitor names in repo text; PRAHANTAR §8 #8).
+- 2026-11-27: secret scan of full history: `.gitleaksignore` with one fingerprint for the old prefs slot name (ADR-0023); clean-clone `gitleaks git . --log-opts=--all` exits 0.
