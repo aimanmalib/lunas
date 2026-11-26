@@ -1,0 +1,11 @@
+/dalaman/
+/state/
+/data/
+/NEXT.md
+/CLAUDE.md
+/PELAN-*.md
+/PASTE-*.md
+.env*
+dist/
+*.ehpk
+node_modules/
