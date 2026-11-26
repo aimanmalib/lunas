@@ -32,6 +32,14 @@ Level: polished. Lunas has its own deliberate identity and must not look like a 
 | spacing | 4 / 8 px grid | everything |
 | radius | 6 px controls, 12 px cards | |
 
+## Pay page and preview
+
+- Pay page: a till receipt. Shop name, then the amount in monospace as the largest thing, the payment code between dashed
+  rules, time left, one amber "Pay with wallet", the demo wallet as an outlined secondary button. `Paid` is an amber framed
+  stamp, the page's one animation (respects reduced motion). Inside Telegram the same tokens take `--tg-theme-*`.
+- Browser preview: the lens canvas in display green on black inside the dark Lunas band, labelled "Browser preview, not the
+  Even simulator"; touch pad buttons below (tap in amber); the phone side keeps the Even tokens, framed as a phone.
+
 ## Phone side inside the Even app (official Even tokens)
 
 Background `#FFFFFF` / dark `#111111`; surface `#EEEEEE` / dark `#1A1A1A`; accent `#FEF991` for buttons only; the display green

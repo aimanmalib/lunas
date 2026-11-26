@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <!-- Served at /preview/ and /preview/<shop> from this build: every relative URL resolves under /g2/. -->
+    <base href="/g2/" />
+    <title>Lunas</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/phone.css" />
+    <link rel="stylesheet" href="./src/preview.css" />
+    <script type="module" src="./src/preview.ts"></script>
+  </head>
+  <body>
+    <div class="pv">
+      <header class="pv__top">
+        <a class="pv__brand" href="/" data-t="preview.home"></a>
+      </header>
+      <main class="pv__main" id="main">
+        <h1 class="pv__title" data-t="preview.title"></h1>
+        <p class="pv__lead" data-t="preview.lead"></p>
+        <figure class="pv__lens">
+          <canvas id="lens" width="576" height="288" role="img" data-screen="BOOT"></canvas>
+          <figcaption class="pv__label" data-t="preview.label"></figcaption>
+        </figure>
+        <div class="pv__pad" role="group">
+          <button type="button" class="pv__btn pv__btn--tap" data-input="tap" data-t="preview.tap"></button>
+          <button type="button" class="pv__btn" data-input="up" data-t="preview.up"></button>
+          <button type="button" class="pv__btn" data-input="down" data-t="preview.down"></button>
+          <button type="button" class="pv__btn" data-input="double" data-t="preview.double"></button>
+        </div>
+        <p class="pv__keys" data-t="preview.keys"></p>
+      </main>
+    </div>
+    <section class="pv-phone" aria-labelledby="pv-phone-title">
+      <h2 class="pv-phone__title" id="pv-phone-title" data-t="preview.phone"></h2>
+      <div class="phone" id="app"></div>
+    </section>
+  </body>
+</html>

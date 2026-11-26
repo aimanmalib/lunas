@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Pages slice check against a running Lunas server on the FAKE chain (every PAID is SIMULATED).
+For WebKit iPhone 13, Chromium 320 px and Chromium 1280 px:
+  preview: READY → tap → PICK → tap → WAITING (auto-pay off), then the pay page /p/<shop> pays with the demo wallet
+  → "Paid" on the pay page and PAID on the preview canvas;
+  Telegram Mini App (fake Telegram object with initData): Pay with wallet present, demo wallet button NOT in the DOM (R3);
+  landing, privacy, terms in EN and BM.
+Fails on horizontal overflow (checked after scrolling), console errors or failed same-origin requests.
+External requests are stubbed or blocked, so the check needs no network. Run through ~/ops/autopilot/bin/ujian-pelayar.sh.
+Usage: pay_flow.py <base_url> <out_dir>"""
+import re
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+TG_STUB = "window.Telegram = {WebApp: {initData: %s, initDataUnsafe: {user: {language_code: 'en'}}, ready() {}, expand() {}}};"
+STATIC = ["/", "/ms/", "/privacy", "/ms/privacy", "/terms", "/ms/terms"]
+
+
+def main() -> int:
+    base, out = sys.argv[1].rstrip("/"), Path(sys.argv[2])
+    out.mkdir(parents=True, exist_ok=True)
+    bad: list[str] = []
+    with sync_playwright() as p:
+        setups = [
+            ("webkit-iphone13", p.webkit, dict(p.devices["iPhone 13"])),
+            ("chromium-320", p.chromium, {"viewport": {"width": 320, "height": 640}}),
+            ("chromium-1280", p.chromium, {"viewport": {"width": 1280, "height": 800}}),
+        ]
+        for name, engine, opts in setups:
+            browser = engine.launch()
+
+            def context(init_data: str):
+                ctx = browser.new_context(**opts)
+
+                def route(r):
+                    url = r.request.url
+                    if url.startswith(base):
+                        return r.continue_()
+                    if "telegram.org/js/telegram-web-app.js" in url:
+                        return r.fulfill(content_type="text/javascript", body=TG_STUB % repr(init_data))
+                    return r.abort()
+
+                ctx.route("**/*", route)
+                return ctx
+
+            def watch(page, label):
+                def on_console(m):
+                    if m.type == "error":
+                        bad.append(f"{name} {label}: console {m.text}")
+
+                def on_failed(r):
+                    if r.url.startswith(base) and "/stream" not in r.url:
+                        bad.append(f"{name} {label}: failed {r.url}")
+
+                page.on("console", on_console)
+                page.on("requestfailed", on_failed)
+
+            def overflow(page, label):
+                page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                over = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                page.evaluate("window.scrollTo(0, 0)")
+                if over > 0:
+                    bad.append(f"{name} {label}: overflow {over}px")
+
+            ctx = context("")
+            pv = ctx.new_page()
+            watch(pv, "preview")
+            pv.goto(base + "/preview/", wait_until="load")
+            pv.wait_for_selector("#lens[data-screen=READY]", timeout=15000)
+            if pv.is_checked("#autopay"):
+                pv.click("label[for=autopay]")
+            pv.click("[data-input=tap]")
+            pv.wait_for_selector("#lens[data-screen=PICK]")
+            pv.click("[data-input=tap]")
+            pv.wait_for_selector("#lens[data-screen=WAITING]", timeout=10000)
+            shop = re.search(r"/preview/([A-Za-z0-9_-]+)", pv.url)
+            if not shop:
+                bad.append(f"{name}: preview URL has no shop id ({pv.url})")
+                browser.close()
+                continue
+            shop_id = shop.group(1)
+            overflow(pv, "preview")
+            pv.screenshot(path=str(out / f"preview-waiting-{name}.png"), full_page=True)
+
+            pay = ctx.new_page()
+            watch(pay, "pay")
+            pay.goto(f"{base}/p/{shop_id}", wait_until="load")
+            demo = pay.get_by_role("button", name=re.compile("demo wallet"))
+            demo.wait_for(timeout=10000)
+            if pay.get_by_role("button", name="Pay with wallet").count() != 1:
+                bad.append(f"{name}: pay page has no Pay with wallet button")
+            overflow(pay, "pay open")
+            pay.screenshot(path=str(out / f"pay-open-{name}.png"), full_page=True)
+            demo.click()
+            pay.wait_for_selector(".paid__stamp", timeout=15000)
+            if "SIMULATED" not in pay.inner_text(".paid"):
+                bad.append(f"{name}: fake-chain payment not labelled SIMULATED on the pay page")
+            overflow(pay, "pay paid")
+            pay.screenshot(path=str(out / f"pay-paid-{name}.png"), full_page=True)
+            pv.wait_for_selector("#lens[data-screen=PAID]", timeout=10000)
+            pv.screenshot(path=str(out / f"preview-paid-{name}.png"), full_page=True)
+
+            # Next charge for the Telegram check: PAID → tap (READY) → tap (PICK) → tap (WAITING).
+            pv.click("[data-input=tap]")
+            pv.wait_for_selector("#lens[data-screen=READY]")
+            pv.click("[data-input=tap]")
+            pv.wait_for_selector("#lens[data-screen=PICK]")
+            pv.click("[data-input=tap]")
+            pv.wait_for_selector("#lens[data-screen=WAITING]", timeout=10000)
+            tg_ctx = context("query_id=AAE&user=%7B%7D&auth_date=1&hash=00")
+            tg = tg_ctx.new_page()
+            watch(tg, "telegram")
+            tg.goto(f"{base}/p/{shop_id}", wait_until="load")
+            tg.get_by_role("button", name="Pay with wallet").wait_for(timeout=10000)
+            if tg.locator(".btn--demo").count() != 0 or "demo wallet" in tg.inner_text("body").lower():
+                bad.append(f"{name}: demo wallet button rendered inside Telegram (R3)")
+            if not tg.evaluate("document.documentElement.classList.contains('tg')"):
+                bad.append(f"{name}: Telegram theme class missing")
+            overflow(tg, "telegram")
+            tg.screenshot(path=str(out / f"pay-telegram-{name}.png"), full_page=True)
+            tg_ctx.close()
+
+            for path in STATIC:
+                page = ctx.new_page()
+                label = path.strip("/").replace("/", "-") or "en"
+                watch(page, label)
+                page.goto(base + path, wait_until="load")
+                overflow(page, label)
+                page.screenshot(path=str(out / f"page-{label}-{name}.png"), full_page=True)
+                page.close()
+            ctx.close()
+            browser.close()
+    print("\n".join(bad) if bad else "pay flow OK: preview → pay page → PAID, no demo button in Telegram, no overflow, no console errors")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

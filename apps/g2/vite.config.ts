@@ -20,5 +20,11 @@ export default defineConfig({
   base: "./",
   resolve: { alias: { "@lunas/shared": root("packages/shared/src/index.ts") } },
   define: { __LUNAS_SETTINGS__: JSON.stringify(settings) },
-  build: { outDir: "dist", emptyOutDir: true, target: "es2022" },
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+    target: "es2022",
+    // index.html = the glasses app (and the .ehpk entry); preview.html = the browser preview served at /preview/.
+    rollupOptions: { input: { index: root("apps/g2/index.html"), preview: root("apps/g2/preview.html") } },
+  },
 });

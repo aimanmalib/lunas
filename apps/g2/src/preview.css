@@ -1,0 +1,120 @@
+/* Browser preview: the lens band uses the Lunas identity (docs/DESIGN.md: lens green only inside lens mockups and this
+   preview); the phone side below keeps the official Even tokens from phone.css, framed as a phone. */
+:root {
+  --lens: #3cfa44;
+  --lens-font: "Helvetica Neue", Arial, sans-serif;
+}
+.pv {
+  --ink: #0e0f0c;
+  --line: #2a2c30;
+  --paper: #f4f1ea;
+  --dim: #9a9890;
+  --amber: #f2b33d;
+  background: var(--ink);
+  color: var(--paper);
+}
+.pv__top,
+.pv__main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 20px;
+}
+.pv__brand {
+  color: var(--paper);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+.pv__main {
+  padding-bottom: 32px;
+}
+.pv__title {
+  margin: 8px 0 8px;
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.pv__lead {
+  margin: 0 0 20px;
+  color: var(--dim);
+  max-width: 60ch;
+}
+.pv__lens {
+  margin: 0;
+}
+#lens {
+  display: block;
+  width: 100%;
+  max-width: 576px;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #000;
+}
+.pv__label {
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 0.875rem;
+}
+.pv__pad {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 576px;
+  margin-top: 16px;
+}
+.pv__btn {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--dim);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper);
+  font: 600 1rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pv__btn:hover {
+  border-color: var(--paper);
+}
+.pv__btn:active {
+  background: var(--line);
+}
+.pv__btn--tap {
+  border: 0;
+  background: var(--amber);
+  color: var(--ink);
+}
+.pv__btn--tap:active {
+  background: var(--amber);
+  opacity: 0.85;
+}
+.pv :focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.pv__keys {
+  margin: 12px 0 0;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.pv-phone {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+}
+.pv-phone__title {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: var(--muted);
+}
+.pv-phone .phone {
+  border: 1px solid var(--surface);
+  border-radius: 24px;
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .pv__pad {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

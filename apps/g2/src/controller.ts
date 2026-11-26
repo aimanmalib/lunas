@@ -31,6 +31,8 @@ export type Language = "en" | "ms";
 export interface Snapshot {
   readonly screen: LensState["screen"];
   readonly view: LensView;
+  /** Selected PICK row (the firmware list tracks it on the glasses; the browser preview draws it). */
+  readonly pick: number;
   readonly language: Language;
   readonly shop: ShopJson | null;
   readonly chargeId: string | null;
@@ -105,6 +107,7 @@ export class Controller {
     return {
       screen: this.state.screen,
       view: lensView(this.state, this.textContext()),
+      pick: this.state.pick,
       language: this.language,
       shop: this.shop,
       chargeId: this.chargeId,
