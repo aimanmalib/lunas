@@ -1,0 +1,15 @@
+.git
+node_modules
+**/node_modules
+dist
+**/dist
+dalaman
+state
+data
+.env*
+*.ehpk
+NEXT.md
+CLAUDE.md
+PELAN-*.md
+PASTE-*.md
+.pagar
