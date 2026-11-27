@@ -127,7 +127,7 @@
   "web.how_3_text": "Lunas memerhati TON. Hanya pindahan muktamad ke kedai ini, dengan kod ini dan sekurang-kurangnya amaun ini, menukar kanta kepada PAID.",
   "web.how_3_alt": "Kanta memaparkan PAID, 0.02 test GRAM dan alamat ringkas pengirim.",
   "web.proof_title": "Diukur di TON testnet",
-  "web.proof_lead": "Angka ini dibaca dari docs/measured.md semasa halaman dibina. Setiap bayaran berpautan ke transaksinya di penjelajah testnet awam.",
+  "web.proof_lead": "Angka ini dibaca dari docs/measured.md semasa halaman dibina. Setiap bayaran berpautan ke transaksinya di penjelajah testnet awam. Masa ini terpakai bila indeks testnet TON Center semasa.",
   "web.proof_demo_title": "Dompet demo, berskrip",
   "web.proof_demo_note": "Dihantar oleh dompet pelanggan demo pelayan. Masa dikira dari TON Center menerima pindahan hingga peristiwa PAID dilukis apl cermin mata.",
   "web.proof_gram_title": "Gram Wallet, dengan tangan",

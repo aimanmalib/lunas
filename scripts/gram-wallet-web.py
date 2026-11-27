@@ -216,7 +216,7 @@ def block(results: list[dict]) -> str:
         f" demo customer wallet `{results[0]['from']}`). Paid from Gram Wallet's Send screen: shop address, amount and the"
         " code typed as the comment. Not TON Connect: the web build has no TON Connect entry (ADR-0026).",
         "Time = from the moment the transfer is sent in Gram Wallet (password entered, or Confirm while the wallet is still"
-        " unlocked from the previous send) to PAID on the Lunas browser preview of the lens.",
+        " unlocked from the previous send) to PAID on the Lunas browser preview of the lens. These times hold when the TON Center testnet index is current (see Index lag below).",
         "",
         "| # | Result | Seconds | Transaction | Code |",
         "|---|---|---|---|---|",

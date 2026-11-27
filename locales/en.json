@@ -127,7 +127,7 @@
   "web.how_3_text": "Lunas watches TON. Only a final transfer to this shop, with this code and at least this amount, turns the lens to PAID.",
   "web.how_3_alt": "The lens shows PAID, 0.02 test GRAM and the sender's short address.",
   "web.proof_title": "Measured on TON testnet",
-  "web.proof_lead": "These numbers are read from docs/measured.md when the page is built. Each payment links to its transaction on a public testnet explorer.",
+  "web.proof_lead": "These numbers are read from docs/measured.md when the page is built. Each payment links to its transaction on a public testnet explorer. The times hold while the TON Center testnet index is current.",
   "web.proof_demo_title": "Demo wallet, scripted",
   "web.proof_demo_note": "Sent by the server's demo customer wallet. Timed from TON Center accepting the transfer to the PAID event the glasses app draws.",
   "web.proof_gram_title": "Gram Wallet, by hand",

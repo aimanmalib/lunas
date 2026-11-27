@@ -111,12 +111,17 @@ There is no voice input in this build: the lens never asks you to speak.
 Every number here comes from [`docs/measured.md`](docs/measured.md); each block there is written by the script it names.
 
 - **Core loop on TON testnet (H2):** 30 of 30 demo payments reached `PAID`. Median 2.7 s, 90th percentile 3.3 s, from TON
-  Center accepting the signed transfer to the `paid` event. Each run links to its transaction.
+  Center accepting the signed transfer to the `paid` event. Each run links to its transaction. These times, and the Gram
+  Wallet ones below, hold when the TON Center testnet index is current.
 - **Gram Wallet itself:** 3 of 3 payments sent from Gram Wallet web in testnet mode reached `PAID` (7.2, 3.1 and 4.4 s from
   sending). They went through its Send screen with the code as the comment, not through TON Connect: the web build has no
   TON Connect entry (ADR-0026).
 - **Payment states on testnet:** 5 of 5 cases behaved as specified: exact amount, short then the rest, wrong code, paid twice,
   and paid after expiry. Each links to its transactions.
+- **When the index falls behind:** on 26 Nov the TON Center testnet index fell minutes behind. Six payments were seen 84 to
+  253 s after they landed, and two that were paid in time never showed `PAID` because the charge had already closed. Since
+  then a charge closes by chain time, the lens and pay page say the network is running late, and the server reads a second
+  TON Center source while the index lags.
 - **No false PAID (H3):** 1,760 matcher cases, 0 false `PAID`, 0 missed.
 - **Lens (H1, H4):** the hosted app boots in a clean simulator 3 of 3 times; two taps arm a charge 5 of 5 times.
 - **Fresh clone (H8):** `demo/run.sh` came up and paid a simulated charge 2 of 2 times.
@@ -149,6 +154,8 @@ them: [`docs/safety.md`](docs/safety.md).
 - **No TON Connect payment is measured yet.** The pay page uses TON Connect; the measured Gram Wallet payments used its Send
   screen. A TON Connect payment from Gram Wallet needs its phone app.
 - **The bot's receipts are tested against a stand-in Bot API**; the bot is live on the hosted demo.
+- **The demo depends on a third-party index.** Lunas sees a payment when TON Center's testnet index has it. When that index
+  lags, `PAID` is late by the same amount and the lens shows "running late" instead of `PAID`.
 - **A pasted shop address is not verified** as belonging to the seller.
 - The browser preview is not the glasses, and offline mode is a simulation. Details in [`docs/demo-notes.md`](docs/demo-notes.md).
 

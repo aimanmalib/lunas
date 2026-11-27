@@ -72,7 +72,7 @@ writeBlock("H2", [
   "",
   `Measured ${stamp()} UTC · signer \`demo\` (server-side customer demo wallet, v5r1) · ` +
     `TON Center v3 without an API key (${config.watcher.rps_without_key} request/s budget, poll ${config.watcher.poll_ms} ms).`,
-  "Time = from TON Center accepting the signed transfer to the `paid` event the lens app renders. The on-lens frame is timed in the simulator separately.",
+  "Time = from TON Center accepting the signed transfer to the `paid` event the lens app renders. The on-lens frame is timed in the simulator separately. These times hold when the TON Center testnet index is current (see Index lag below).",
   "",
   `| Runs | PAID | p50 | p90 | min | max | Threshold |`,
   `|---|---|---|---|---|---|---|`,

@@ -22,8 +22,13 @@ describe("demo video numbers come from docs/measured.md", () => {
     expect(row).not.toBeNull();
     const [, runs, paid, , p50, p90] = row as unknown as string[];
     expect(film.teks["bukti_n"]).toBe(`${paid} / ${runs}`);
-    expect(film.teks["bukti_p50"]).toBe(`median ${p50} s, p90 ${p90} s`);
-    expect(line("bukti")).toBe(`I ran this ${runs} times on testnet. ${paid} reached PAID. The median was ${p50} seconds.`);
+    // The times hold only while the TON Center testnet index is current (PRAHANTAR J12, the index-lag block): card and voice say so.
+    expect(section("## H2:")).toContain("when the TON Center testnet index is current");
+    expect(measured).toContain("<!-- index-lag:start");
+    expect(film.teks["bukti_p50"]).toBe(`median ${p50} s, p90 ${p90} s, testnet index up to date`);
+    expect(line("bukti")).toBe(
+      `I ran this ${runs} times on testnet. ${paid} reached PAID. The median was ${p50} seconds, with the testnet index up to date.`,
+    );
   });
 
   it("Gram Wallet runs and the stopwatch payment (code 9EDZ, cut in video/assets.json)", () => {

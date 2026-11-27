@@ -7,7 +7,7 @@
   {"id": "dompet", "sari": "The customer pays from Gram Wallet on testnet: the shop address, the amount, and the code as the comment. The server watches TON testnet. When the transfer is final, with the right code and the full amount, the lens says PAID."},
   {"id": "jumlah", "sari": "The lens goes back to ready, and today's total goes up."},
   {"id": "gagal", "sari": "If they send too little, the lens says so and the sale stays open. If the payment comes late, it never says PAID. If the connection drops, the lens tells me."},
-  {"id": "bukti", "sari": "I ran this 30 times on testnet. 30 reached PAID. The median was 2.7 seconds.", "baca": "I ran this thirty times on testnet. Thirty reached PAID. The median was two point seven seconds."},
+  {"id": "bukti", "sari": "I ran this 30 times on testnet. 30 reached PAID. The median was 2.7 seconds, with the testnet index up to date.", "baca": "I ran this thirty times on testnet. Thirty reached PAID. The median was two point seven seconds, with the testnet index up to date."},
   {"id": "akhir", "sari": "Try it in your browser. It is testnet only. I'm Aiman, and I built this in Malaysia."}
  ]
 }

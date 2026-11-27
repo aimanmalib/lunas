@@ -104,10 +104,15 @@ Tiada input suara dalam binaan ini: kanta tidak pernah meminta anda bercakap.
 Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di situ ditulis oleh skrip yang dinamakannya.
 
 - **Gelung teras di TON testnet (H2):** 30 daripada 30 bayaran demo mencapai `PAID`. Median 2.7 s, persentil ke-90 3.3 s.
+  Masa ini, dan masa Gram Wallet di bawah, terpakai bila indeks testnet TON Center semasa.
 - **Gram Wallet sendiri:** 3 daripada 3 bayaran dari Gram Wallet web mod testnet mencapai `PAID` (7.2, 3.1 dan 4.4 s). Ia
   melalui skrin Send dengan kod sebagai komen, bukan TON Connect: binaan web tiada pintu TON Connect (ADR-0026).
 - **Keadaan bayaran di testnet:** 5 daripada 5 kes berkelakuan seperti spesifikasi (tepat, kurang lalu baki, kod salah,
   dibayar dua kali, selepas luput), setiap satu berpautan transaksi.
+- **Bila indeks ketinggalan:** pada 26 Nov indeks testnet TON Center ketinggalan beberapa minit. Enam bayaran dilihat 84 hingga
+  253 s selepas mendarat, dan dua yang dibayar tepat masa tidak pernah menunjukkan `PAID` kerana caj sudah ditutup. Sejak itu caj
+  ditutup ikut masa rantaian, kanta dan halaman bayar memberitahu rangkaian lewat, dan pelayan membaca sumber TON Center kedua
+  semasa indeks ketinggalan.
 - **Tiada PAID palsu (H3):** 1,760 kes pemadan, 0 `PAID` palsu, 0 terlepas.
 - **Kanta (H1, H4):** apl dihos boot dalam simulator bersih 3 daripada 3 kali; dua ketik menyediakan caj 5 daripada 5 kali.
 - **Klon baharu (H8):** `demo/run.sh` hidup dan membayar caj tersimulasi 2 daripada 2 kali.
@@ -138,6 +143,8 @@ dari dompet ujian milik Lunas, dan butang itu tidak dipaparkan di dalam Telegram
 - **Belum ada bayaran TON Connect yang diukur.** Halaman bayar memakai TON Connect; bayaran Gram Wallet yang diukur memakai skrin
   Send. Bayaran TON Connect dari Gram Wallet memerlukan apl telefonnya.
 - **Resit bot diuji terhadap Bot API ganti**; bot hidup pada demo dihos.
+- **Demo bergantung pada indeks pihak ketiga.** Lunas melihat bayaran bila indeks testnet TON Center memilikinya. Bila indeks itu
+  lewat, `PAID` lewat sebanyak itu juga dan kanta memapar "lewat" dan bukan `PAID`.
 - **Alamat kedai yang ditampal tidak disahkan** milik penjual.
 - Pratonton pelayar bukan cermin mata, dan mod luar talian ialah simulasi. Butiran dalam [`docs/demo-notes.md`](docs/demo-notes.md).
 

@@ -45,7 +45,7 @@
   "pendedahan": "Unofficial. Testnet only. Narration: AI clone of my own voice. Built with Claude Code.",
   "bukti_n": "30 / 30",
   "bukti_baris": "runs reached PAID on TON testnet",
-  "bukti_p50": "median 2.7 s, p90 3.3 s",
+  "bukti_p50": "median 2.7 s, p90 3.3 s, testnet index up to date",
   "bukti_gram": "Paid from Gram Wallet itself: 3 of 3 reached PAID",
   "bukti_tx": "Every run links to its transaction in docs/measured.md",
   "jam": "3.1",
