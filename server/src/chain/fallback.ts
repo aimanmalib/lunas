@@ -8,12 +8,19 @@ import type { Chain, IncomingPage } from "./chain.js";
 
 export class FallbackChain implements Chain {
   readonly simulated: boolean;
-  private lagging = false;
+  /** Networks whose index trailed the clock past warnMs at the last reading. */
+  private readonly lagging = new Set<Network>();
 
   constructor(
     private readonly primary: Chain & { indexHead(network: Network): Promise<number> },
     private readonly fallback: Chain,
-    private readonly o: { readonly warnMs: number; readonly now: () => number; readonly onSwitch?: (source: string) => void },
+    private readonly o: {
+      readonly warnMs: number;
+      readonly now: () => number;
+      /** Networks the fallback can read (a configured v2 URL); others always read the primary. */
+      readonly networks: readonly Network[];
+      readonly onSwitch?: (source: string, network: Network) => void;
+    },
   ) {
     this.simulated = primary.simulated || fallback.simulated;
   }
@@ -23,22 +30,23 @@ export class FallbackChain implements Chain {
     return this.primary.name;
   }
 
-  /** Where incoming() reads right now. */
+  /** Where incoming() reads right now: the fallback's name while any network reads from it. */
   get source(): string {
-    return this.lagging ? this.fallback.name : this.primary.name;
+    return this.lagging.size > 0 ? this.fallback.name : this.primary.name;
   }
 
   async indexHead(network: Network): Promise<number> {
     const head = await this.primary.indexHead(network);
-    const lagging = this.o.now() - head > this.o.warnMs;
-    if (lagging !== this.lagging) {
-      this.lagging = lagging;
-      this.o.onSwitch?.(this.source);
+    const lagging = this.o.networks.includes(network) && this.o.now() - head > this.o.warnMs;
+    if (lagging !== this.lagging.has(network)) {
+      if (lagging) this.lagging.add(network);
+      else this.lagging.delete(network);
+      this.o.onSwitch?.(lagging ? this.fallback.name : this.primary.name, network);
     }
     return head;
   }
 
   incoming(address: string, network: Network, cursor: string | null): Promise<IncomingPage> {
-    return (this.lagging ? this.fallback : this.primary).incoming(address, network, cursor);
+    return (this.lagging.has(network) ? this.fallback : this.primary).incoming(address, network, cursor);
   }
 }

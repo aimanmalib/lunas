@@ -1,6 +1,7 @@
 // Builds the chain and the demo wallets from config + secrets (PRD §4.9). Secrets are read in-process and never logged.
 import { mnemonicToPrivateKey } from "@ton/crypto";
 import { gramToNano } from "@lunas/shared";
+import type { Network } from "@lunas/shared";
 import { RateBudget } from "../chain/budget.js";
 import type { Chain } from "../chain/chain.js";
 import { FakeChain } from "../chain/fake.js";
@@ -24,6 +25,7 @@ export function tonCenter(config: LunasConfig, secrets: Secrets, api: "v3" | "v2
   const apiKey = secrets["TONCENTER_KEY"] || undefined;
   const w = config.watcher;
   const { testnet, mainnet } = config.networks;
+  // v2: a network without `toncenter_v2` is never read through it (FallbackChain `networks`); its base is unused.
   const bases =
     api === "v3" ? { testnet: testnet.toncenter, mainnet: mainnet.toncenter } : { testnet: testnet.toncenter_v2 ?? "", mainnet: mainnet.toncenter_v2 ?? "" };
   return new TonCenter({
@@ -45,7 +47,7 @@ export function fakeDemoPay(chain: FakeChain): DemoPay {
 }
 
 /** `v2` = the fallback client (same budget as `api`); without it, or with `[watcher] fallback = "none"`, v3 is the only source. */
-export function chainFor(config: LunasConfig, api: TonCenter, v2?: TonCenter, onSwitch?: (source: string) => void): Chain {
+export function chainFor(config: LunasConfig, api: TonCenter, v2?: TonCenter, onSwitch?: (source: string, network: Network) => void): Chain {
   const w = config.watcher;
   if (w.chain === "fake") {
     const fake = new FakeChain();
@@ -56,7 +58,8 @@ export function chainFor(config: LunasConfig, api: TonCenter, v2?: TonCenter, on
   const v3 = new TonCenterChain(api, paging);
   if (w.fallback === "none" || !v2) return v3;
   const fallback = new TonCenterV2Chain(v2, { ...paging, maxPages: w.fallback_max_pages });
-  return new FallbackChain(v3, fallback, { warnMs: w.index_lag_warn_s * 1000, now: Date.now, ...(onSwitch ? { onSwitch } : {}) });
+  const networks = (["testnet", "mainnet"] as const).filter((n) => config.networks[n].toncenter_v2 !== undefined);
+  return new FallbackChain(v3, fallback, { warnMs: w.index_lag_warn_s * 1000, now: Date.now, networks, ...(onSwitch ? { onSwitch } : {}) });
 }
 
 async function sender(api: TonCenter, mnemonic: string, config: LunasConfig): Promise<DemoSender> {

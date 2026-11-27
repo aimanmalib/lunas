@@ -82,12 +82,11 @@ requests_per_minute_per_device = 10
 
 [networks.testnet]
 toncenter = "https://testnet.toncenter.com/api/v3"
-toncenter_v2 = "https://testnet.toncenter.com/api/v2"
+toncenter_v2 = "https://testnet.toncenter.com/api/v2"   # second source while the v3 index lags (ADR-0036); a network without it has no fallback
 explorer = "https://testnet.tonviewer.com"
 
 [networks.mainnet]
 toncenter = "https://toncenter.com/api/v3"
-toncenter_v2 = "https://toncenter.com/api/v2"
 explorer = "https://tonviewer.com"
 read_only = true
 

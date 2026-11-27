@@ -42,7 +42,8 @@ The case for v2 rests on what it reads (a liteserver, not the indexer that fell 
 2. **`FallbackChain`** (`server/src/chain/fallback.ts`) wraps the v3 chain. The watcher still reads the v3 index head every
    `index_poll_s`. When that head trails the clock by more than `[watcher] index_lag_warn_s` (15 s), address polls go to
    `TonCenterV2Chain` until the head is current again. Expiry and the "running late" notice still follow the v3 head
-   (ADR-0035): the fallback only lets a payment reach `PAID` sooner. `/api/health` gains `source` (where transfers are read now);
+   (ADR-0035): the fallback only lets a payment reach `PAID` sooner. Only a network with `toncenter_v2` in
+   `config/lunas.toml` falls back; that is testnet alone (this project names no mainnet endpoint it does not already read). `/api/health` gains `source` (where transfers are read now);
    `chain` keeps its stable name. A switch is logged (`chain source switched`).
 3. **The v2 adapter parses the BoC**, not the summary fields: `loadTransaction` from `@ton/core`, BoC hash checked against
    `transaction_id.hash`, then the v3 rules (external message, bounced back, aborted with bounce = not money in). Both sources use

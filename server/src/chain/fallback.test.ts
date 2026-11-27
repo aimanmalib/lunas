@@ -3,17 +3,18 @@
 import { describe, expect, it } from "vitest";
 import type { LiveEvent } from "../bus.js";
 import { config, harness, minNano } from "../testing/harness.js";
+import type { Network } from "@lunas/shared";
 import type { FakeChain } from "./fake.js";
 import { FallbackChain } from "./fallback.js";
 
 const warnMs = config.watcher.index_lag_warn_s * 1000;
 
-async function setup() {
+async function setup(networks: readonly Network[] = ["testnet"]) {
   let wrapped: FallbackChain | null = null;
   const switches: string[] = [];
   const h = await harness({
     wrapChain: (fake: FakeChain, now) => {
-      wrapped = new FallbackChain(fake, fake.live(), { warnMs, now, onSwitch: (s) => switches.push(s) });
+      wrapped = new FallbackChain(fake, fake.live(), { warnMs, now, networks, onSwitch: (s) => switches.push(s) });
       return wrapped;
     },
   });
@@ -68,6 +69,14 @@ describe("fallback source while the index lags", () => {
   it("an index within index_lag_warn_s stays on the primary", async () => {
     const { h, chain, switches } = await setup();
     h.chain.setIndexLag(warnMs - 1000);
+    await h.watcher.tick();
+    expect(chain.source).toBe("fake");
+    expect(switches).toEqual([]);
+  });
+
+  it("a network without a fallback URL keeps reading the primary, however late its index", async () => {
+    const { h, chain, switches } = await setup([]);
+    h.chain.setIndexLag(217_000);
     await h.watcher.tick();
     expect(chain.source).toBe("fake");
     expect(switches).toEqual([]);
