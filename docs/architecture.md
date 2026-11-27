@@ -43,6 +43,9 @@ Even G2 ⇄ Bluetooth ⇄ Even app (WebView)              Customer's phone
 5. **Tell.** An in-process bus sends the result to the glasses stream (`/api/stream`), the pay page stream
    (`/api/shops/<id>/stream`) and, when a Telegram chat is paired, a bot receipt. The lens shows `PAID` in large type
    (ADR-0027), then returns to `READY`.
+6. **Expire.** A charge closes as expired only once a poll of its address has covered chain time past expiry plus the settle
+   grace, or `max_hold_s` after expiry. When the TON Center index runs late (> `index_lag_warn_s`), the lens, phone side and pay
+   page say so and the charge stays payable (ADR-0035).
 
 ## Modes
 

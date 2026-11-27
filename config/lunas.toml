@@ -9,6 +9,7 @@ max_presets = 6
 settle_grace_s = 20    # a transfer sent before expiry but indexed later still pays; the charge closes this long after expiry
 late_watch_s = 300     # after a charge closes its address is still watched this long, so a late payment is reported (never PAID)
 chain_clock_slack_s = 5 # chain time (whole seconds) may trail the server clock; a transfer older than charge minus this is never PAID
+max_hold_s = 900       # a late chain index holds an expired charge open (a payment sent in time may still arrive); closed after this
 
 [watcher]
 poll_ms = 1200         # poll interval for shops with an open charge or a connected device
@@ -23,6 +24,9 @@ backoff_max_s = 30     # 429 or network error: pause polling, doubling up to thi
 request_timeout_s = 10
 retries_429 = 3        # TON Center "slow down": retry after retry_base_ms, then double (the host IP may share the free quota)
 retry_base_ms = 1500
+index_poll_s = 10      # how often the TON Center index head (/masterchainInfo) is read; one request per network in use
+index_lag_warn_s = 15  # index behind the clock by more than this = "TON testnet is running late" on the lens, phone and pay page
+fake_index_lag_s = 0   # chain = "fake" only: pretend the index runs this late (local screenshots of the late notice); 0 = current
 
 [server]
 port = 8787
@@ -48,6 +52,8 @@ sweep_above = "0.5"        # merchant demo wallet sweeps back to the customer de
 sweep_keep = "0.2"         # ...leaving this much on the merchant wallet
 balance_check_s = 60       # how often both demo wallet balances are read
 seqno_wait_s = 45          # a demo transfer waits this long for the previous one to land, then fails
+send_retries = 3           # TON Center answered 5xx to a signed demo transfer: send the same message again (same seqno, safe)
+send_retry_base_ms = 1000  # ...after this, then twice that, and so on
 auto_pay_delay_s = 3
 
 [demo.shop]

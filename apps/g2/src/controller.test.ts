@@ -84,6 +84,22 @@ describe("Controller", () => {
     expect(t.lines).toContain("[lunas] screen=WAITING");
   });
 
+  it("a chain_lag event puts the running-late line on the lens and phone; lagging false clears it (ADR-0035)", async () => {
+    const t = await boot({ autoPay: false });
+    t.display.press(tap);
+    t.display.press(listTap(0));
+    await t.flush();
+    t.api.push({ kind: "chain_lag", data: { lagS: 83, lagging: true } });
+    await t.flush();
+    expect(t.app.snapshot().lagS).toBe(83);
+    expect(t.app.snapshot().screen).toBe("WAITING");
+    const view = t.app.snapshot().view;
+    expect(view.layout === "text" && view.lines.hint).toContain("83");
+    t.api.push({ kind: "chain_lag", data: { lagS: 2, lagging: false } });
+    await t.flush();
+    expect(t.app.snapshot().lagS).toBeNull();
+  });
+
   it("auto-pays a demo charge after the configured delay, once, and shows PAID without a latency figure (ADR-0024)", async () => {
     const t = await boot();
     t.display.press(tap);

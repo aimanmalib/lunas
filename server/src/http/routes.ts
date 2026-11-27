@@ -47,6 +47,8 @@ export function routes(app: FastifyInstance, ctx: Ctx): void {
     chain: ctx.chain.name,
     simulated: ctx.chain.simulated,
     online: ctx.chainOnline(),
+    index_lag_s: ctx.chainLag().lagS,
+    lagging: ctx.chainLag().lagging,
     demo: { available: ctx.demoPay !== null, low: ctx.demoPay?.low() ?? false },
     time: now(),
   }));
@@ -92,13 +94,13 @@ export function routes(app: FastifyInstance, ctx: Ctx): void {
     if (amount < min || (max !== null && amount > max)) {
       return reply.code(422).send({ error: "amount_out_of_range", minNano: min.toString(), maxNano: max?.toString() ?? null });
     }
-    return reply.code(201).send(chargeView(ctx.charges.create(a.shop, amount), now()));
+    return reply.code(201).send(chargeView(ctx.charges.create(a.shop, amount), now(), ctx.chainLag().lagging));
   });
 
   app.post("/api/charges/:id/cancel", (req, reply) => {
     const a = authed(ctx, req, reply);
     if (!a) return reply;
-    return chargeView(ctx.charges.cancel(a.shop.id, byId.parse(req.params).id), now());
+    return chargeView(ctx.charges.cancel(a.shop.id, byId.parse(req.params).id), now(), ctx.chainLag().lagging);
   });
 
   app.post("/api/charges/:id/sent", (req, reply) => {

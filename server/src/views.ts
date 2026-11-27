@@ -3,7 +3,8 @@ import type { Network } from "@lunas/shared";
 import { displayAddress } from "./address.js";
 import type { Payment, Preset, Shop, StoredCharge } from "./db/store.js";
 
-export function chargeView(c: StoredCharge, now: number) {
+/** `held` = the chain index runs late: an open charge past expiry may still be paid, so it is shown as open (ADR-0035). */
+export function chargeView(c: StoredCharge, now: number, held = false) {
   return {
     id: c.id,
     code: c.code,
@@ -11,7 +12,7 @@ export function chargeView(c: StoredCharge, now: number) {
     receivedNano: c.receivedNano.toString(),
     restNano: (c.amountNano > c.receivedNano ? c.amountNano - c.receivedNano : 0n).toString(),
     // Past expiry but inside the settle grace the charge can still be paid by a transfer sent in time; clients show EXPIRED.
-    status: c.status === "open" && now > c.expiresAt ? "expired" : c.status,
+    status: c.status === "open" && now > c.expiresAt && !held ? "expired" : c.status,
     network: c.network,
     address: displayAddress(c.address, c.network),
     createdAt: c.createdAt,

@@ -2,6 +2,7 @@
 import type { LunasConfig } from "../config.js";
 import type { Bus } from "../bus.js";
 import type { Chain } from "../chain/chain.js";
+import type { ChainLag } from "../chain/index-clock.js";
 import type { Charges } from "../charges.js";
 import type { Shop, Store } from "../db/store.js";
 import { chargeView, paymentView, presetView, shopPublicView } from "../views.js";
@@ -28,6 +29,8 @@ export interface Ctx {
   readonly chainOnline: () => boolean;
   /** Bot username when the bot token is configured, else null (no page links to a bot that is not running). */
   readonly telegramBot: string | null;
+  /** How far the chain index trails the clock (ADR-0035). */
+  readonly chainLag: () => ChainLag;
 }
 
 /** Full state for one shop's glasses or phone: sent by GET /api/state and as the first SSE event. */
@@ -39,10 +42,10 @@ export function stateView(ctx: Ctx, shop: Shop) {
   return {
     shop: shopPublicView(shop),
     presets: store.presets(shop.id).map(presetView),
-    charge: charge ? chargeView(charge, now()) : null,
+    charge: charge ? chargeView(charge, now(), ctx.chainLag().lagging) : null,
     lastPaid: last ? paymentView(last, chain.simulated) : null,
     today: { count: today.count, totalNano: today.totalNano.toString() },
-    chain: { name: chain.name, simulated: chain.simulated, online: ctx.chainOnline() },
+    chain: { name: chain.name, simulated: chain.simulated, online: ctx.chainOnline(), ...ctx.chainLag() },
     settings: { ttlS: config.charge.ttl_s, paidHoldS: config.charge.paid_hold_s },
     serverTime: now(),
   };

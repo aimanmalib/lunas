@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // HTTP + SSE client for the Lunas server (PRD §4.10). The device token goes in a header; the read-only stream token in the
 // EventSource URL (EventSource cannot send headers). Nothing here is logged.
-import type { ChargeJson, PaidJson, ReceivedJson, ShopJson, StateJson } from "./wire.js";
+import type { ChainLagJson, ChargeJson, PaidJson, ReceivedJson, ShopJson, StateJson } from "./wire.js";
 
 export interface Registered {
   readonly deviceToken: string;
@@ -14,7 +14,8 @@ export type StreamEvent =
   | { readonly kind: "charge"; readonly data: ChargeJson }
   | { readonly kind: "paid"; readonly data: PaidJson }
   | { readonly kind: "received"; readonly data: ReceivedJson }
-  | { readonly kind: "paired"; readonly data: Record<string, never> };
+  | { readonly kind: "paired"; readonly data: Record<string, never> }
+  | { readonly kind: "chain_lag"; readonly data: ChainLagJson };
 
 export interface StreamHandlers {
   readonly onOpen: () => void;
@@ -43,7 +44,7 @@ export interface Api {
   stream(streamToken: string, h: StreamHandlers): () => void;
 }
 
-const KINDS = ["state", "charge", "paid", "received", "paired"] as const;
+const KINDS = ["state", "charge", "paid", "received", "paired", "chain_lag"] as const;
 
 export class HttpApi implements Api {
   constructor(private readonly origin: string) {}

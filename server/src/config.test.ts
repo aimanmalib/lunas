@@ -33,4 +33,11 @@ describe("withEnv", () => {
     expect(withEnv(c, {})).toEqual(c);
     expect(() => withEnv(c, { LUNAS_CHAIN: "mainnet" })).toThrow();
   });
+
+  it("LUNAS_FAKE_INDEX_LAG_S sets the fake chain's index lag (local screenshots of the late notice)", async () => {
+    const { withEnv } = await import("./config.js");
+    const c = loadConfig(file.pathname);
+    expect(withEnv(c, { LUNAS_FAKE_INDEX_LAG_S: "40" }).watcher.fake_index_lag_s).toBe(40);
+    expect(() => withEnv(c, { LUNAS_FAKE_INDEX_LAG_S: "-1" })).toThrow();
+  });
 });

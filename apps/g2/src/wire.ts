@@ -43,7 +43,14 @@ export interface StateJson {
   readonly charge: ChargeJson | null;
   readonly lastPaid: PaymentJson | null;
   readonly today: { readonly count: number; readonly totalNano: string };
-  readonly chain: { readonly name: string; readonly simulated: boolean; readonly online: boolean };
+  /** `lagS`/`lagging`: how far the TON Center index trails the clock (ADR-0035); absent on older servers. */
+  readonly chain: {
+    readonly name: string;
+    readonly simulated: boolean;
+    readonly online: boolean;
+    readonly lagS?: number;
+    readonly lagging?: boolean;
+  };
   readonly settings: { readonly ttlS: number; readonly paidHoldS: number };
   readonly serverTime: number;
 }
@@ -51,6 +58,11 @@ export interface StateJson {
 export interface PaidJson {
   readonly charge: ChargeJson;
   readonly payment: PaymentJson;
+}
+
+export interface ChainLagJson {
+  readonly lagS: number;
+  readonly lagging: boolean;
 }
 
 export interface ReceivedJson {

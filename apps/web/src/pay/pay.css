@@ -166,6 +166,14 @@ html.tg {
   margin-top: 24px !important;
   font-weight: 700;
 }
+.ticket__late {
+  margin-top: 12px !important;
+  padding: 12px 14px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  color: var(--paper);
+  font-size: 0.9375rem;
+}
 .ticket__error {
   margin-top: 16px !important;
   color: var(--danger);

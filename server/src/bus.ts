@@ -1,5 +1,5 @@
-// Per-shop fan-out of live events to SSE streams (PRD §4.10: state, charge, paid, received, paired, ping).
-export type LiveKind = "state" | "charge" | "paid" | "received" | "paired";
+// Per-shop fan-out of live events to SSE streams (PRD §4.10: state, charge, paid, received, paired, ping; chain_lag, ADR-0035).
+export type LiveKind = "state" | "charge" | "paid" | "received" | "paired" | "chain_lag";
 
 export interface LiveEvent {
   readonly kind: LiveKind;

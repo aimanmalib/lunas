@@ -38,6 +38,8 @@ export interface PublicView {
   readonly paid: PaidView | null;
   readonly simulated: boolean;
   readonly online: boolean;
+  /** How far the TON Center index trails the clock (ADR-0035); absent on older servers. */
+  readonly lag?: { readonly lagS: number; readonly lagging: boolean };
   readonly serverTime: number;
   /** The bot's card for this shop (t.me link); null while no bot runs, so the page never links to a dead bot. */
   readonly telegramUrl: string | null;
@@ -55,6 +57,12 @@ export function screenOf(view: PublicView | null | "not_found", sentFor: string 
     return c.id === sentFor ? "sent" : "open";
   }
   return view.paid ? "paid" : "nothing";
+}
+
+/** Seconds to show in the "running late" notice: only while the index lags and a charge is still waiting; null = no notice. */
+export function lateNotice(view: PublicView | null | "not_found", screen: Screen): number | null {
+  if (view === null || view === "not_found" || !view.lag?.lagging) return null;
+  return screen === "open" || screen === "sent" ? view.lag.lagS : null;
 }
 
 /** The "reconnecting" line only matters while there is a shop to reconnect to; a missing shop is final. */
@@ -113,5 +121,5 @@ export function shopIdFrom(path: string): string | null {
 
 /** Error code from the server → locale key on the page. */
 export function errorKey(code: string): string {
-  return ["demo_low_balance", "demo_unavailable", "rate_limited"].includes(code) ? `pay.error.${code}` : "pay.error.other";
+  return ["demo_low_balance", "demo_unavailable", "rate_limited", "demo_busy", "demo_pay_failed"].includes(code) ? `pay.error.${code}` : "pay.error.other";
 }

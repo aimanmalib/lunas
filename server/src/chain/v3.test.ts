@@ -164,3 +164,21 @@ describe("RateBudget", () => {
     expect(waits).toEqual([1000, 2000]);
   });
 });
+
+describe("TonCenterChain.indexHead", () => {
+  it("reads last.gen_utime from /masterchainInfo (a string in v3, as measured 27 Nov 2026) as ms", async () => {
+    const urls: string[] = [];
+    const api = new TonCenter({
+      bases: { testnet: "https://t.example/api/v3", mainnet: "https://m.example/api/v3" },
+      budget: new RateBudget(1000),
+      timeoutMs: 1000,
+      fetch: (url) => {
+        urls.push(String(url));
+        return Promise.resolve(new Response(JSON.stringify({ last: { seqno: 1, gen_utime: "1795800000" }, first: {} })));
+      },
+    });
+    const chain = new TonCenterChain(api, { pageSize: 50, lookbackMs: 600_000 });
+    expect(await chain.indexHead("testnet")).toBe(1_795_800_000_000);
+    expect(new URL(urls[0] ?? "").pathname).toBe("/api/v3/masterchainInfo");
+  });
+});

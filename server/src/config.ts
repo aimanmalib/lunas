@@ -27,6 +27,7 @@ export const configSchema = z
       settle_grace_s: z.number().int().min(0),
       late_watch_s: z.number().int().min(0),
       chain_clock_slack_s: z.number().int().min(0).max(60),
+      max_hold_s: positiveInt,
     }),
     server: z.object({
       port: z.number().int().min(0).max(65535),
@@ -52,6 +53,9 @@ export const configSchema = z
       request_timeout_s: positiveInt,
       retries_429: z.number().int().min(0).max(10),
       retry_base_ms: positiveInt,
+      index_poll_s: positiveInt,
+      index_lag_warn_s: positiveInt,
+      fake_index_lag_s: z.number().int().min(0),
     }),
     demo: z.object({
       network: z.literal("testnet"),
@@ -64,6 +68,8 @@ export const configSchema = z
       sweep_keep: gram,
       balance_check_s: positiveInt,
       seqno_wait_s: positiveInt,
+      send_retries: z.number().int().min(0).max(5),
+      send_retry_base_ms: positiveInt,
       auto_pay_delay_s: positiveInt,
       shop: z.object({
         name: z.string().min(1),
@@ -133,14 +139,15 @@ export function loadConfig(path: string): LunasConfig {
   return parseConfig(readFileSync(path, "utf8"));
 }
 
-/** Process overrides for local runs and tests (simulator flow, offline demo). Only these three keys; nothing secret. */
+/** Process overrides for local runs and tests (simulator flow, offline demo, late-index screenshots). Only these keys; nothing secret. */
 export function withEnv(config: LunasConfig, env: Readonly<Record<string, string | undefined>>): LunasConfig {
   const chain = env["LUNAS_CHAIN"];
   const port = env["LUNAS_PORT"];
   const host = env["LUNAS_HOST"];
+  const lag = env["LUNAS_FAKE_INDEX_LAG_S"];
   return configSchema.parse({
     ...config,
-    watcher: { ...config.watcher, ...(chain ? { chain } : {}) },
+    watcher: { ...config.watcher, ...(chain ? { chain } : {}), ...(lag ? { fake_index_lag_s: Number(lag) } : {}) },
     server: { ...config.server, ...(port ? { port: Number(port) } : {}), ...(host ? { host } : {}) },
   });
 }

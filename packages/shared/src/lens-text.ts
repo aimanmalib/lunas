@@ -26,6 +26,8 @@ export interface LensTextContext {
   readonly today: { readonly count: number; readonly totalNano: bigint };
   /** Translated preset labels by amount, for the PICK list. */
   readonly presetLabels: ReadonlyMap<bigint, string>;
+  /** Seconds the chain index runs late while it lags (ADR-0035); null or absent = current. Replaces the WAITING hint. */
+  readonly lagS?: number | null;
 }
 
 export function assetLabel(messages: Messages, network: Network): string {
@@ -52,9 +54,11 @@ function chargeLines(state: LensState, ctx: LensTextContext, asset: string): Len
   const amount = nanoToGram(c.amountNano);
   const sub = t(m, "screen.waiting.sub", { code: c.code, left: clock((c.expiresAt - ctx.now) / 1000) });
   const marker = ctx.tick % 2 === 0 ? GLYPH.markerA : GLYPH.markerB;
+  // A late index: the merchant must not hand over on the countdown alone (PRAHANTAR J12). Never shown over PAID.
+  const late = ctx.lagS == null ? "" : t(m, "screen.waiting.late", { lag: ctx.lagS });
   switch (state.screen) {
     case "SEEN":
-      return lines(t(m, "screen.seen.title"), sub);
+      return lines(t(m, "screen.seen.title"), sub, "", late);
     case "CANCEL":
       return lines(t(m, "screen.cancel.title"), t(m, "screen.waiting.title", { amount, asset }), "", t(m, "screen.confirm.hint"));
     case "SHORT":
@@ -65,7 +69,7 @@ function chargeLines(state: LensState, ctx: LensTextContext, asset: string): Len
         t(m, "screen.short.hint"),
       );
     default:
-      return lines(t(m, "screen.waiting.title", { amount, asset }), sub, marker, t(m, "screen.waiting.hint"));
+      return lines(t(m, "screen.waiting.title", { amount, asset }), sub, marker, late || t(m, "screen.waiting.hint"));
   }
 }
 

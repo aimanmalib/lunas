@@ -14,4 +14,6 @@ export interface Chain {
   /** True when no real chain is behind this: every PAID it produces carries the SIMULATED label (PRD red line). */
   readonly simulated: boolean;
   incoming(address: string, network: Network, cursor: string | null): Promise<IncomingPage>;
+  /** Newest chain time (ms since epoch) the index has covered. Absent = the chain has no index that can fall behind. */
+  indexHead?(network: Network): Promise<number>;
 }

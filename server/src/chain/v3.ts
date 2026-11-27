@@ -31,6 +31,8 @@ const tx = z.object({
 });
 export const transactionsPage = z.object({ transactions: z.array(tx) });
 export type V3Transaction = z.infer<typeof tx>;
+/** `/masterchainInfo`: `last.gen_utime` is the newest block the index has processed (seconds; a string in v3). */
+export const masterchainInfo = z.object({ last: z.object({ gen_utime: z.union([z.string().regex(/^\d+$/), z.number().int()]) }) });
 
 /** A text comment: decoded by the indexer when it can, otherwise read from the body (op 0 + UTF-8 tail). */
 export function commentOf(t: V3Transaction): string | null {
@@ -82,6 +84,11 @@ export class TonCenterChain implements Chain {
     private readonly api: TonCenter,
     private readonly o: TonCenterChainOptions,
   ) {}
+
+  async indexHead(network: Network): Promise<number> {
+    const info = masterchainInfo.parse(await this.api.get(network, "/masterchainInfo", {}));
+    return Number(info.last.gen_utime) * 1000;
+  }
 
   async incoming(address: string, network: Network, cursor: string | null): Promise<IncomingPage> {
     const params: Record<string, string> = { account: address, sort: "asc", limit: String(this.o.pageSize) };

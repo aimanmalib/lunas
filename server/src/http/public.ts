@@ -23,7 +23,7 @@ export function publicView(ctx: Ctx, shop: Shop) {
   const recent = last && last.chargeId !== null && now() - last.at <= config.web.receipt_s * 1000 ? last : null;
   return {
     shop: shopPublicView(shop),
-    charge: open ? { ...chargeView(open, now()), payload: commentPayload(open.code) } : null,
+    charge: open ? { ...chargeView(open, now(), ctx.chainLag().lagging), payload: commentPayload(open.code) } : null,
     paid: recent
       ? {
           chargeId: recent.chargeId,
@@ -36,6 +36,8 @@ export function publicView(ctx: Ctx, shop: Shop) {
       : null,
     simulated: chain.simulated,
     online: ctx.chainOnline(),
+    /** The chain index runs late (ADR-0035): the page says so and the charge stays payable. */
+    lag: ctx.chainLag(),
     /** "Open in Telegram" target: the bot's shop card for this shop; null while the bot is not configured. */
     telegramUrl: ctx.telegramBot ? `https://t.me/${ctx.telegramBot}?start=shop_${shop.id}` : null,
     serverTime: now(),

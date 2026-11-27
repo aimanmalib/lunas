@@ -36,14 +36,23 @@ export function fakeDemoPay(chain: FakeChain): DemoPay {
 }
 
 export function chainFor(config: LunasConfig, api: TonCenter): Chain {
-  if (config.watcher.chain === "fake") return new FakeChain();
+  if (config.watcher.chain === "fake") {
+    const fake = new FakeChain();
+    fake.setIndexLag(config.watcher.fake_index_lag_s * 1000);
+    return fake;
+  }
   return new TonCenterChain(api, { pageSize: config.watcher.page_size, lookbackMs: config.watcher.lookback_s * 1000 });
 }
 
 async function sender(api: TonCenter, mnemonic: string, config: LunasConfig): Promise<DemoSender> {
   const wallet = await demoWallet(mnemonic);
   const key = await mnemonicToPrivateKey(mnemonic.trim().split(/\s+/));
-  return new DemoSender(api, wallet, key.secretKey, { seqnoWaitMs: config.demo.seqno_wait_s * 1000, seqnoPollMs: 2000 });
+  return new DemoSender(api, wallet, key.secretKey, {
+    seqnoWaitMs: config.demo.seqno_wait_s * 1000,
+    seqnoPollMs: 2000,
+    sendRetries: config.demo.send_retries,
+    sendRetryBaseMs: config.demo.send_retry_base_ms,
+  });
 }
 
 export interface Demo {

@@ -6,6 +6,7 @@ import Fastify from "fastify";
 import type { FastifyServerOptions } from "fastify";
 import { Bus } from "../bus.js";
 import type { Chain } from "../chain/chain.js";
+import { IndexClock } from "../chain/index-clock.js";
 import { Charges } from "../charges.js";
 import type { LunasConfig } from "../config.js";
 import type { Store } from "../db/store.js";
@@ -51,6 +52,7 @@ export async function buildApp(o: AppOptions) {
   const now = o.now ?? Date.now;
   const { config, store, chain } = o;
   const bus = new Bus();
+  const indexClock = new IndexClock(now, config.watcher.index_lag_warn_s * 1000);
   const charges = new Charges({
     store,
     bus,
@@ -59,6 +61,8 @@ export async function buildApp(o: AppOptions) {
     newId: randomUUID,
     ttlMs: config.charge.ttl_s * 1000,
     graceMs: config.charge.settle_grace_s * 1000,
+    maxHoldMs: config.charge.max_hold_s * 1000,
+    lagging: () => indexClock.lag().lagging,
     clockSlackMs: config.charge.chain_clock_slack_s * 1000,
     simulated: chain.simulated,
   });
@@ -71,6 +75,11 @@ export async function buildApp(o: AppOptions) {
       chain,
       charges,
       now,
+      clock: indexClock,
+      // Every open stream hears the lag (lens and phone notice); pay pages re-read their public view on any event.
+      onLag: (lag) => {
+        for (const id of bus.connectedShops()) bus.publish(id, { kind: "chain_lag", data: lag });
+      },
       onOnline: () => {
         const c = ctxRef;
         if (!c) return;
@@ -87,6 +96,7 @@ export async function buildApp(o: AppOptions) {
       lateWatchMs: config.charge.late_watch_s * 1000,
       offlineAfterMs: config.watcher.offline_after_s * 1000,
       backoffMaxMs: config.watcher.backoff_max_s * 1000,
+      indexPollMs: config.watcher.index_poll_s * 1000,
     },
   );
   const ctx: Ctx = {
@@ -108,6 +118,7 @@ export async function buildApp(o: AppOptions) {
       perIp: new Window(config.demo.pays_per_day_per_device, 86_400_000, now),
     },
     chainOnline: () => watcher.online(),
+    chainLag: () => indexClock.lag(),
     telegramBot: o.telegram ? config.telegram.bot_username : null,
   };
   ctxRef = ctx;

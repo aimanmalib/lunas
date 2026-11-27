@@ -17,6 +17,7 @@ export class FakeChain implements Chain {
   readonly simulated = true;
   private readonly log: IncomingTransfer[] = [];
   private seq = 0;
+  private lagMs = 0;
 
   constructor(private readonly now: () => number = Date.now) {}
 
@@ -44,12 +45,24 @@ export class FakeChain implements Chain {
     if (t) this.log[i] = { ...t, final: true };
   }
 
+  /** Index lag for tests (PRAHANTAR J12): transfers with chain time newer than now − lag stay invisible, as on a late indexer. */
+  setIndexLag(ms: number): void {
+    this.lagMs = ms;
+  }
+
+  indexHead(): Promise<number> {
+    return Promise.resolve(this.now() - this.lagMs);
+  }
+
   incoming(address: string, network: Network, cursor: string | null): Promise<IncomingPage> {
     // Pending transfers stay visible until final, like an indexer that has not caught up; the cursor only passes final ones.
     const from = cursor === null ? 0 : Number(cursor);
-    const mine = this.log.slice(from).filter((t) => t.to === address && t.network === network);
+    const head = this.now() - this.lagMs;
+    let end = from;
+    while (end < this.log.length && (this.log[end]?.at ?? 0) <= head) end += 1;
+    const mine = this.log.slice(from, end).filter((t) => t.to === address && t.network === network);
     let next = from;
-    while (next < this.log.length && this.log[next]?.final) next += 1;
+    while (next < end && this.log[next]?.final) next += 1;
     return Promise.resolve({ transfers: mine, cursor: String(next) });
   }
 }

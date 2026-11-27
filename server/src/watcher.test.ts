@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { IncomingTransfer } from "@lunas/shared";
 import type { Chain, IncomingPage } from "./chain/chain.js";
 import { DEMO_ADDRESS, config, harness, minNano } from "./testing/harness.js";
+import { IndexClock } from "./chain/index-clock.js";
 import { Watcher } from "./watcher.js";
 
 const timing = {
@@ -10,6 +11,7 @@ const timing = {
   lateWatchMs: config.charge.late_watch_s * 1000,
   offlineAfterMs: config.watcher.offline_after_s * 1000,
   backoffMaxMs: config.watcher.backoff_max_s * 1000,
+  indexPollMs: config.watcher.index_poll_s * 1000,
 };
 
 /** A chain that fails while `down` is true and otherwise returns `transfers` once. */
@@ -33,7 +35,7 @@ async function setup() {
   const chain = new StubChain();
   const online: boolean[] = [];
   const w = new Watcher(
-    { store: h.store, bus: h.bus, chain, charges: h.charges, now: h.now, onOnline: (o) => online.push(o) },
+    { store: h.store, bus: h.bus, chain, charges: h.charges, now: h.now, clock: new IndexClock(h.now, 15_000), onOnline: (o) => online.push(o) },
     timing,
   );
   return { h, chain, w, online };

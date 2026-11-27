@@ -8,8 +8,10 @@ import { demoWallet, newMnemonic } from "./wallet.js";
 import { mnemonicToPrivateKey } from "@ton/crypto";
 
 /** TON Center stand-in: wallet state per address, every broadcast BoC recorded. */
-function fakeApi(states: Record<string, { balance: bigint; status: string; seqno?: number }>) {
+function fakeApi(states: Record<string, { balance: bigint; status: string; seqno?: number }>, o: { fail5xx?: number } = {}) {
   const sent: string[] = [];
+  const reads: URLSearchParams[] = [];
+  let failures = o.fail5xx ?? 0;
   const api = new TonCenter({
     bases: { testnet: "https://t.example/api/v3", mainnet: "https://m.example/api/v3" },
     budget: new RateBudget(10_000),
@@ -17,9 +19,14 @@ function fakeApi(states: Record<string, { balance: bigint; status: string; seqno
     fetch: (url, init) => {
       const u = new URL(String(url));
       if (u.pathname.endsWith("/message")) {
+        if (failures > 0) {
+          failures -= 1;
+          return Promise.resolve(new Response("{}", { status: 503 }));
+        }
         sent.push((JSON.parse(String(init?.body)) as { boc: string }).boc);
         return Promise.resolve(new Response("{}"));
       }
+      reads.push(u.searchParams);
       const s = states[u.searchParams.get("address") ?? ""];
       if (!s) return Promise.resolve(new Response("{}", { status: 404 }));
       return Promise.resolve(
@@ -27,7 +34,7 @@ function fakeApi(states: Record<string, { balance: bigint; status: string; seqno
       );
     },
   });
-  return { api, sent };
+  return { api, sent, reads };
 }
 
 async function wallet() {
@@ -64,6 +71,30 @@ describe("DemoSender", () => {
     state.seqno = 4;
     await s.send(TO, 1n, "CCCC");
     expect(sent).toHaveLength(2);
+  });
+
+  it("reads the seqno from a liteserver (use_v2), not the v3 index that can run minutes late (ADR-0035)", async () => {
+    const { w, key } = await wallet();
+    const { api, reads } = fakeApi({ [w.address.toRawString()]: { balance: 2_000_000_000n, status: "active", seqno: 1 } });
+    await new DemoSender(api, w, key, instant).send(TO, 1n, "AAAA");
+    expect(reads.map((r) => r.get("use_v2"))).toEqual(["true"]);
+  });
+
+  it("a 5xx on /message is retried with the same signed message; past send_retries the error reaches the caller", async () => {
+    const { w, key } = await wallet();
+    const waits: number[] = [];
+    const timing = { ...instant, sendRetries: 3, sendRetryBaseMs: 100, sleep: (ms: number) => (waits.push(ms), Promise.resolve()) };
+    const once = fakeApi({ [w.address.toRawString()]: { balance: 2_000_000_000n, status: "active", seqno: 1 } }, { fail5xx: 1 });
+    const hash = await new DemoSender(once.api, w, key, timing).send(TO, 1n, "AAAA");
+    expect(once.sent).toHaveLength(1);
+    expect(Cell.fromBase64(once.sent[0] ?? "").hash().toString("hex")).toBe(hash);
+    expect(waits).toEqual([100]);
+
+    waits.length = 0;
+    const down = fakeApi({ [w.address.toRawString()]: { balance: 2_000_000_000n, status: "active", seqno: 1 } }, { fail5xx: 9 });
+    await expect(new DemoSender(down.api, w, key, timing).send(TO, 1n, "BBBB")).rejects.toThrow("HTTP 503");
+    expect(waits).toEqual([100, 200, 400]);
+    expect(down.sent).toHaveLength(0);
   });
 });
 

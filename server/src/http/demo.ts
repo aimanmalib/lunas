@@ -3,6 +3,7 @@
 // one transfer per charge, a global per-minute cap and a daily cap per shop and per IP. Confirmation still comes from the watcher.
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { DemoBusyError } from "../demo/sender.js";
 import type { Ctx } from "./context.js";
 
 const body = z.object({ shopId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) }).strict();
@@ -40,6 +41,8 @@ export function demoRoutes(app: FastifyInstance, ctx: Ctx): void {
       return await reply.code(202).send({ messageHash, amountNano: due.toString(), code: charge.code });
     } catch (e) {
       req.log.warn({ err: e }, "demo pay failed");
+      // The previous demo transfer is still on its way: nothing was sent, the customer can press again shortly.
+      if (e instanceof DemoBusyError) return await reply.code(503).send({ error: "demo_busy" });
       return await reply.code(502).send({ error: "demo_pay_failed" });
     } finally {
       inFlight.delete(charge.id);

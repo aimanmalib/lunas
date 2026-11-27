@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { FakeChain } from "../chain/fake.js";
 import { config, harness, minNano } from "../testing/harness.js";
+import { DemoBusyError } from "../demo/sender.js";
 import type { DemoPay } from "./demo.js";
 
 /** Demo wallet stand-in: signs nothing, puts the transfer on the fake chain like a broadcast would. */
-function fakeDemo(state: { low: boolean; fail?: boolean; sent: { to: string; amount: bigint; code: string }[] }) {
+function fakeDemo(state: { low: boolean; fail?: boolean; busy?: boolean; sent: { to: string; amount: bigint; code: string }[] }) {
   return (chain: FakeChain): DemoPay => ({
     pay: (to, amount, code) => {
       if (state.fail) return Promise.reject(new Error("toncenter down"));
+      if (state.busy) return Promise.reject(new DemoBusyError());
       state.sent.push({ to, amount, code });
       return Promise.resolve(chain.send({ to, amountNano: amount, comment: code }));
     },
@@ -65,6 +67,14 @@ describe("POST /api/demo/pay", () => {
     const broken = await setup({ low: false, fail: true, sent: [] });
     await broken.d.charge(minNano);
     expect((await broken.pay()).json()).toEqual({ error: "demo_pay_failed" });
+  });
+
+  it("503 demo_busy, not a bare 502, while the previous demo transfer has not landed (nothing was sent)", async () => {
+    const busy = await setup({ low: false, busy: true, sent: [] });
+    await busy.d.charge(minNano);
+    const r = await busy.pay();
+    expect(r.statusCode).toBe(503);
+    expect(r.json()).toEqual({ error: "demo_busy" });
   });
 
   it("caps demo pays per minute across all shops (config demo.pays_per_minute_global)", async () => {

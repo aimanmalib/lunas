@@ -41,6 +41,8 @@ export interface Snapshot {
   readonly simulated: boolean;
   /** Message key of the last problem worth showing on the phone (null = none). */
   readonly problem: string | null;
+  /** Seconds the TON Center index runs late, while it lags beyond the warning (ADR-0035); null = current. */
+  readonly lagS: number | null;
 }
 
 export interface ControllerDeps {
@@ -73,6 +75,7 @@ export class Controller {
   private problem: string | null = null;
   private lastScreen: string | null = null;
   private rendering: Promise<void> = Promise.resolve();
+  private lagS: number | null = null;
   private readonly timers = new Map<string, () => void>();
   private readonly listeners = new Set<(s: Snapshot) => void>();
   private stopStream: (() => void) | null = null;
@@ -116,6 +119,7 @@ export class Controller {
       autoPay,
       simulated: this.simulated,
       problem: this.problem,
+      lagS: this.lagS,
     };
   }
 
@@ -212,6 +216,10 @@ export class Controller {
       case "paired":
         this.dispatch({ type: "paired" });
         return;
+      case "chain_lag":
+        this.lagS = e.data.lagging ? e.data.lagS : null;
+        this.render();
+        return;
     }
   }
 
@@ -232,6 +240,7 @@ export class Controller {
     this.shop = s.shop;
     this.network = s.shop.network;
     this.simulated = s.chain.simulated;
+    this.lagS = s.chain.lagging ? (s.chain.lagS ?? null) : null;
     this.today = { count: s.today.count, totalNano: BigInt(s.today.totalNano) };
     this.paidHoldMs = s.settings.paidHoldS * 1000;
     this.clockSkew = s.serverTime - this.d.clock.now();
@@ -352,6 +361,7 @@ export class Controller {
       tick: Math.floor(this.d.clock.now() / (this.d.settings.markerS * 1000)),
       today: this.today,
       presetLabels: this.presetLabels,
+      lagS: this.lagS,
     };
   }
 
@@ -421,6 +431,8 @@ export function problemKey(e: unknown): string {
     case "rate_limited":
     case "amount_out_of_range":
     case "already_sent":
+    case "demo_busy":
+    case "demo_pay_failed":
       return `phone.problem.${code}`;
     default:
       return "phone.problem.connection";

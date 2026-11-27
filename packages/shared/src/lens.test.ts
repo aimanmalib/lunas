@@ -179,6 +179,20 @@ describe("lens text", () => {
     expect(pickItems(at("PICK", { voice: true }), c).at(-1)).toBe("Say amount");
   });
 
+  it("a late chain index replaces the WAITING / SEEN hint, never touches PAID (ADR-0035)", () => {
+    for (const messages of [en, ms]) {
+      const late = ctx(messages, { lagS: 217 });
+      for (const screen of ["WAITING", "SEEN"] as const) {
+        const text = lensLines(at(screen, { charge }), late);
+        expect(text.hint, screen).toContain("217");
+        expect(wordCount(text), screen).toBeLessThanOrEqual(14);
+      }
+      expect(Object.values(lensLines(at("PAID", { payment }), late)).join(" ")).not.toContain("217");
+    }
+    expect(lensLines(at("WAITING", { charge }), ctx(en, { lagS: 217 })).hint).toBe("testnet late 217 s · wait");
+    expect(lensLines(at("WAITING", { charge }), ctx(en, { lagS: null })).hint).toBe("double-tap: cancel");
+  });
+
   it("labels simulated payments SIMULATED and mainnet amounts plain GRAM", () => {
     expect(lensLines(at("PAID", { payment: { ...payment, simulated: true } }), ctx(en)).second).toMatch(/^SIMULATED · /);
     expect(lensLines(at("PAID", { payment: { ...payment, simulated: true } }), ctx(ms)).second).toMatch(/^SIMULASI · /);

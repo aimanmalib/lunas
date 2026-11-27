@@ -4,7 +4,7 @@
 import { nanoToGram, t, type Messages } from "@lunas/shared";
 import { useEffect, useState } from "preact/hooks";
 import { demoPay, PayError, watchShop } from "./api.js";
-import { errorKey, payOptions, screenOf, showOffline, timeLeft, type ChargeView, type Lang, type PayOptions, type PublicView } from "./model.js";
+import { errorKey, lateNotice, payOptions, screenOf, showOffline, timeLeft, type ChargeView, type Lang, type PayOptions, type PublicView } from "./model.js";
 import { payWithWallet } from "./wallet.js";
 
 export interface PayProps {
@@ -46,6 +46,7 @@ export function PayPage({ shopId, lang, messages: m, inTelegram }: PayProps) {
   }, []);
 
   const screen = screenOf(view, sentFor);
+  const late = lateNotice(view, screen);
   const v = typeof view === "object" && view !== null ? view : null;
   const asset = t(m, v?.shop.network === "mainnet" ? "asset.main" : "asset.test");
 
@@ -88,6 +89,11 @@ export function PayPage({ shopId, lang, messages: m, inTelegram }: PayProps) {
             asset={asset}
             left={v.charge.expiresAt - (now + skew)}
           />
+        )}
+        {late !== null && (
+          <p class="ticket__late" role="status">
+            {t(m, "pay.late", { lag: late })}
+          </p>
         )}
         {v?.charge && screen === "open" && (
           <Actions

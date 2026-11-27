@@ -23,6 +23,10 @@ export interface ChargeDeps {
   readonly newId: () => string;
   readonly ttlMs: number;
   readonly graceMs: number;
+  /** A charge the index has not covered past expiry + grace is still closed this long after expiry (PRAHANTAR J12). */
+  readonly maxHoldMs: number;
+  /** The chain index runs late: an open charge past its expiry is shown as still waiting, not expired (ADR-0035). */
+  readonly lagging?: () => boolean;
   /** Chain time may trail the server clock by this much (PRD §4.7 matcher, ADR-0018). */
   readonly clockSlackMs: number;
   readonly simulated: boolean;
@@ -136,12 +140,21 @@ export class Charges {
     return result.m;
   }
 
-  /** Closes open charges whose expiry plus grace has passed. */
-  expireDue(): number {
-    const { store, now } = this.d;
+  /**
+   * Closes open charges whose expiry plus grace has passed on the CHAIN clock: `coveredAt(charge)` is the chain time up to which
+   * the charge's address has been read (null = never read). A late index therefore holds the charge open, so a transfer sent in
+   * time still pays it when it is finally indexed; `maxHoldMs` after expiry the charge closes regardless. Without `coveredAt`
+   * the server clock stands in (a chain that cannot fall behind).
+   */
+  expireDue(coveredAt?: (c: StoredCharge) => number | null): number {
+    const { store, now, graceMs, maxHoldMs } = this.d;
     const at = now();
+    const covered = coveredAt ?? ((): number => at);
     const closed = store.tx(() =>
-      store.dueToExpire(at, this.d.graceMs).filter((c) => {
+      store.dueToExpire(at, graceMs).filter((c) => {
+        const reach = covered(c);
+        const due = (reach !== null && reach > c.expiresAt + graceMs) || at > c.expiresAt + Math.max(maxHoldMs, graceMs);
+        if (!due) return false;
         const ok = store.closeCharge(c.id, "expired", at);
         if (ok) store.logEvent(c.shopId, "charge_expired", { id: c.id }, at);
         return ok;
@@ -154,8 +167,12 @@ export class Charges {
     return closed.length;
   }
 
+  private held(): boolean {
+    return this.d.lagging?.() ?? false;
+  }
+
   private publishCharge(c: StoredCharge): void {
-    this.d.bus.publish(c.shopId, { kind: "charge", data: chargeView(c, this.d.now()) });
+    this.d.bus.publish(c.shopId, { kind: "charge", data: chargeView(c, this.d.now(), this.held()) });
   }
 
   private publishMatch(tx: IncomingTransfer, m: Match, charge: StoredCharge | null): void {
@@ -168,7 +185,7 @@ export class Charges {
     if (m.kind === "paid" && charge) {
       bus.publish(charge.shopId, {
         kind: "paid",
-        data: { charge: chargeView(charge, this.d.now()), payment, overNano: m.overNano.toString() },
+        data: { charge: chargeView(charge, this.d.now(), this.held()), payment, overNano: m.overNano.toString() },
       });
     } else if (m.kind === "short" && charge) {
       this.publishCharge(charge);

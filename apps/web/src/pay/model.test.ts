@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chainId, errorKey, inTelegram, payOptions, pickLang, screenOf, shopIdFrom, showOffline, timeLeft } from "./model.js";
+import { chainId, errorKey, inTelegram, lateNotice, payOptions, pickLang, screenOf, shopIdFrom, showOffline, timeLeft } from "./model.js";
 import type { ChargeView, PublicView } from "./model.js";
 
 const shop = { id: "abc23", name: "Shop", mode: "demo", network: "testnet" } as const;
@@ -92,5 +92,22 @@ describe("showOffline", () => {
     expect(showOffline(view(), false)).toBe(true);
     expect(showOffline(view(), true)).toBe(false);
     expect(showOffline("not_found", false)).toBe(false);
+  });
+});
+
+describe("lateNotice (ADR-0035)", () => {
+  it("shows the lag only while the index lags and a charge is still waiting", () => {
+    const lagging = view({ lag: { lagS: 83, lagging: true } });
+    expect(lateNotice(lagging, "open")).toBe(83);
+    expect(lateNotice(lagging, "sent")).toBe(83);
+    expect(lateNotice(lagging, "paid")).toBeNull();
+    expect(lateNotice(view({ lag: { lagS: 3, lagging: false } }), "open")).toBeNull();
+    expect(lateNotice(view(), "open")).toBeNull();
+    expect(lateNotice("not_found", "not_found")).toBeNull();
+  });
+
+  it("names the new demo pay errors instead of the generic one", () => {
+    expect(errorKey("demo_busy")).toBe("pay.error.demo_busy");
+    expect(errorKey("demo_pay_failed")).toBe("pay.error.demo_pay_failed");
   });
 });

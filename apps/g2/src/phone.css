@@ -102,6 +102,13 @@ body {
   border-radius: var(--radius);
   color: var(--danger);
 }
+.phone__late {
+  margin: 0;
+  padding: var(--space) calc(var(--space) * 2);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  color: var(--text);
+}
 .phone__fine {
   margin: var(--space) 0 0;
   color: var(--muted);

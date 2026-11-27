@@ -39,6 +39,7 @@ export function mountPhone(root: HTMLElement, app: Controller, settings: Setting
   const demo = h("section", { class: "card", hidden: true }, simulate, simHelp, autoLabel, autoNote);
 
   const problem = h("p", { class: "phone__problem", role: "alert", hidden: true });
+  const late = h("p", { class: "phone__late", role: "status", hidden: true });
 
   const payTitle = h("h2", { class: "phone__h2", id: "pay-title" });
   const qr = h("div", { class: "qr", role: "img" });
@@ -51,6 +52,7 @@ export function mountPhone(root: HTMLElement, app: Controller, settings: Setting
   root.replaceChildren(
     h("header", { class: "phone__head" }, h("div", {}, name, shop), lang),
     h("section", { class: "phone__lens" }, mirrorTitle, mirror, simNote),
+    late,
     problem,
     demo,
     pay,
@@ -78,6 +80,8 @@ export function mountPhone(root: HTMLElement, app: Controller, settings: Setting
     simNote.hidden = !s.simulated;
     simNote.textContent = t(m, "phone.simulated");
 
+    late.hidden = s.lagS === null;
+    late.textContent = s.lagS === null ? "" : t(m, "phone.late", { lag: s.lagS });
     problem.hidden = s.problem === null;
     problem.textContent = s.problem ? t(m, s.problem) : "";
 
