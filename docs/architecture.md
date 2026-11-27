@@ -37,7 +37,8 @@ Even G2 ⇄ Bluetooth ⇄ Even app (WebView)              Customer's phone
    open charge and asks the wallet, through TON Connect, for a transfer to the shop address with the code as the comment. Any
    wallet works the same way when the customer types the address, amount and code by hand (ADR-0026).
 3. **Watch.** The watcher polls TON Center v3 for each address with an open charge or a connected device, faster while a
-   charge is open, inside one global request budget. A "sent" message from the pay page only triggers an early read.
+   charge is open, inside one global request budget. A "sent" message from the pay page only triggers an early read. While the
+   v3 index runs late it reads the same addresses from TON Center v2 (a liteserver, same host and budget) instead (ADR-0036).
 4. **Match.** Each new transaction goes through `matchTransfer` (ADR-0016). Only a final transfer that meets every condition
    turns the charge PAID; others are recorded as short, late, received or pending (`docs/safety.md`).
 5. **Tell.** An in-process bus sends the result to the glasses stream (`/api/stream`), the pay page stream

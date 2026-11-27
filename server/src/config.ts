@@ -16,7 +16,7 @@ const positiveInt = z.number().int().positive();
 // One CSP source: a scheme (`https:`, `data:`) or an https origin. No quotes, spaces or semicolons can reach the header.
 const cspSource = z.string().regex(/^(?:[a-z]+:|https:\/\/[a-z0-9.*-]+(?::\d+)?)$/, "a CSP scheme or https origin");
 const sitePath = z.string().regex(/^\/[a-z0-9./-]*$/, "a site path starting with /");
-const network = z.object({ toncenter: z.url(), explorer: z.url(), read_only: z.boolean().default(false) });
+const network = z.object({ toncenter: z.url(), toncenter_v2: z.url().optional(), explorer: z.url(), read_only: z.boolean().default(false) });
 
 export const configSchema = z
   .object({
@@ -56,6 +56,8 @@ export const configSchema = z
       index_poll_s: positiveInt,
       index_lag_warn_s: positiveInt,
       fake_index_lag_s: z.number().int().min(0),
+      fallback: z.enum(["toncenter-v2", "none"]),
+      fallback_max_pages: z.number().int().min(1).max(20),
     }),
     demo: z.object({
       network: z.literal("testnet"),
@@ -63,6 +65,7 @@ export const configSchema = z
       max_amount: gram,
       pays_per_minute_global: positiveInt,
       pays_per_day_per_device: positiveInt,
+      pays_per_day_per_ip: positiveInt,
       low_balance_warn: gram,
       sweep_above: gram,
       sweep_keep: gram,
@@ -77,6 +80,8 @@ export const configSchema = z
       }),
     }),
     voice: z.object({ enabled: z.boolean(), model: z.string().min(1), max_seconds: positiveInt, requests_per_minute_per_device: positiveInt }),
+    // Read by deploy/uptime.sh only (bash); validated here so a typo fails the server tests, not a silent cron.
+    uptime: z.object({ lag_warn_s: positiveInt, pay_every_s: positiveInt, pay_warn_s: positiveInt, pay_wait_s: positiveInt, device_max_age_s: positiveInt }),
     networks: z.object({ testnet: network, mainnet: network.extend({ read_only: z.literal(true) }) }),
     lens: z.object({
       marker_s: positiveInt,

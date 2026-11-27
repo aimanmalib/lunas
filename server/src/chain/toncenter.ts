@@ -32,6 +32,11 @@ export class TonCenter {
     this.doFetch = o.fetch ?? fetch;
   }
 
+  /** The request budget, so a second client on the same host (v2 beside v3) can share it. */
+  get budget(): RateBudget {
+    return this.o.budget;
+  }
+
   get(network: Network, path: string, params: Readonly<Record<string, string>>): Promise<unknown> {
     return this.request(network, `${path}?${new URLSearchParams(params).toString()}`, { method: "GET" });
   }

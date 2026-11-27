@@ -2,6 +2,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createServer } from "node:http";
+import type { ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,11 +17,43 @@ const notify = join(dir, "notify.sh");
 writeFileSync(notify, `#!/bin/sh\nprintf '%s|%s\\n' "$2" "$1" >> "${log}"\n`);
 chmodSync(notify, 0o755);
 let mode: "ok" | "offline" | "down" = "ok";
+let lagS = 1;
+let pay: "fast" | "never" = "fast";
+const hits: string[] = [];
+let paid = false;
+const json = (res: ServerResponse, code: number, body: unknown) => void res.writeHead(code).end(JSON.stringify(body));
+// Stub of the server: the routes the script reads, with the response shapes of server/src/http (compact JSON, as Fastify sends).
 const server = createServer((req, res) => {
+  hits.push(`${req.method ?? ""} ${req.url ?? ""}`);
   if (mode === "down") return void res.writeHead(502).end();
-  if (req.url === "/api/health") return void res.writeHead(200).end(JSON.stringify({ ok: true, online: mode === "ok" }));
+  if (req.url === "/api/health") return json(res, 200, { ok: true, chain: "toncenter", online: mode === "ok", index_lag_s: lagS, lagging: lagS > 15 });
+  if (req.url === "/api/devices") return json(res, 201, { deviceToken: "tok-1", streamToken: "st-1", shop: { id: "shop-1", name: "x" } });
+  if (req.url === "/api/charges") {
+    if (req.headers.authorization !== "Bearer tok-1") return json(res, 401, { error: "unauthorized" });
+    paid = false;
+    return json(res, 201, { id: "ch-1", code: "AB12", status: "open" });
+  }
+  if (req.url === "/api/demo/pay") {
+    paid = pay === "fast";
+    return json(res, 202, { messageHash: "h", code: "AB12" });
+  }
+  if (req.url === "/api/state") return json(res, 200, { shop: { id: "shop-1" }, charge: { id: "ch-1", code: "AB12", status: paid ? "paid" : "open" } });
   res.writeHead(200).end("<!doctype html>");
 });
+// Config with the repo's [uptime] keys (shape check) but values small enough for a test: a pay loop on every run.
+const conf = join(dir, "lunas.toml");
+const real = readFileSync(fileURLToPath(new URL("../../config/lunas.toml", import.meta.url)), "utf8");
+for (const k of ["lag_warn_s", "pay_every_s", "pay_warn_s", "pay_wait_s", "device_max_age_s"]) {
+  if (!new RegExp(`^${k} = \\d+`, "m").test(real)) throw new Error(`config/lunas.toml [uptime] has no ${k}`);
+}
+writeFileSync(
+  conf,
+  real
+    .replace(/^pay_every_s = \d+/m, "pay_every_s = 0")
+    .replace(/^pay_wait_s = \d+/m, "pay_wait_s = 1")
+    .replace(/^lag_warn_s = \d+/m, "lag_warn_s = 30")
+    .replace(/^pay_warn_s = \d+/m, "pay_warn_s = 30"),
+);
 let url = "";
 beforeAll(async () => {
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
@@ -34,7 +67,7 @@ afterAll(() => {
 const exec = promisify(execFile);
 // Async: a sync exec would block this process, and with it the stub server the script is calling.
 const run = async (): Promise<string> => {
-  const env: Record<string, string> = { PATH: "/usr/bin:/bin", HOME: dir, UPTIME_URL: url, UPTIME_STATE: join(dir, "state"), UPTIME_NOTIFY: notify, UPTIME_CTR: "lunas-uptime-test-none", UPTIME_TAMAT_S: "5" };
+  const env: Record<string, string> = { PATH: "/usr/bin:/bin", HOME: dir, UPTIME_URL: url, UPTIME_STATE: join(dir, "state"), UPTIME_NOTIFY: notify, UPTIME_CTR: "lunas-uptime-test-none", UPTIME_TAMAT_S: "5", UPTIME_CONFIG: conf, UPTIME_POLL_S: "0.2" };
   await exec("bash", [script], { env });
   return readFileSync(join(dir, "state"), "utf8").trim();
 };
@@ -69,4 +102,35 @@ describe("deploy/uptime.sh", () => {
     mode = "ok";
     await run();
   });
+
+  it("warns on a late chain index above lag_warn_s after two runs, and reports recovery", async () => {
+    const before = sent().length;
+    lagS = 45;
+    await run();
+    expect(sent()).toHaveLength(before);
+    await run();
+    expect(sent().at(-1)).toMatch(/^warn\|.*lewat 45 s/);
+    expect(readFileSync(join(dir, "state.lag"), "utf8").trim()).toBe("down 2");
+    lagS = 2;
+    await run();
+    expect(sent().at(-1)).toMatch(/^info\|.*kembali semasa/);
+    expect(sent()).toHaveLength(before + 2);
+  });
+
+  it("runs a real pay loop on its own demo device: quiet when PAID, warns after two loops without PAID", async () => {
+    const before = sent().length;
+    hits.length = 0;
+    await run();
+    expect(hits).toEqual(expect.arrayContaining(["POST /api/charges", "POST /api/demo/pay", "GET /api/state"]));
+    expect(readFileSync(join(dir, "state.pay-log"), "utf8").trim().split("\n").at(-1)).toMatch(/ \d+\.\d PAID$/);
+    expect(readFileSync(join(dir, "state.device"), "utf8")).toMatch(/^tok-1 shop-1 \d+/);
+    pay = "never";
+    await run();
+    expect(sent()).toHaveLength(before);
+    await run();
+    expect(sent().at(-1)).toMatch(/^warn\|.*gelung bayar sebenar testnet gagal 2 kali \(tiada-PAID-dalam-1s/);
+    pay = "fast";
+    await run();
+    expect(sent().at(-1)).toMatch(/^info\|.*gelung bayar sebenar testnet pulih/);
+  }, 20_000);
 });

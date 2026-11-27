@@ -45,6 +45,7 @@ export function routes(app: FastifyInstance, ctx: Ctx): void {
   app.get("/api/health", () => ({
     ok: true,
     chain: ctx.chain.name,
+    source: ctx.chain.source ?? ctx.chain.name,
     simulated: ctx.chain.simulated,
     online: ctx.chainOnline(),
     index_lag_s: ctx.chainLag().lagS,

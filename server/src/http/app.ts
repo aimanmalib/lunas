@@ -115,7 +115,7 @@ export async function buildApp(o: AppOptions) {
     demoLimits: {
       global: new Window(config.demo.pays_per_minute_global, 60_000, now),
       perShop: new Window(config.demo.pays_per_day_per_device, 86_400_000, now),
-      perIp: new Window(config.demo.pays_per_day_per_device, 86_400_000, now),
+      perIp: new Window(config.demo.pays_per_day_per_ip, 86_400_000, now),
     },
     chainOnline: () => watcher.online(),
     chainLag: () => indexClock.lag(),

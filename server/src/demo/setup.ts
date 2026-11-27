@@ -5,6 +5,8 @@ import { RateBudget } from "../chain/budget.js";
 import type { Chain } from "../chain/chain.js";
 import { FakeChain } from "../chain/fake.js";
 import { TonCenter } from "../chain/toncenter.js";
+import { FallbackChain } from "../chain/fallback.js";
+import { TonCenterV2Chain } from "../chain/v2.js";
 import { TonCenterChain } from "../chain/v3.js";
 import type { LunasConfig } from "../config.js";
 import type { DemoPay } from "../http/demo.js";
@@ -14,12 +16,19 @@ import { DemoKeeper } from "./keeper.js";
 import { DemoSender } from "./sender.js";
 import { MNEMONIC_KEY, demoWallet } from "./wallet.js";
 
-export function tonCenter(config: LunasConfig, secrets: Secrets): TonCenter {
+/**
+ * TON Center v3 (`api="v3"`, the default) or v2. Both are the same host and quota: pass the v3 client's budget to the v2 one so
+ * the two never send more than `rps_*` together.
+ */
+export function tonCenter(config: LunasConfig, secrets: Secrets, api: "v3" | "v2" = "v3", budget?: RateBudget): TonCenter {
   const apiKey = secrets["TONCENTER_KEY"] || undefined;
   const w = config.watcher;
+  const { testnet, mainnet } = config.networks;
+  const bases =
+    api === "v3" ? { testnet: testnet.toncenter, mainnet: mainnet.toncenter } : { testnet: testnet.toncenter_v2 ?? "", mainnet: mainnet.toncenter_v2 ?? "" };
   return new TonCenter({
-    bases: { testnet: config.networks.testnet.toncenter, mainnet: config.networks.mainnet.toncenter },
-    budget: new RateBudget(apiKey ? w.rps_with_key : w.rps_without_key),
+    bases,
+    budget: budget ?? new RateBudget(apiKey ? w.rps_with_key : w.rps_without_key),
     timeoutMs: w.request_timeout_s * 1000,
     apiKey,
     retries429: w.retries_429,
@@ -35,13 +44,19 @@ export function fakeDemoPay(chain: FakeChain): DemoPay {
   return { pay: (to, amountNano, code) => Promise.resolve(chain.send({ to, amountNano, comment: code, final: true })), low: () => false };
 }
 
-export function chainFor(config: LunasConfig, api: TonCenter): Chain {
-  if (config.watcher.chain === "fake") {
+/** `v2` = the fallback client (same budget as `api`); without it, or with `[watcher] fallback = "none"`, v3 is the only source. */
+export function chainFor(config: LunasConfig, api: TonCenter, v2?: TonCenter, onSwitch?: (source: string) => void): Chain {
+  const w = config.watcher;
+  if (w.chain === "fake") {
     const fake = new FakeChain();
-    fake.setIndexLag(config.watcher.fake_index_lag_s * 1000);
+    fake.setIndexLag(w.fake_index_lag_s * 1000);
     return fake;
   }
-  return new TonCenterChain(api, { pageSize: config.watcher.page_size, lookbackMs: config.watcher.lookback_s * 1000 });
+  const paging = { pageSize: w.page_size, lookbackMs: w.lookback_s * 1000 };
+  const v3 = new TonCenterChain(api, paging);
+  if (w.fallback === "none" || !v2) return v3;
+  const fallback = new TonCenterV2Chain(v2, { ...paging, maxPages: w.fallback_max_pages });
+  return new FallbackChain(v3, fallback, { warnMs: w.index_lag_warn_s * 1000, now: Date.now, ...(onSwitch ? { onSwitch } : {}) });
 }
 
 async function sender(api: TonCenter, mnemonic: string, config: LunasConfig): Promise<DemoSender> {

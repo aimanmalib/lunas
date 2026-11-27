@@ -20,8 +20,10 @@ const dbPath = process.env["LUNAS_DB"] ?? resolve(root, "data/lunas.db");
 mkdirSync(dirname(dbPath), { recursive: true });
 const store = new Store(openDb(dbPath));
 const api = tonCenter(config, secrets);
-const chain = chainFor(config, api);
 let warn: (msg: string, data?: object) => void = () => undefined;
+// ADR-0036: TON Center v2 (same host, same request budget) is read only while the v3 index runs late.
+const v2 = config.networks.testnet.toncenter_v2 ? tonCenter(config, secrets, "v2", api.budget) : undefined;
+const chain = chainFor(config, api, v2, (source) => warn("chain source switched", { source }));
 const demo =
   chain.simulated
     ? null

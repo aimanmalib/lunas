@@ -27,6 +27,8 @@ retry_base_ms = 1500
 index_poll_s = 10      # how often the TON Center index head (/masterchainInfo) is read; one request per network in use
 index_lag_warn_s = 15  # index behind the clock by more than this = "TON testnet is running late" on the lens, phone and pay page
 fake_index_lag_s = 0   # chain = "fake" only: pretend the index runs this late (local screenshots of the late notice); 0 = current
+fallback = "toncenter-v2"  # while the index lags past index_lag_warn_s, read transfers from TON Center v2 (a liteserver, same key and budget; ADR-0036) | none
+fallback_max_pages = 4     # v2 pages are newest first: one poll follows at most this many pages of new transactions
 
 [server]
 port = 8787
@@ -47,6 +49,7 @@ min_amount = "0.01"
 max_amount = "0.10"
 pays_per_minute_global = 6
 pays_per_day_per_device = 20
+pays_per_day_per_ip = 60    # one network address (a judging room behind one router, the uptime pay loop); the global cap above still bounds spend
 low_balance_warn = "0.3"   # below this the demo switches to SIMULATED (labelled) and the operator is warned
 sweep_above = "0.5"        # merchant demo wallet sweeps back to the customer demo wallet above this
 sweep_keep = "0.2"         # ...leaving this much on the merchant wallet
@@ -79,12 +82,22 @@ requests_per_minute_per_device = 10
 
 [networks.testnet]
 toncenter = "https://testnet.toncenter.com/api/v3"
+toncenter_v2 = "https://testnet.toncenter.com/api/v2"
 explorer = "https://testnet.tonviewer.com"
 
 [networks.mainnet]
 toncenter = "https://toncenter.com/api/v3"
+toncenter_v2 = "https://toncenter.com/api/v2"
 explorer = "https://tonviewer.com"
 read_only = true
+
+[uptime]
+# deploy/uptime.sh (cron LUNAS-JAGA every 5 min until 5 Dec 2026). Warns through notify.sh on a state change after 2 bad runs in a row.
+lag_warn_s = 30          # /api/health index_lag_s above this = warn (the lens already shows "running late" from index_lag_warn_s)
+pay_every_s = 1800       # a REAL testnet pay loop (demo charge -> /api/demo/pay -> PAID) at most this often; money returns by the sweep
+pay_warn_s = 30          # demo transfer accepted -> PAID slower than this (or never) = warn
+pay_wait_s = 120         # ...and the loop stops waiting for PAID after this
+device_max_age_s = 72000 # the loop's own demo device is replaced after this (pays_per_day_per_device counts per shop)
 
 [lens]
 marker_s = 5                 # the WAITING live marker (●○ / ○●) flips this often

@@ -16,4 +16,6 @@ export interface Chain {
   incoming(address: string, network: Network, cursor: string | null): Promise<IncomingPage>;
   /** Newest chain time (ms since epoch) the index has covered. Absent = the chain has no index that can fall behind. */
   indexHead?(network: Network): Promise<number>;
+  /** Where transfers are read right now, when that can differ from `name` (a fallback source, ADR-0036). */
+  readonly source?: string;
 }

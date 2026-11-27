@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gramToNano } from "@lunas/shared";
+import type { Chain } from "../chain/chain.js";
 import { FakeChain } from "../chain/fake.js";
 import { loadConfig } from "../config.js";
 import { openDb } from "../db/schema.js";
@@ -29,6 +30,8 @@ export async function harness(
     pages?: PageRoots;
     /** Bot against a fake Bot API (fake-telegram.ts); omitted = no bot, as on a host without a token. */
     telegram?: { apiRoot: string; token: string; webhookSecret: string };
+    /** The app reads the chain through this wrapper of the fake (a fallback source, ADR-0036); omitted = the fake itself. */
+    wrapChain?: (chain: FakeChain, now: () => number) => Chain;
   } = {},
 ) {
   let clock = Date.UTC(2026, 10, 27, 3, 0, 0);
@@ -39,7 +42,7 @@ export async function harness(
   const built = await buildApp({
     config: cfg,
     store,
-    chain,
+    chain: o.wrapChain ? o.wrapChain(chain, now) : chain,
     now,
     demoAddress: o.demoAddress === undefined ? DEMO_ADDRESS : o.demoAddress,
     demoPay: o.demoPay ? o.demoPay(chain) : null,
