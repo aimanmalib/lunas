@@ -175,7 +175,7 @@ Three things we ran into while building, each with what we tried and what it cos
 |---|---|
 | `apps/g2` | glasses app and browser preview (Vite, TypeScript, Even Hub SDK) |
 | `apps/web` | landing, pay page, privacy and terms |
-| `server` | Fastify server: shops, charges, matcher, testnet watcher, SSE (the bot code is unfinished, see Limits) |
+| `server` | Fastify server: shops, charges, matcher, testnet watcher, SSE (the Telegram bot code is not part of this entry, see Limits) |
 | `packages/shared` | pure functions: amounts in nanograms, i18n, matcher, screen state |
 | `config/lunas.toml` | every value that may change (timeouts, demo limits, presets, endpoints) |
 | `locales/` | every word shown to a person, English and Malay |
