@@ -8,13 +8,13 @@
 **Nampak `PAID` di cermin mata. Mata kekal pada pelanggan.**
 Oleh Aiman Malib · [English](README.md) · Demo: https://lunas.sasateguh.com/ms/
 
-Lunas ialah apl cermin mata untuk Even Realities G2, bersama pelayan kecil, halaman bayar dan bot Telegram. Penjual
+Lunas ialah apl cermin mata untuk Even Realities G2, bersama pelayan kecil dan halaman bayar. Penjual
 mencaj amaun dengan dua ketik pada cermin mata. Pelanggan membayar dari dompet TON. Bila pindahan muktamad di TON testnet,
 kanta memaparkan `PAID`, dan penjual tidak perlu menunduk melihat telefon.
 
 Dibina untuk Heads Up: Even Realities Hackathon, Trek 02 (Crypto and DeFi, Gram Wallet).
 
-> Tidak rasmi. Lunas tidak bergabung dengan Even Realities, Telegram, Gram Wallet atau TON.
+> Tidak rasmi. Lunas tidak bergabung dengan Even Realities, Gram Wallet atau TON.
 >
 > Amaun testnet sengaja kecil. Tiada dana mainnet bergerak di sini.
 
@@ -63,14 +63,13 @@ Untuk cermin mata G2 sebenar, `scripts/evenhub.sh pack` membina `dist/ehpk/lunas
 
 1. **Sedia.** Penjual mengetik pada `READY` dan mengetik pratetap. Amaun terakhir dijual tersenarai dahulu, jadi jualan
    berulang = ketik, ketik. Pelayan membuka caj dengan kod empat aksara.
-2. **Bayar.** Kanta memaparkan amaun, kod dan kiraan detik. Pelanggan membuka halaman bayar (QR, pautan atau bot) dan
+2. **Bayar.** Kanta memaparkan amaun, kod dan kiraan detik. Pelanggan membuka halaman bayar (QR atau pautan) dan
    halaman itu meminta dompetnya, melalui TON Connect, menghantar pindahan ke alamat kedai dengan kod sebagai komen. Mana-mana
    dompet juga boleh membayar dengan menaip alamat, amaun dan kod sendiri.
 3. **Padan.** Pelayan membaca TON testnet. Hanya pindahan muktamad ke alamat kedai, dengan kod itu tepat dan sekurang-kurangnya
    amaun penuh, menjadikan caj `PAID`. Kurang = baki dipaparkan dan caj kekal belum dibayar. Pindahan selepas luput direkod
    lewat dan tidak pernah memaparkan `PAID`.
-4. **Beritahu.** Kanta memaparkan `PAID` bertulisan besar, kemudian kembali ke `READY`. Sembang Telegram yang dipasangkan
-   menerima resit.
+4. **Beritahu.** Kanta memaparkan `PAID` bertulisan besar, kemudian kembali ke `READY`.
 
 Lanjut dalam [`docs/architecture.md`](docs/architecture.md) (Inggeris).
 
@@ -134,7 +133,7 @@ scripts/sim.sh build && scripts/sim.sh flow   # apl cermin mata dalam simulator 
 
 Testnet sahaja, dan amaun berlabel "test GRAM". Lunas tidak pernah memegang dana atau kunci pelanggan: pelanggan menandatangani
 dalam dompetnya sendiri dan pindahan terus ke alamat kedai. Tiada model bahasa dalam laluan wang. "Simulate a customer" membayar
-dari dompet ujian milik Lunas, dan butang itu tidak dipaparkan di dalam Telegram. Ancaman dan penghalangnya:
+dari dompet ujian milik Lunas. Ancaman dan penghalangnya:
 [`docs/safety.md`](docs/safety.md).
 
 ## Had
@@ -142,10 +141,11 @@ dari dompet ujian milik Lunas, dan butang itu tidak dipaparkan di dalam Telegram
 - **Belum diuji pada cermin mata G2 sebenar.** Semua pada kanta diukur dalam simulator Even Hub dan pratonton pelayar.
   `.ehpk` dan QR belum dicuba pada peranti.
 - **Telefon berkunci boleh menjeda apl cermin mata**, dan G2 memaparkan satu apl pada satu masa, jadi penjual membiarkan Lunas
-  terbuka sepanjang syif. Sembang Telegram yang dipasangkan ialah saluran kedua.
+  terbuka sepanjang syif.
 - **Belum ada bayaran TON Connect dari Gram Wallet yang diukur.** TON Connect diukur dengan Keeper Web pada akaun testnet; bayaran
   Gram Wallet yang diukur memakai skrin Send. Bayaran TON Connect dari Gram Wallet memerlukan apl telefonnya.
-- **Resit bot diuji terhadap Bot API ganti**; bot hidup pada demo dihos.
+- **Bot Telegram dalam `server/src/tg` bukan sebahagian entri ini.** Pemasangan dan resitnya diuji terhadap Bot API ganti
+  sahaja dan belum pernah disemak dalam sembang Telegram sebenar.
 - **Demo bergantung pada indeks pihak ketiga.** Lunas melihat bayaran bila indeks testnet TON Center memilikinya. Bila indeks itu
   lewat, `PAID` lewat sebanyak itu juga dan kanta memapar "lewat" dan bukan `PAID`.
 - **Alamat kedai yang ditampal tidak disahkan** milik penjual.

@@ -8,13 +8,13 @@
 **See `PAID` in your glasses. Keep your eyes on the customer.**
 By Aiman Malib · [Bahasa Melayu](README.ms.md) · Demo: https://lunas.sasateguh.com
 
-Lunas is a glasses app for Even Realities G2 with a small server, a pay page and a Telegram bot. The seller charges an amount
-with two taps on the glasses. The customer pays from a TON wallet. When the transfer is final on TON testnet, the lens says
+Lunas is a glasses app for Even Realities G2 with a small server and a pay page. The seller charges an amount with
+two taps on the glasses. The customer pays from a TON wallet. When the transfer is final on TON testnet, the lens says
 `PAID`, and the seller never looks down at a phone.
 
 Built for the Heads Up: Even Realities Hackathon, Track 02 (Crypto and DeFi, Gram Wallet).
 
-> Unofficial. Lunas is not affiliated with Even Realities, Telegram, Gram Wallet or TON.
+> Unofficial. Lunas is not affiliated with Even Realities, Gram Wallet or TON.
 >
 > Testnet amounts are tiny on purpose. Nothing here moves mainnet funds.
 
@@ -62,22 +62,22 @@ For real G2 glasses, `scripts/evenhub.sh pack` builds `dist/ehpk/lunas.ehpk`, an
 ## How it works
 
 ```
-Even G2 ⇄ Even app (WebView)  apps/g2  ──HTTPS + SSE──┐        ┌── apps/web  /p/<shop>  customer's phone (browser or Telegram)
+Even G2 ⇄ Even app (WebView)  apps/g2  ──HTTPS + SSE──┐        ┌── apps/web  /p/<shop>  customer's phone (browser)
                                                       ▼        ▼
-                                  server (Node 22, Fastify, SQLite) ──► Telegram Bot API (@lunas_pay_bot)
+                                  server (Node 22, Fastify, SQLite)
                                                       │
                                                       └──► TON Center API v3, testnet
 ```
 
 1. **Arm.** The seller taps on `READY` and taps a preset. The last amount sold is listed first, so a repeat sale is tap, tap.
    The server opens a charge with a four-character code.
-2. **Pay.** The lens shows the amount, the code and a countdown. The customer opens the pay page (QR, link or the bot) and
+2. **Pay.** The lens shows the amount, the code and a countdown. The customer opens the pay page (QR or link) and
    the page asks their wallet, through TON Connect, for a transfer to the shop address with the code as the comment. Any
    wallet can also pay by typing the address, amount and code by hand.
 3. **Match.** The server reads TON testnet. Only a final transfer to the shop address, with exactly that code and at least
    the full amount, turns the charge `PAID`. Less shows what is still due and stays unpaid. A transfer after expiry is
    recorded as late and never shows `PAID`.
-4. **Tell.** The lens shows `PAID` in large type, then goes back to `READY`. A paired Telegram chat gets a receipt.
+4. **Tell.** The lens shows `PAID` in large type, then goes back to `READY`.
 
 More in [`docs/architecture.md`](docs/architecture.md).
 
@@ -145,18 +145,17 @@ How each number is reproduced is in [`docs/demo-notes.md`](docs/demo-notes.md).
 
 Testnet only, and amounts are labelled "test GRAM". Lunas never holds a customer's funds or keys: the customer signs in their
 own wallet and the transfer goes straight to the shop address. No language model touches the money path. "Simulate a
-customer" pays from a test wallet that belongs to Lunas, and that button is not shown inside Telegram. Threats and what stops
-them: [`docs/safety.md`](docs/safety.md).
+customer" pays from a test wallet that belongs to Lunas. Threats and what stops them: [`docs/safety.md`](docs/safety.md).
 
 ## Limits
 
 - **Not tested on real G2 glasses.** Everything on the lens was measured in the Even Hub simulator and the browser preview.
   The `.ehpk` and the QR have not been tried on a device.
 - **A locked phone may pause the glasses app**, and G2 shows one app at a time, so the seller keeps Lunas open during a shift.
-  A paired Telegram chat is the second channel.
 - **No TON Connect payment from Gram Wallet is measured yet.** TON Connect was measured with Keeper Web on a testnet account;
   the measured Gram Wallet payments used its Send screen. A TON Connect payment from Gram Wallet needs its phone app.
-- **The bot's receipts are tested against a stand-in Bot API**; the bot is live on the hosted demo.
+- **The Telegram bot in `server/src/tg` is not part of this entry.** Its pairing and receipts were tested only against a
+  stand-in Bot API and never checked in a real Telegram chat.
 - **The demo depends on a third-party index.** Lunas sees a payment when TON Center's testnet index has it. When that index
   lags, `PAID` is late by the same amount and the lens shows "running late" instead of `PAID`.
 - **A pasted shop address is not verified** as belonging to the seller.
@@ -176,7 +175,7 @@ Three things we ran into while building, each with what we tried and what it cos
 |---|---|
 | `apps/g2` | glasses app and browser preview (Vite, TypeScript, Even Hub SDK) |
 | `apps/web` | landing, pay page, privacy and terms |
-| `server` | Fastify server: shops, charges, matcher, testnet watcher, SSE, bot webhook |
+| `server` | Fastify server: shops, charges, matcher, testnet watcher, SSE (the bot code is unfinished, see Limits) |
 | `packages/shared` | pure functions: amounts in nanograms, i18n, matcher, screen state |
 | `config/lunas.toml` | every value that may change (timeouts, demo limits, presets, endpoints) |
 | `locales/` | every word shown to a person, English and Malay |
