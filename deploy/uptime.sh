@@ -116,12 +116,14 @@ cuba() {
   local kod=${r##*$'\n'} err had; err=$(json_str error <<<"$r"); had=$(json_str limit <<<"$r")
   if [ "$kod" = 429 ] && [ "$err" = rate_limited ] && [ "$had" = shop ]; then echo "cap:shop"; return 0; fi
   [ "$kod" = 202 ] || { echo "demo-pay=$kod:$err${had:+:$had}"; return 0; }
-  local t0 tamat s; t0=$(now_ms); tamat=$(($(date +%s) + $(conf uptime pay_wait_s)))
-  while [ "$(date +%s)" -lt "$tamat" ]; do
+  # Deadline in ms and the state read at least once: a whole-second deadline could expire before the first poll.
+  local t0 tamat s; t0=$(now_ms); tamat=$((t0 + $(conf uptime pay_wait_s) * 1000))
+  while :; do
     s=$(api GET /api/state)
     if grep -o "\"charge\":{\"id\":\"$id\"[^}]*\"status\":\"paid\"" <<<"$s" >/dev/null; then
       local ms=$(($(now_ms) - t0)); echo "$((ms / 1000)).$(((ms % 1000) / 100)) PAID"; return 0
     fi
+    [ "$(now_ms)" -lt "$tamat" ] || break
     sleep "$POLL"
   done
   echo "tiada-PAID-dalam-$(conf uptime pay_wait_s)s"

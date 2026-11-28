@@ -64,7 +64,7 @@ writeFileSync(
   conf,
   real
     .replace(/^pay_every_s = \d+/m, "pay_every_s = 0")
-    .replace(/^pay_wait_s = \d+/m, "pay_wait_s = 1")
+    .replace(/^pay_wait_s = \d+/m, "pay_wait_s = 3")
     .replace(/^lag_warn_s = \d+/m, "lag_warn_s = 30")
     .replace(/^pay_warn_s = \d+/m, "pay_warn_s = 30"),
 );
@@ -80,8 +80,8 @@ afterAll(() => {
 // Plain env: the script must run under cron's PATH. GIT_* never matter here, but strip them anyway (house rule).
 const exec = promisify(execFile);
 // Async: a sync exec would block this process, and with it the stub server the script is calling.
-const run = async (): Promise<string> => {
-  const env: Record<string, string> = { PATH: "/usr/bin:/bin", HOME: dir, UPTIME_URL: url, UPTIME_STATE: join(dir, "state"), UPTIME_NOTIFY: notify, UPTIME_CTR: "lunas-uptime-test-none", UPTIME_TAMAT_S: "5", UPTIME_CONFIG: conf, UPTIME_POLL_S: "0.2" };
+const run = async (config = conf): Promise<string> => {
+  const env: Record<string, string> = { PATH: "/usr/bin:/bin", HOME: dir, UPTIME_URL: url, UPTIME_STATE: join(dir, "state"), UPTIME_NOTIFY: notify, UPTIME_CTR: "lunas-uptime-test-none", UPTIME_TAMAT_S: "5", UPTIME_CONFIG: config, UPTIME_POLL_S: "0.2" };
   await exec("bash", [script], { env });
   return readFileSync(join(dir, "state"), "utf8").trim();
 };
@@ -142,11 +142,19 @@ describe("deploy/uptime.sh", () => {
     await run();
     expect(sent()).toHaveLength(before);
     await run();
-    expect(sent().at(-1)).toMatch(/^warn\|.*gelung bayar sebenar testnet gagal 2 kali \(tiada-PAID-dalam-1s/);
+    expect(sent().at(-1)).toMatch(/^warn\|.*gelung bayar sebenar testnet gagal 2 kali \(tiada-PAID-dalam-3s/);
     pay = "fast";
     await run();
     expect(sent().at(-1)).toMatch(/^info\|.*gelung bayar sebenar testnet pulih/);
   }, 20_000);
+
+  // A whole-second deadline could expire before the first poll (flaky with a short wait): the state is read at least once.
+  it("reads the charge state at least once, even with no time left to wait", async () => {
+    const zero = join(dir, "lunas-wait0.toml");
+    writeFileSync(zero, readFileSync(conf, "utf8").replace(/^pay_wait_s = \d+/m, "pay_wait_s = 0"));
+    await run(zero);
+    expect(readFileSync(join(dir, "state.pay-log"), "utf8").trim().split("\n").at(-1)).toMatch(/ \d+\.\d PAID$/);
+  });
 
   // JB5 / ADR-0038: 27 Nov 2026 the loop's own shop hit pays_per_day_per_device and every loop logged 429 as a failure.
   it("rotates its device on its own shop's daily cap and retries once: logged skip:rate_limited, no warning", async () => {
