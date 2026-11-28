@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Render the raster brand files the landing ships (apps/web/public): favicon-32.png, icon-180.png (TON Connect manifest
 icon, apple-touch-icon) and og.png (1200 x 630 link preview). Host tool, run by hand after the mark changes:
-`python3 brand/render.py`. Pillow + DejaVu fonts. Colours = docs/DESIGN.md tokens. Words = locales/en.json."""
+`python3 brand/render.py`. `python3 brand/render.py --logo 512 <out.png>` writes only an opaque square logo (submission forms
+that ask for an image). Pillow + DejaVu fonts. Colours = docs/DESIGN.md tokens. Words = locales/en.json."""
 import json
 from pathlib import Path
 
@@ -52,7 +53,22 @@ def og() -> Image.Image:
     return img
 
 
+def logo(size: int) -> Image.Image:
+    """The mark on an opaque square in the tile colour, so a form that crops to a circle or drops alpha still shows it."""
+    img = Image.new("RGB", (size, size), TILE)
+    m = mark(size)
+    img.paste(m, (0, 0), m)
+    return img
+
+
 if __name__ == "__main__":
+    import sys
+
+    if sys.argv[1:2] == ["--logo"]:
+        size, dest = int(sys.argv[2]), Path(sys.argv[3])
+        logo(size).save(dest, optimize=True)
+        print("rendered", dest.name, f"{size}x{size}")
+        sys.exit(0)
     OUT.mkdir(parents=True, exist_ok=True)
     mark(32).save(OUT / "favicon-32.png", optimize=True)
     mark(180).save(OUT / "icon-180.png", optimize=True)
