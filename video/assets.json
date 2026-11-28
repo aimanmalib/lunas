@@ -1,5 +1,10 @@
 {
- "_note": "Cut points in the J1 Gram Wallet recording (dalaman/j1/gram-wallet-web-20261126-2003.mp4, 840 x 860, 25 fps). Payment 2 (code 9EDZ): Confirm pressed at 132.9 s, PAID on the browser preview at 136.0 s (3.1 s, docs/measured.md). Used by scripts/video-assets.sh.",
- "wallet": {"from": 118, "seconds": 24.5, "mask": {"x": 0, "y": 100, "w": 420, "h": 112, "color": "0x17181B"}},
- "total": {"from": 139, "seconds": 8, "crop": "380:190:440:176"}
+ "_note": "Cut points in the J1 Gram Wallet recording (dalaman/j1/gram-wallet-web-20261126-2003.mp4, 840 x 860, 25 fps; wallet left half, Lunas browser preview right half). Payment 2 (code 9EDZ): Confirm pressed at 132.9 s, PAID on the browser preview at 136.0 s (3.1 s, docs/measured.md). Seconds are recording time; pan keys are [seconds into the cut, top edge of the crop in recording pixels]. The wallet's fiat estimate of the testnet balance is always covered (masks, recording pixels). Used by scripts/video-assets.sh.",
+ "total": {"from": 139, "seconds": 8, "crop": "380:190:440:176", "out": "1440:720"},
+ "zoom": {"from": 117, "seconds": 16.6, "w": 420, "h": 274, "out": "1440:940",
+          "pan": [[0, 280], [9.3, 280], [9.9, 398], [13.0, 398], [14.0, 586], [16.6, 586]],
+          "mask": {"x": 16, "y": 452, "w": 84, "h": 22, "until": 9.35, "color": "0xF2F3F6"}},
+ "lens": {"from": 133.6, "seconds": 9.4, "crop": "380:190:440:176", "out": "1440:720"},
+ "activity": {"from": 0.5, "seconds": 4.2, "crop": "396:200:12:580", "out": "1440:728",
+              "mask": {"x": 326, "y": 694, "w": 72, "h": 26, "color": "0xFDFEFF"}}
 }

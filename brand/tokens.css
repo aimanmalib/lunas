@@ -1,0 +1,18 @@
+/* Lunas brand tokens for generated media (demo video, any later deck). Same values as docs/DESIGN.md and apps/web/src/base.css;
+   named for the hackathon media engine (`pakej`), which maps --bg/--fg/--accent/--muted/--line/--font-* to its own tokens.
+   Dark ink background, paper text, one amber accent. Fonts are embedded from brand/fonts (SIL OFL 1.1, licences beside them). */
+@font-face { font-family: "Inter"; font-weight: 400; font-style: normal; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-style: normal; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 800; font-style: normal; src: url("fonts/inter-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-style: normal; src: url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 800; font-style: normal; src: url("fonts/jetbrains-mono-latin-800-normal.woff2") format("woff2"); }
+:root {
+  --bg: #0e0f0c;
+  --fg: #f4f1ea;
+  --accent: #f2b33d;
+  --muted: #9a9890;
+  --line: #2a2c30;
+  --font-text: "Inter", sans-serif;
+  --font-display: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}

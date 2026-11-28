@@ -1,0 +1,4 @@
+{
+ "_note": "Theme only. The demo video engine (pakej video) takes its colour and font tokens from this file's `tema`; no deck is built for this entry (the event does not ask for one).",
+ "tema": ["brand/tokens.css"]
+}

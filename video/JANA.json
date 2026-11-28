@@ -1,10 +1,10 @@
 {
  "enjin": "pakej-juri",
  "versi": "e30d642d4b43",
- "masa": "2026-11-27T02:28:03Z",
+ "masa": "2026-11-28T07:03:30Z",
  "mp4": "video/demo.mp4",
- "sha256_mp4": "9daf34e6a1826c6244b82bb08b0d6fb48113ea24ed3c09a83e7d56811e5eb813",
- "bait_mp4": 6227757,
+ "sha256_mp4": "867ff7d0fc15f5bd4676a666e531e1af39d14afe6c5d348cb07c4c176f3959be",
+ "bait_mp4": 6624163,
  "ukur": {
   "fail": "video/demo.mp4",
   "tempoh_video": 98.0,
@@ -67,19 +67,21 @@
  "hyperframes": "0.9.52",
  "filem": {
   "fail": "video/filem.json",
-  "sha256": "a5262542bac116b72fe3e7837c4424d0d716f4ccc51af4372bc861b4b5105a76"
+  "sha256": "81ef3cd19967f6e3b891dbe1210467f63293f90ad250ebae13225e3c1dc4cc1d"
  },
  "tema": {
-  "fail": [],
+  "fail": [
+   "brand/tokens.css"
+  ],
   "token": {
-   "latar": "sandaran",
-   "dakwat": "sandaran",
-   "aksen": "sandaran",
-   "lembut": "sandaran",
-   "garis": "sandaran",
-   "fon_teks": "sandaran",
-   "fon_paparan": "sandaran",
-   "fon_mono": "sandaran"
+   "latar": "--bg",
+   "dakwat": "--fg",
+   "aksen": "--accent",
+   "lembut": "--muted",
+   "garis": "--line",
+   "fon_teks": "--font-text",
+   "fon_paparan": "--font-display",
+   "fon_mono": "--font-mono"
   },
   "fon_dibuang": []
  }

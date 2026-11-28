@@ -41,6 +41,24 @@ describe("demo video numbers come from docs/measured.md", () => {
     expect(read("video/assets.json")).toContain("9EDZ");
   });
 
+  it("the one TON Connect line on the proof card names the measured signer and count (JB2a block, ADR-0039)", () => {
+    const block = section("## TON Connect from a browser wallet");
+    const rows = [...block.matchAll(/^\| \d+ \| (\w+) \| ([\d.]+) \| .* \| `(\w+)` \|$/gm)];
+    const paid = rows.filter((r) => r[1] === "PAID").length;
+    expect(block).toContain("signer `keeper-web`");
+    expect(film.teks["bukti_tc"]).toBe(`TON Connect from Keeper Web, testnet account: ${paid} of ${rows.length} reached PAID`);
+    expect(read("video/index.tmpl")).toContain("{{bukti_tc}}");
+  });
+
+  it("each product footage panel is at least 70 % of the 1920 px frame (PRAHANTAR §7, JB3)", () => {
+    const tmpl = read("video/index.tmpl");
+    for (const id of ["#dompet-vid", "#lens-vid", "#jumlah-lens", "#masalah-vid"]) {
+      const rule = new RegExp(`${id} \\{[^}]*width: (\\d+)px`).exec(tmpl);
+      expect(rule, id).not.toBeNull();
+      expect(Number(rule?.[1]) / 1920, id).toBeGreaterThanOrEqual(0.7);
+    }
+  });
+
   it("the failure cases card cites the states block as measured", () => {
     const states = /^(\d+)\/(\d+) cases behaved as specified\.$/m.exec(section("## Payment states"));
     expect(states).not.toBeNull();
@@ -57,7 +75,11 @@ describe("demo video wording", () => {
   });
 
   it("does not say the Gram Wallet payment went through TON Connect (ADR-0026) or show SIMULATED", () => {
-    expect(words).not.toMatch(/TON Connect|SIMULATED|say amount|mainnet/i);
+    // TON Connect appears once, on the proof card, for the Keeper Web runs; never in the narration, never next to Gram Wallet.
+    const card = film.teks["bukti_tc"] ?? "";
+    expect(words.replace(card, "")).not.toMatch(/TON Connect|SIMULATED|say amount|mainnet/i);
+    expect(card).not.toMatch(/Gram Wallet|SIMULATED|mainnet/i);
+    expect(script.baris.map((b) => `${b.sari} ${b.baca ?? ""}`).join(" ")).not.toMatch(/TON Connect|Telegram|Keeper/i);
   });
 
   it("carries the disclosure on the end card", () => {
