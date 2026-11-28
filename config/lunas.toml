@@ -14,7 +14,7 @@ max_hold_s = 900       # a late chain index holds an expired charge open (a paym
 [watcher]
 poll_ms = 1200         # poll interval for shops with an open charge or a connected device
 idle_poll_ms = 10000   # poll interval for idle shops
-offline_after_s = 10   # show NO CONNECTION after this long without chain data
+offline_after_s = 25   # show NO CONNECTION after this long without chain data; >= 2 x idle_poll_ms + 5 s, or idle shops flicker offline (ADR-0038)
 rps_without_key = 1    # global request budget, TON Center without an API key
 rps_with_key = 10
 chain = "toncenter"    # toncenter | fake (offline: every PAID is labelled SIMULATED)
@@ -96,7 +96,7 @@ lag_warn_s = 30          # /api/health index_lag_s above this = warn (the lens a
 pay_every_s = 1800       # a REAL testnet pay loop (demo charge -> /api/demo/pay -> PAID) at most this often; money returns by the sweep
 pay_warn_s = 30          # demo transfer accepted -> PAID slower than this (or never) = warn
 pay_wait_s = 120         # ...and the loop stops waiting for PAID after this
-device_max_age_s = 72000 # the loop's own demo device is replaced after this (pays_per_day_per_device counts per shop)
+device_max_age_s = 32400 # the loop's own demo device is replaced after this: 32400 / pay_every_s = 18 pays, under [demo] pays_per_day_per_device (ADR-0038)
 
 [lens]
 marker_s = 5                 # the WAITING live marker (●○ / ○●) flips this often

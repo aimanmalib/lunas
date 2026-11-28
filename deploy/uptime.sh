@@ -5,7 +5,8 @@
 #   site  `/`, `/api/health`, and one watcher reading (`"online":true` = TON Center testnet answered recently)
 #   lag   `/api/health` index_lag_s above [uptime] lag_warn_s (the TON Center index runs late; ADR-0035, ADR-0036)
 #   pay   at most every [uptime] pay_every_s: a REAL testnet loop on the loop's own demo shop (POST /api/charges ->
-#         POST /api/demo/pay -> GET /api/state until PAID); bad = not PAID, or slower than pay_warn_s after the transfer is accepted
+#         POST /api/demo/pay -> GET /api/state until PAID); bad = not PAID, or slower than pay_warn_s after the transfer is accepted.
+#         The loop's own shop at its daily demo cap = skip:rate_limited + new device + one retry, not bad (ADR-0038).
 # Thresholds live in config/lunas.toml [uptime]. Cron PATH is /usr/bin:/bin: bash + curl + grep + awk only, no node.
 # State (gitignored): deploy/.uptime-state = "<up|down> <bad runs in a row>", plus .lag, .pay, .pay-at, .pay-log and .device
 # (the loop's demo device token, mode 0600; a demo token can only charge the demo shop it created).
@@ -104,14 +105,17 @@ baru_peranti() {
   (umask 077; echo "$TOKEN $SHOP $(date +%s)" > "$STATE.device")
 }
 amaun=$(nano "$(conf demo min_amount)")
-bayar() { # prints "<seconds> PAID" or a reason; seconds from the accepted demo transfer to PAID
-  if [ -z "$TOKEN" ] || [ $(($(date +%s) - born)) -ge "$(conf uptime device_max_age_s)" ]; then baru_peranti || return 0; fi
+# cuba: one charge + demo transfer + wait. Prints "<seconds> PAID" or a reason; seconds from the accepted transfer to PAID.
+# "cap:shop" = the loop's own shop is at [demo] pays_per_day_per_device (the caller rotates the device and tries once more).
+cuba() {
   local r; r=$(api POST /api/charges "{\"amountNano\":\"$amaun\"}")
   if [ "${r##*$'\n'}" = 401 ]; then baru_peranti || return 0; r=$(api POST /api/charges "{\"amountNano\":\"$amaun\"}"); fi
   [ "${r##*$'\n'}" = 201 ] || { echo "caj=${r##*$'\n'}"; return 0; }
   local id; id=$(json_str id <<<"$r")
   r=$(TOKEN="" api POST /api/demo/pay "{\"shopId\":\"$SHOP\"}")
-  [ "${r##*$'\n'}" = 202 ] || { echo "demo-pay=${r##*$'\n'}:$(json_str error <<<"$r")"; return 0; }
+  local kod=${r##*$'\n'} err had; err=$(json_str error <<<"$r"); had=$(json_str limit <<<"$r")
+  if [ "$kod" = 429 ] && [ "$err" = rate_limited ] && [ "$had" = shop ]; then echo "cap:shop"; return 0; fi
+  [ "$kod" = 202 ] || { echo "demo-pay=$kod:$err${had:+:$had}"; return 0; }
   local t0 tamat s; t0=$(now_ms); tamat=$(($(date +%s) + $(conf uptime pay_wait_s)))
   while [ "$(date +%s)" -lt "$tamat" ]; do
     s=$(api GET /api/state)
@@ -121,6 +125,18 @@ bayar() { # prints "<seconds> PAID" or a reason; seconds from the accepted demo 
     sleep "$POLL"
   done
   echo "tiada-PAID-dalam-$(conf uptime pay_wait_s)s"
+}
+# bayar: the loop's own shop at its daily cap is not an outage (ADR-0038): log skip:rate_limited, new device, one retry.
+# Any other 429 (address or global cap) stays a bad run.
+bayar() {
+  if [ -z "$TOKEN" ] || [ $(($(date +%s) - born)) -ge "$(conf uptime device_max_age_s)" ]; then baru_peranti || return 0; fi
+  local h; h=$(cuba)
+  if [ "$h" = "cap:shop" ]; then
+    echo "$(date -u +%FT%TZ) skip:rate_limited" >> "$STATE.pay-log"
+    baru_peranti || return 0
+    h=$(cuba); [ "$h" = "cap:shop" ] && h="demo-pay=429:rate_limited:shop-after-new-device"
+  fi
+  echo "$h"
 }
 hasil=$(bayar); warn_s=$(conf uptime pay_warn_s)
 echo "$(date -u +%FT%TZ) $hasil" >> "$STATE.pay-log"

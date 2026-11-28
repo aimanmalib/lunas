@@ -80,13 +80,32 @@ describe("POST /api/demo/pay", () => {
   it("caps demo pays per minute across all shops (config demo.pays_per_minute_global)", async () => {
     const { h, pay } = await setup();
     const codes: number[] = [];
+    let last;
     for (let i = 0; i <= config.demo.pays_per_minute_global; i += 1) {
       const dev = await h.device(`203.0.113.${50 + i}`);
       await dev.charge(minNano);
-      codes.push((await pay(dev.shop.id, `198.51.100.${50 + i}`)).statusCode);
+      last = await pay(dev.shop.id, `198.51.100.${50 + i}`);
+      codes.push(last.statusCode);
     }
     expect(codes.filter((c) => c === 202)).toHaveLength(config.demo.pays_per_minute_global);
     expect(codes.at(-1)).toBe(429);
+    expect(last?.json()).toEqual({ error: "rate_limited", limit: "global" });
+  });
+
+  // ADR-0038: the uptime pay loop rotates its device on its own shop's cap only, so the reply names the cap that was hit.
+  it("caps demo pays per shop per day (config demo.pays_per_day_per_device) and names that cap", async () => {
+    const { h, d, pay } = await setup();
+    const codes: number[] = [];
+    let last;
+    for (let i = 0; i <= config.demo.pays_per_day_per_device; i += 1) {
+      await d.charge(minNano);
+      last = await pay(d.shop.id, `198.51.100.${10 + (i % 3)}`);
+      codes.push(last.statusCode);
+      await h.watcher.tick();
+      h.advance(60_000);
+    }
+    expect(codes.filter((c) => c === 202)).toHaveLength(config.demo.pays_per_day_per_device);
+    expect(last?.json()).toEqual({ error: "rate_limited", limit: "shop" });
   });
 
   it("rejects malformed bodies", async () => {

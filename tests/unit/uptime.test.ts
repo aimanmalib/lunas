@@ -19,6 +19,11 @@ chmodSync(notify, 0o755);
 let mode: "ok" | "offline" | "down" = "ok";
 let lagS = 1;
 let pay: "fast" | "never" = "fast";
+// Demo-pay cap the stub answers with: "shop" = the loop's own shop is at its daily cap for the next shopCapLeft pays
+// (a new device = a new shop), "ip" = every pay from this address is capped.
+let capped: "none" | "shop" | "ip" = "none";
+let shopCapLeft = 0;
+let devices = 0;
 const hits: string[] = [];
 let paid = false;
 const json = (res: ServerResponse, code: number, body: unknown) => void res.writeHead(code).end(JSON.stringify(body));
@@ -27,13 +32,22 @@ const server = createServer((req, res) => {
   hits.push(`${req.method ?? ""} ${req.url ?? ""}`);
   if (mode === "down") return void res.writeHead(502).end();
   if (req.url === "/api/health") return json(res, 200, { ok: true, chain: "toncenter", online: mode === "ok", index_lag_s: lagS, lagging: lagS > 15 });
-  if (req.url === "/api/devices") return json(res, 201, { deviceToken: "tok-1", streamToken: "st-1", shop: { id: "shop-1", name: "x" } });
+  if (req.url === "/api/devices") {
+    devices += 1;
+    const n = capped === "none" ? 1 : devices;
+    return json(res, 201, { deviceToken: `tok-${n}`, streamToken: "st-1", shop: { id: `shop-${n}`, name: "x" } });
+  }
   if (req.url === "/api/charges") {
-    if (req.headers.authorization !== "Bearer tok-1") return json(res, 401, { error: "unauthorized" });
+    if (!/^Bearer tok-\d+$/.test(req.headers.authorization ?? "")) return json(res, 401, { error: "unauthorized" });
     paid = false;
     return json(res, 201, { id: "ch-1", code: "AB12", status: "open" });
   }
   if (req.url === "/api/demo/pay") {
+    if (capped === "ip") return json(res, 429, { error: "rate_limited", limit: "ip" });
+    if (capped === "shop" && shopCapLeft > 0) {
+      shopCapLeft -= 1;
+      return json(res, 429, { error: "rate_limited", limit: "shop" });
+    }
     paid = pay === "fast";
     return json(res, 202, { messageHash: "h", code: "AB12" });
   }
@@ -132,5 +146,38 @@ describe("deploy/uptime.sh", () => {
     pay = "fast";
     await run();
     expect(sent().at(-1)).toMatch(/^info\|.*gelung bayar sebenar testnet pulih/);
+  }, 20_000);
+
+  // JB5 / ADR-0038: 27 Nov 2026 the loop's own shop hit pays_per_day_per_device and every loop logged 429 as a failure.
+  it("rotates its device on its own shop's daily cap and retries once: logged skip:rate_limited, no warning", async () => {
+    const before = sent().length;
+    capped = "shop";
+    for (let i = 0; i < 2; i += 1) {
+      shopCapLeft = 1;
+      const old = readFileSync(join(dir, "state.device"), "utf8").split(" ")[0];
+      hits.length = 0;
+      await run();
+      const lines = readFileSync(join(dir, "state.pay-log"), "utf8").trim().split("\n");
+      expect(lines.at(-2)).toMatch(/ skip:rate_limited$/);
+      expect(lines.at(-1)).toMatch(/ \d+\.\d PAID$/);
+      expect(hits.filter((h) => h === "POST /api/demo/pay")).toHaveLength(2);
+      expect(hits).toContain("POST /api/devices");
+      expect(readFileSync(join(dir, "state.device"), "utf8").split(" ")[0]).not.toBe(old);
+    }
+    expect(readFileSync(join(dir, "state.pay"), "utf8").trim()).toBe("up 0");
+    expect(sent()).toHaveLength(before);
+  }, 20_000);
+
+  it("still counts any other 429 (address or global cap) as a bad loop", async () => {
+    const before = sent().length;
+    capped = "ip";
+    await run();
+    await run();
+    expect(readFileSync(join(dir, "state.pay-log"), "utf8").trim().split("\n").at(-1)).toMatch(/ demo-pay=429:rate_limited:ip$/);
+    expect(sent()).toHaveLength(before + 1);
+    expect(sent().at(-1)).toMatch(/^warn\|.*demo-pay=429:rate_limited:ip/);
+    capped = "none";
+    await run();
+    expect(sent().at(-1)).toMatch(/^info\|.*pulih/);
   }, 20_000);
 });

@@ -21,6 +21,20 @@ describe("config/lunas.toml", () => {
   it("refuses a demo that is not on testnet", () => {
     expect(() => parseConfig(text.replace('network = "testnet"', 'network = "mainnet"'))).toThrow();
   });
+
+  // JB5 / ADR-0038: an idle shop is polled every idle_poll_ms, so a shorter offline threshold reports a healthy watcher as offline.
+  it("keeps the offline threshold above the idle poll interval, with margin for one late or retried poll", () => {
+    const c = loadConfig(file.pathname);
+    expect(c.watcher.offline_after_s * 1000).toBeGreaterThan(c.watcher.idle_poll_ms);
+    expect(c.watcher.offline_after_s * 1000).toBeGreaterThanOrEqual(2 * c.watcher.idle_poll_ms + 5000);
+  });
+
+  // JB5 / ADR-0038: the uptime pay loop's own device must retire before it can hit the per-shop daily demo cap.
+  it("keeps the uptime pay loop under the per-shop daily demo cap for one device's lifetime", () => {
+    const c = loadConfig(file.pathname);
+    const paysPerDevice = Math.ceil(c.uptime.device_max_age_s / c.uptime.pay_every_s);
+    expect(paysPerDevice).toBeLessThan(c.demo.pays_per_day_per_device);
+  });
 });
 
 describe("withEnv", () => {

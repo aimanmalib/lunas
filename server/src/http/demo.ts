@@ -29,9 +29,10 @@ export function demoRoutes(app: FastifyInstance, ctx: Ctx): void {
     const charge = ctx.store.openCharge(shop.id);
     if (!charge || charge.expiresAt <= ctx.now()) return reply.code(409).send({ error: "no_open_charge" });
     if (charge.sentHash !== null || inFlight.has(charge.id)) return reply.code(409).send({ error: "already_sent" });
-    if (!ctx.demoLimits.perShop.hit(shop.id) || !ctx.demoLimits.perIp.hit(req.ip) || !ctx.demoLimits.global.hit("all")) {
-      return reply.code(429).send({ error: "rate_limited" });
-    }
+    // `limit` names the cap that was hit, so the uptime pay loop can tell its own shop's daily cap from a real squeeze (ADR-0038).
+    if (!ctx.demoLimits.perShop.hit(shop.id)) return reply.code(429).send({ error: "rate_limited", limit: "shop" });
+    if (!ctx.demoLimits.perIp.hit(req.ip)) return reply.code(429).send({ error: "rate_limited", limit: "ip" });
+    if (!ctx.demoLimits.global.hit("all")) return reply.code(429).send({ error: "rate_limited", limit: "global" });
     const due = charge.amountNano - charge.receivedNano;
     inFlight.add(charge.id);
     try {
