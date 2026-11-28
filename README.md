@@ -116,6 +116,9 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
 - **Gram Wallet itself:** 3 of 3 payments sent from Gram Wallet web in testnet mode reached `PAID` (7.2, 3.1 and 4.4 s from
   sending). They went through its Send screen with the code as the comment, not through TON Connect: the web build has no
   TON Connect entry (ADR-0026).
+- **TON Connect from a browser wallet:** 3 of 3 payments from Keeper Web (a testnet account holding the same demo customer
+  wallet) reached `PAID` through TON Connect from the pay page (5.9, 7.6 and 5.7 s from Confirm in the wallet). Gram Wallet
+  through TON Connect is not measured (ADR-0039).
 - **Payment states on testnet:** 5 of 5 cases behaved as specified: exact amount, short then the rest, wrong code, paid twice,
   and paid after expiry. Each links to its transactions.
 - **When the index falls behind:** on 26 Nov the TON Center testnet index fell minutes behind. Six payments were seen 84 to
@@ -151,8 +154,8 @@ them: [`docs/safety.md`](docs/safety.md).
   The `.ehpk` and the QR have not been tried on a device.
 - **A locked phone may pause the glasses app**, and G2 shows one app at a time, so the seller keeps Lunas open during a shift.
   A paired Telegram chat is the second channel.
-- **No TON Connect payment is measured yet.** The pay page uses TON Connect; the measured Gram Wallet payments used its Send
-  screen. A TON Connect payment from Gram Wallet needs its phone app.
+- **No TON Connect payment from Gram Wallet is measured yet.** TON Connect was measured with Keeper Web on a testnet account;
+  the measured Gram Wallet payments used its Send screen. A TON Connect payment from Gram Wallet needs its phone app.
 - **The bot's receipts are tested against a stand-in Bot API**; the bot is live on the hosted demo.
 - **The demo depends on a third-party index.** Lunas sees a payment when TON Center's testnet index has it. When that index
   lags, `PAID` is late by the same amount and the lens shows "running late" instead of `PAID`.

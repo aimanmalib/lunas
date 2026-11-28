@@ -149,7 +149,7 @@
   "web.limit_1": "Testnet only. Test GRAM has no value, and Lunas sends nothing on mainnet.",
   "web.limit_2": "Not yet tried on physical G2 glasses. The lens images on this page come from the Even Hub simulator.",
   "web.limit_3": "PAID waits for TON Center to index the transfer. When the testnet indexer runs late, PAID is late too.",
-  "web.limit_4": "A payment from Gram Wallet through TON Connect has not been measured yet. The Gram Wallet payments above used its Send screen.",
+  "web.limit_4": "TON Connect was measured with Keeper Web on a testnet account; a payment from Gram Wallet through TON Connect has not been measured yet. The Gram Wallet payments above used its Send screen.",
   "web.limit_5": "No voice input. The merchant picks from preset prices.",
   "web.faq_title": "Questions",
   "web.faq_1_q": "Does real money move?",

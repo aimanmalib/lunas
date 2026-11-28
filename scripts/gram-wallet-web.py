@@ -16,44 +16,20 @@ the profile and its random password are deleted at the end. Error text is redact
 
 Usage: python3 scripts/gram-wallet-web.py [--runs N] [--out dalaman/j1] [--base https://lunas.sasateguh.com]
 Run it through ~/ops/autopilot/bin/ujian-pelayar.sh. Each run sends one real testnet transfer (test GRAM only)."""
-import argparse
-import json
 import re
-import secrets
-import shutil
-import subprocess
 import sys
-import tempfile
 import time
-import urllib.request
-from datetime import datetime, timezone
-from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parent.parent
+import wallet_web as ww
+
 WALLET = "https://wallet.ton.org/"
-TONCENTER = "https://testnet.toncenter.com/api/v3/transactions?hash="
-VIEW = {"width": 420, "height": 860}
-PAID_WAIT_MS = 180_000
-UA = {"User-Agent": "lunas-measure/1.0"}  # TON Center answers 403 to urllib's default agent
+VIEW = ww.VIEW
 START, END = "<!-- gram-wallet-web:start", "<!-- gram-wallet-web:end -->"
 SCROLL_ALL = r"""() => { for (const e of document.querySelectorAll('*')) {
   if (e.scrollHeight > e.clientHeight + 50 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = e.scrollHeight; } }"""
 FILLED = "() => [...document.querySelectorAll('input[id^=import-mnemonic-]')].filter(i => i.value && i.offsetParent).length"
-
-
-def read_secret(key: str) -> str:
-    for line in (ROOT / "state" / "secrets.env").read_text().splitlines():
-        if line.startswith(key + "="):
-            return line.split("=", 1)[1].strip().strip("'\"")
-    raise SystemExit(f"gram-wallet-web: {key} missing in state/secrets.env")
-
-
-def redact(text: str, words: list[str]) -> str:
-    """Drops every line that quotes a fill() argument or a word of the phrase, so no secret reaches the terminal."""
-    keep = [ln for ln in text.splitlines() if "fill(" not in ln and not any(re.search(rf"\b{re.escape(w)}\b", ln) for w in words)]
-    return "\n".join(keep[:12])
 
 
 def visible(pg, selector: str):
@@ -113,45 +89,8 @@ def switch_to_testnet(pg) -> None:
     pg.wait_for_timeout(4000)
 
 
-def public(base: str, shop: str) -> dict:
-    with urllib.request.urlopen(urllib.request.Request(f"{base}/api/shops/{shop}/public", headers=UA), timeout=15) as r:
-        return json.load(r)
-
-
-def chain_tx(tx_hash: str) -> dict:
-    """Source, destination and comment of the transaction as TON Center testnet reports it."""
-    for _ in range(5):
-        with urllib.request.urlopen(urllib.request.Request(TONCENTER + tx_hash, headers=UA), timeout=20) as r:
-            d = json.load(r)
-        if d.get("transactions"):
-            t, book = d["transactions"][0], d.get("address_book", {})
-            msg = t["in_msg"]
-            name = lambda raw: book.get(raw, {}).get("user_friendly", raw)  # noqa: E731
-            return {"from": name(msg.get("source")), "to": name(t["account"]),
-                    "comment": ((msg.get("message_content") or {}).get("decoded") or {}).get("comment")}
-        time.sleep(2)
-    raise RuntimeError("transaction not found on TON Center testnet")
-
-
 def pay_once(pg, pv, base: str, password: str) -> dict:
-    if "/preview/" not in pv.url:
-        pv.goto(base + "/preview/", wait_until="load")
-    pv.wait_for_selector("#lens[data-screen]", timeout=15000)
-    if pv.get_attribute("#lens", "data-screen") == "PAID":  # previous run: "tap: next" returns to READY
-        pv.click("[data-input=tap]")
-    pv.wait_for_selector("#lens[data-screen=READY]", timeout=15000)
-    if pv.is_checked("#autopay"):
-        pv.click("label[for=autopay]")
-    pv.wait_for_timeout(1500)
-    pv.click("[data-input=tap]")
-    pv.wait_for_selector("#lens[data-screen=PICK]")
-    pv.wait_for_timeout(1200)
-    pv.click("[data-input=tap]")
-    pv.wait_for_selector("#lens[data-screen=WAITING]", timeout=10000)
-    shop = re.search(r"/preview/([A-Za-z0-9_-]+)", pv.url).group(1)
-    charge = public(base, shop)["charge"]
-    if charge["network"] != "testnet":
-        raise RuntimeError("charge is not on testnet")
+    shop, charge = ww.open_charge(pv, base)
     amount = f"{int(charge['amountNano']) / 1e9:.9f}".rstrip("0").rstrip(".")
     if not pg.get_by_text("Testnet Version").count():
         raise RuntimeError("Gram Wallet is not in testnet mode")
@@ -191,23 +130,13 @@ def pay_once(pg, pv, base: str, password: str) -> dict:
         pg.wait_for_timeout(1500)
     if not done:
         raise RuntimeError("Gram Wallet did not send (no password prompt, no Sent sheet)")
-    pv.wait_for_selector("#lens[data-screen=PAID]", timeout=PAID_WAIT_MS)
-    seconds = round(time.time() - sent_at, 1)
-    pv.wait_for_timeout(4000)
-    paid = public(base, shop)["paid"]
-    if not paid or paid["code"] != charge["code"]:
-        raise RuntimeError("server has no PAID record for this charge")
-    tx = chain_tx(paid["hash"])
-    if tx["comment"] != charge["code"] or tx["to"] != charge["address"]:
-        raise RuntimeError("transaction on chain does not match the charge")
+    result = ww.settle(pv, base, shop, charge, sent_at)
     button(pg, "Close").first.click()
     pg.wait_for_timeout(1500)
-    return {"code": charge["code"], "amountNano": charge["amountNano"], "seconds": seconds, "hash": paid["hash"],
-            "explorer": paid["explorerUrl"], "from": tx["from"], "at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
+    return result
 
 
 def block(results: list[dict]) -> str:
-    rows = [f"| {i} | PAID | {r['seconds']} | [{r['hash'][:10]}…]({r['explorer']}) | `{r['code']}` |" for i, r in enumerate(results, 1)]
     return "\n".join([
         f"{START} (generated by scripts/gram-wallet-web.py; do not edit by hand) -->",
         "## Gram Wallet itself (web, testnet mode)",
@@ -218,84 +147,40 @@ def block(results: list[dict]) -> str:
         "Time = from the moment the transfer is sent in Gram Wallet (password entered, or Confirm while the wallet is still"
         " unlocked from the previous send) to PAID on the Lunas browser preview of the lens. These times hold when the TON Center testnet index is current (see Index lag below).",
         "",
-        "| # | Result | Seconds | Transaction | Code |",
-        "|---|---|---|---|---|",
-        *rows,
+        *ww.rows(results),
         END,
     ])
 
 
-def write_block(results: list[dict]) -> None:
-    path = ROOT / "docs" / "measured.md"
-    text = path.read_text()
-    new = block(results)
-    if START in text:
-        text = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: new, text, flags=re.S)
-    else:
-        text = text.rstrip("\n") + "\n\n" + new + "\n"
-    path.write_text(text)
-
-
-def side_by_side(video_dir: Path, offset_s: float, out: Path) -> None:
-    left, right = next((video_dir / "wallet").glob("*.webm")), next((video_dir / "lens").glob("*.webm"))
-    graph = f"[1:v]tpad=start_duration={offset_s:.2f}:start_mode=clone[r];[0:v][r]hstack=inputs=2:shortest=1,format=yuv420p[v]"
-    subprocess.run(["nice", "ffmpeg", "-loglevel", "error", "-y", "-i", str(left), "-i", str(right), "-filter_complex", graph,
-                    "-map", "[v]", "-c:v", "libx264", "-crf", "23", "-r", "25", str(out)], check=True)
-
-
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", type=int, default=1)
-    ap.add_argument("--out", default=str(ROOT / "dalaman" / "j1"))
-    ap.add_argument("--base", default="https://lunas.sasateguh.com")
-    args = ap.parse_args()
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    words = read_secret("DEMO_CUSTOMER_MNEMONIC").split()
-    password = "Lw!7#" + secrets.token_urlsafe(16) + "Zq$3"
-    profile = Path(tempfile.mkdtemp(prefix="lunas-gw-"))
-    video_dir = Path(tempfile.mkdtemp(prefix="lunas-gw-video-"))
+def measure(args, words: list[str], password: str, profile, video_dir) -> tuple[list[dict], dict[str, float]]:
     results: list[dict] = []
-    try:
-        with sync_playwright() as p:
-            setup = p.chromium.launch_persistent_context(str(profile), viewport=VIEW)
-            pg = setup.pages[0]
-            pg.goto(WALLET, wait_until="networkidle", timeout=60000)
-            pg.wait_for_timeout(3000)
-            import_phrase(pg, words, password)
-            switch_to_testnet(pg)
-            import_phrase(pg, words, password)
-            setup.close()
+    with sync_playwright() as p:
+        setup = p.chromium.launch_persistent_context(str(profile), viewport=VIEW)
+        pg = setup.pages[0]
+        pg.goto(WALLET, wait_until="networkidle", timeout=60000)
+        pg.wait_for_timeout(3000)
+        import_phrase(pg, words, password)
+        switch_to_testnet(pg)
+        import_phrase(pg, words, password)
+        setup.close()
 
-            t_wallet = time.time()
-            wallet = p.chromium.launch_persistent_context(str(profile), viewport=VIEW, record_video_dir=str(video_dir / "wallet"),
-                                                          record_video_size=VIEW)
-            pg = wallet.pages[0]
-            pg.goto(WALLET, wait_until="networkidle", timeout=60000)
-            browser = p.chromium.launch()
-            t_lens = time.time()
-            lens = browser.new_context(viewport=VIEW, record_video_dir=str(video_dir / "lens"), record_video_size=VIEW)
-            pv = lens.new_page()
-            for _ in range(args.runs):
-                results.append(pay_once(pg, pv, args.base.rstrip("/"), password))
-                print(f"gram-wallet-web: PAID in {results[-1]['seconds']} s · {results[-1]['explorer']}")
-            wallet.close()
-            lens.close()
-            browser.close()
-        write_block(results)
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
-        mp4 = out / f"gram-wallet-web-{stamp}.mp4"
-        side_by_side(video_dir, t_lens - t_wallet, mp4)
-        (out / f"gram-wallet-web-{stamp}.json").write_text(json.dumps(results, indent=1))
-        print(f"gram-wallet-web: {len(results)} PAID → docs/measured.md · video {mp4.relative_to(ROOT) if mp4.is_relative_to(ROOT) else mp4}")
-        return 0
-    except Exception as e:  # noqa: BLE001 — print a redacted reason, never a raw Playwright call log
-        print("gram-wallet-web: FAILED " + type(e).__name__ + ": " + redact(str(e), words), file=sys.stderr)
-        return 1
-    finally:
-        shutil.rmtree(profile, ignore_errors=True)
-        shutil.rmtree(video_dir, ignore_errors=True)
+        t_wallet = time.time()
+        wallet = p.chromium.launch_persistent_context(str(profile), viewport=VIEW, record_video_dir=str(video_dir / "wallet"),
+                                                      record_video_size=VIEW)
+        pg = wallet.pages[0]
+        pg.goto(WALLET, wait_until="networkidle", timeout=60000)
+        browser = p.chromium.launch()
+        offsets = {"wallet": 0.0, "lens": time.time() - t_wallet}
+        lens = browser.new_context(viewport=VIEW, record_video_dir=str(video_dir / "lens"), record_video_size=VIEW)
+        pv = lens.new_page()
+        for _ in range(args.runs):
+            results.append(pay_once(pg, pv, args.base, password))
+            print(f"gram-wallet-web: PAID in {results[-1]['seconds']} s · {results[-1]['explorer']}")
+        wallet.close()
+        lens.close()
+        browser.close()
+    return results, offsets
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(ww.run("gram-wallet-web", "j1", 1, measure, lambda results: ww.write_block(START, END, block(results))))

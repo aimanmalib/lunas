@@ -149,7 +149,7 @@
   "web.limit_1": "Testnet sahaja. Test GRAM tiada nilai, dan Lunas tidak menghantar apa-apa di mainnet.",
   "web.limit_2": "Belum dicuba pada cermin mata G2 fizikal. Imej kanta di halaman ini dari simulator Even Hub.",
   "web.limit_3": "PAID menunggu TON Center mengindeks pindahan. Bila pengindeks testnet lewat, PAID turut lewat.",
-  "web.limit_4": "Bayaran dari Gram Wallet melalui TON Connect belum diukur. Bayaran Gram Wallet di atas memakai skrin Send.",
+  "web.limit_4": "TON Connect diukur dengan Keeper Web pada akaun testnet; bayaran dari Gram Wallet melalui TON Connect belum diukur. Bayaran Gram Wallet di atas memakai skrin Send.",
   "web.limit_5": "Tiada input suara. Peniaga memilih dari harga tetap.",
   "web.faq_title": "Soalan",
   "web.faq_1_q": "Adakah wang sebenar berpindah?",

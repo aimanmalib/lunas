@@ -107,6 +107,9 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
   Masa ini, dan masa Gram Wallet di bawah, terpakai bila indeks testnet TON Center semasa.
 - **Gram Wallet sendiri:** 3 daripada 3 bayaran dari Gram Wallet web mod testnet mencapai `PAID` (7.2, 3.1 dan 4.4 s). Ia
   melalui skrin Send dengan kod sebagai komen, bukan TON Connect: binaan web tiada pintu TON Connect (ADR-0026).
+- **TON Connect dari dompet pelayar:** 3 daripada 3 bayaran dari Keeper Web (akaun testnet yang memegang dompet demo pelanggan
+  yang sama) mencapai `PAID` melalui TON Connect dari halaman bayar (5.9, 7.6 dan 5.7 s dari Confirm dalam dompet). Gram Wallet
+  melalui TON Connect belum diukur (ADR-0039).
 - **Keadaan bayaran di testnet:** 5 daripada 5 kes berkelakuan seperti spesifikasi (tepat, kurang lalu baki, kod salah,
   dibayar dua kali, selepas luput), setiap satu berpautan transaksi.
 - **Bila indeks ketinggalan:** pada 26 Nov indeks testnet TON Center ketinggalan beberapa minit. Enam bayaran dilihat 84 hingga
@@ -140,8 +143,8 @@ dari dompet ujian milik Lunas, dan butang itu tidak dipaparkan di dalam Telegram
   `.ehpk` dan QR belum dicuba pada peranti.
 - **Telefon berkunci boleh menjeda apl cermin mata**, dan G2 memaparkan satu apl pada satu masa, jadi penjual membiarkan Lunas
   terbuka sepanjang syif. Sembang Telegram yang dipasangkan ialah saluran kedua.
-- **Belum ada bayaran TON Connect yang diukur.** Halaman bayar memakai TON Connect; bayaran Gram Wallet yang diukur memakai skrin
-  Send. Bayaran TON Connect dari Gram Wallet memerlukan apl telefonnya.
+- **Belum ada bayaran TON Connect dari Gram Wallet yang diukur.** TON Connect diukur dengan Keeper Web pada akaun testnet; bayaran
+  Gram Wallet yang diukur memakai skrin Send. Bayaran TON Connect dari Gram Wallet memerlukan apl telefonnya.
 - **Resit bot diuji terhadap Bot API ganti**; bot hidup pada demo dihos.
 - **Demo bergantung pada indeks pihak ketiga.** Lunas melihat bayaran bila indeks testnet TON Center memilikinya. Bila indeks itu
   lewat, `PAID` lewat sebanyak itu juga dan kanta memapar "lewat" dan bukan `PAID`.

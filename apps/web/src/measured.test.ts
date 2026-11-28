@@ -84,7 +84,7 @@ describe("measured.md proof", () => {
 
   it("reads the repo's measured.md (shape only)", () => {
     const md = readFileSync(new URL("../../../docs/measured.md", import.meta.url), "utf8");
-    for (const name of ["H2", "gram-wallet-web"]) {
+    for (const name of ["H2", "gram-wallet-web", "ton-connect"]) {
       const b = parseBlock(block(md, name) ?? "");
       expect(b.when).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/);
       expect(b.txs.length).toBeGreaterThan(0);
