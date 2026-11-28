@@ -198,6 +198,7 @@
   "preview.down": "Swipe down",
   "preview.double": "Double-tap",
   "preview.keys": "Keys: Enter = tap, arrows = swipe, Backspace = double-tap.",
+  "preview.menu": "Glasses menu (on G2 it opens from the Even app)",
   "preview.phone": "The phone side, as the Even app shows it",
   "preview.home": "Back to Lunas",
   "legal.updated": "Last updated {date}.",

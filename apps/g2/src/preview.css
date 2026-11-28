@@ -116,6 +116,26 @@ body {
   color: var(--dim);
   font-size: 0.8125rem;
 }
+.pv__menu {
+  max-width: 576px;
+  margin-top: 24px;
+}
+.pv__menu-title {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.pv__menu-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pv__menu-items .pv__btn {
+  min-height: 44px;
+  max-width: 100%;
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
 .pv-phone {
   max-width: 440px;
   margin: 0 auto;

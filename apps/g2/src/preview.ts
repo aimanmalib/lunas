@@ -79,6 +79,18 @@ async function main(): Promise<void> {
   for (const b of document.querySelectorAll<HTMLButtonElement>("[data-input]")) {
     b.addEventListener("click", () => press(app, b.dataset["input"] as Input));
   }
+  // The glasses menu (Pair shop and the rest): on G2 it opens from the Even app; here the same items are buttons, so every
+  // menu action the glasses have is reachable without hardware. Items and order come from config (lens.menu).
+  const menu = document.querySelector<HTMLElement>("#menu");
+  for (const item of settings.menu) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pv__btn";
+    b.dataset["t"] = `menu.${item}`;
+    b.dataset["menu"] = item;
+    b.addEventListener("click", () => app.dispatch({ type: "menu", item }));
+    menu?.append(b);
+  }
   document.addEventListener("keydown", (e) => {
     const input = KEYS[e.key];
     const target = e.target as HTMLElement | null;
