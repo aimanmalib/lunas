@@ -48,7 +48,7 @@ amount, so no chat model decides money.
 | `READY` | show the preset list | exit dialog | – | say the amount |
 | Preset list | charge the selected amount ("Say amount" listens) | back to `READY` | move the selection | – |
 | Listening | – | stop, back to `READY` | – | release ends the recording |
-| Charge 0.05? | open the charge | back to `READY` | no | – |
+| Charge 0.05? | start the charge | back to `READY` | no | – |
 | `WAITING` | – | ask to cancel | – |
 | Cancel? | cancel the charge | keep waiting | – |
 | Short payment | back to `WAITING` | ask to cancel | – |
