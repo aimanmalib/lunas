@@ -75,7 +75,7 @@ label_key = "preset.roti_bakar"
 amount = "0.05"
 
 [voice]
-enabled = false        # hold-to-speak and "Say amount" on the lens (ADR-0046); off = no hold hint, no "Say amount" row (ADR-0024)
+enabled = true         # hold-to-speak and "Say amount" on the lens (ADR-0046); off = no hold hint, no "Say amount" row (ADR-0024)
 model = "base.en"      # faster-whisper model baked into the lunas-stt image (stt/Dockerfile)
 max_seconds = 5        # longest recording the glasses send; the server refuses more
 stt_url = "http://lunas-stt:8790/transcribe"   # the sidecar on the Docker network (deploy/compose.yaml)
