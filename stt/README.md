@@ -40,6 +40,7 @@ and warmed up, so a refused connection means the service is still starting.
 | `STT_MAX_BYTES` | `192000` | largest accepted body (6 s of audio) |
 | `STT_THREADS` | `2` | CTranslate2 `cpu_threads`; match the container's CPU limit |
 | `STT_PROMPT` | `Amounts in cents or grams, for example: five cents, zero point zero five, point zero three.` | Whisper `initial_prompt`; set it to an empty string to turn it off |
+| `STT_MAX_PROMPT_CHARS` | `400` | Longest `X-Stt-Prompt` header (percent-encoded UTF-8) a request may send to replace the prompt; the Lunas server sends the shop's menu items there (ADR-0048) |
 | `STT_BEAM` | `1` | beam size (1 = greedy) |
 | `STT_MAX_TOKENS` | `64` | new tokens per request; the prompt plus this must stay under 448 |
 | `STT_WAIT_S` | `20` | how long a request waits for the model before `503 busy` |

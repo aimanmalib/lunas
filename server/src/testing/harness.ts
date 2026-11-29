@@ -35,13 +35,15 @@ export async function harness(
     wrapChain?: (chain: FakeChain, now: () => number) => Chain;
     /** Speech to text for /api/voice; given = voice switched on in config for this app. */
     stt?: Stt;
+    /** Voice settings over config/lunas.toml (with stt only). */
+    voice?: { readonly menu_orders?: boolean };
   } = {},
 ) {
   let clock = Date.UTC(2026, 10, 27, 3, 0, 0);
   const now = (): number => clock;
   const store = new Store(openDb(":memory:"));
   const chain = new FakeChain(now);
-  const base = o.stt ? { ...config, voice: { ...config.voice, enabled: true } } : config;
+  const base = o.stt ? { ...config, voice: { ...config.voice, enabled: true, ...o.voice } } : config;
   const cfg = o.telegram ? { ...base, telegram: { ...base.telegram, api_root: o.telegram.apiRoot } } : base;
   const built = await buildApp({
     config: cfg,
@@ -52,7 +54,7 @@ export async function harness(
     demoPay: o.demoPay ? o.demoPay(chain) : null,
     ...(o.randomIndex ? { randomIndex: o.randomIndex } : {}),
     ...(o.pages ? { pages: o.pages } : {}),
-    ...(o.stt ? { stt: o.stt } : {}),
+    ...(o.stt ? { stt: o.stt, menuMessages: en } : {}),
     ...(o.telegram
       ? { telegram: { token: o.telegram.token, webhookSecret: o.telegram.webhookSecret, messages: (l: string) => (l === "ms" ? ms : en) } }
       : {}),

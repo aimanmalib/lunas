@@ -87,6 +87,9 @@ export const configSchema = z
       stt_url: z.url(),
       stt_timeout_ms: positiveInt,
       min_speech_rms: z.number().gt(0).lt(1),
+      // Voice orders by item name (ADR-0048): off = amounts only, the sidecar keeps its own prompt.
+      menu_orders: z.boolean(),
+      amount_prompt: z.string().min(1).max(200),
     }),
     // Read by deploy/uptime.sh only (bash); validated here so a typo fails the server tests, not a silent cron.
     uptime: z.object({ lag_warn_s: positiveInt, pay_every_s: positiveInt, pay_warn_s: positiveInt, pay_wait_s: positiveInt, device_max_age_s: positiveInt }),

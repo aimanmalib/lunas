@@ -59,6 +59,7 @@ const { app, watcher } = await buildApp({
     : {}),
   // Voice: the lunas-stt sidecar on the same Docker network (deploy/compose.yaml); off in config = no client, /api/voice answers 503.
   stt: config.voice.enabled ? httpStt(config.voice.stt_url, config.voice.stt_timeout_ms) : null,
+  menuMessages: locales.en,
   onTelegramError: (e) => app.log.warn({ err: e instanceof Error ? e.message : "telegram error" }, "telegram call failed"),
   onWatcherError: (e) => app.log.warn({ err: e }, "watcher poll failed"),
   logger: {

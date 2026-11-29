@@ -3,6 +3,13 @@
 // EventSource URL (EventSource cannot send headers). Nothing here is logged.
 import type { ChainLagJson, ChargeJson, PaidJson, ReceivedJson, ShopJson, StateJson } from "./wire.js";
 
+/** POST /api/voice: the words heard, the amount (null = nothing understood) and, for an order by item name, what it named. */
+export interface VoiceResult {
+  readonly text: string;
+  readonly amountNano: string | null;
+  readonly label?: string | null;
+}
+
 export interface Registered {
   readonly deviceToken: string;
   readonly streamToken: string;
@@ -43,7 +50,7 @@ export interface Api {
   pairCode(deviceToken: string): Promise<{ readonly code: string; readonly expiresAt: number }>;
   stream(streamToken: string, h: StreamHandlers): () => void;
   /** What the merchant said (PCM, 16 kHz mono s16le) → the amount, or null when no amount was heard (ADR-0046). */
-  voice(deviceToken: string, pcm: Uint8Array): Promise<{ readonly text: string; readonly amountNano: string | null }>;
+  voice(deviceToken: string, pcm: Uint8Array): Promise<VoiceResult>;
 }
 
 const KINDS = ["state", "charge", "paid", "received", "paired", "chain_lag"] as const;
@@ -90,15 +97,15 @@ export class HttpApi implements Api {
     await this.call("POST", "/api/demo/pay", null, { shopId });
   }
 
-  async voice(deviceToken: string, pcm: Uint8Array): Promise<{ readonly text: string; readonly amountNano: string | null }> {
+  async voice(deviceToken: string, pcm: Uint8Array): Promise<VoiceResult> {
     const res = await fetch(`${this.origin}/api/voice`, {
       method: "POST",
       headers: { authorization: `Bearer ${deviceToken}`, "content-type": "application/octet-stream" },
       body: new Uint8Array(pcm),
     });
-    const json = (await res.json().catch(() => ({}))) as { error?: string; text?: string; amountNano?: string | null };
+    const json = (await res.json().catch(() => ({}))) as { error?: string; text?: string; amountNano?: string | null; label?: string };
     if (!res.ok) throw new ApiError(res.status, json.error ?? "http_error");
-    return { text: json.text ?? "", amountNano: json.amountNano ?? null };
+    return { text: json.text ?? "", amountNano: json.amountNano ?? null, label: typeof json.label === "string" ? json.label : null };
   }
 
   pairCode(deviceToken: string): Promise<{ readonly code: string; readonly expiresAt: number }> {

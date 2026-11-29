@@ -255,6 +255,27 @@ describe("Controller", () => {
     expect(t.lines).toContain("[lunas] voice=amount");
   });
 
+  it("an order by item name shows what was named under the amount on CONFIRM, then one tap charges it (ADR-0048)", async () => {
+    const mic = new FakeMic();
+    const t = await boot({ voice: true, autoPay: false, mic });
+    t.api.voiceAnswer = "60000000";
+    t.api.voiceLabel = "2 x Teh tarik";
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
+    await t.flush();
+    mic.feed(1.2);
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS_RELEASE } });
+    await t.flush();
+    const v = t.display.last();
+    expect(t.app.snapshot().screen).toBe("CONFIRM");
+    expect(main(t.display)).toContain("0.06");
+    expect(v?.layout === "text" && v.lines.second).toBe("2 x Teh tarik");
+    expect(t.lines).toContain("[lunas] voice=order");
+    t.display.press(tap);
+    await t.flush();
+    expect(t.api.charges).toEqual([{ amountNano: 60_000_000n }]);
+    expect(t.app.snapshot().screen).toBe("WAITING");
+  });
+
   it("Say amount (no hold): a pause after speech ends the recording by itself; the time limit ends it too", async () => {
     const mic = new FakeMic();
     const t = await boot({ voice: true, autoPay: false, mic });

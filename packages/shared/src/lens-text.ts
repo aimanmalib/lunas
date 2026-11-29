@@ -109,7 +109,7 @@ export function lensLines(state: LensState, ctx: LensTextContext): LensLines {
         ? lines(t(m, "screen.listen.fail"), "", "", t(m, "screen.listen.fail_hint"))
         : lines(t(m, "screen.listen.title"), t(m, "screen.listen.sub"));
     case "CONFIRM":
-      return lines(t(m, "screen.confirm.title", { amount: nanoToGram(state.pending ?? 0n), asset }), "", "", t(m, "screen.confirm.hint"));
+      return lines(t(m, "screen.confirm.title", { amount: nanoToGram(state.pending ?? 0n), asset }), state.pendingLabel ?? "", "", t(m, "screen.confirm.hint"));
     case "WAITING":
     case "SEEN":
     case "CANCEL":

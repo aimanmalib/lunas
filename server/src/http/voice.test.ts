@@ -5,13 +5,15 @@ import type { Stt } from "./voice.js";
 /** Speech to text stand-in: answers with the words it is given (or fails), and counts calls. */
 function fakeStt(words: string | Error) {
   const calls: number[] = [];
+  const prompts: (string | undefined)[] = [];
   const stt: Stt = {
-    transcribe: (pcm) => {
+    transcribe: (pcm, prompt) => {
       calls.push(pcm.length);
+      prompts.push(prompt);
       return words instanceof Error ? Promise.reject(words) : Promise.resolve(words);
     },
   };
-  return { stt, calls };
+  return { stt, calls, prompts };
 }
 
 /** A 300 Hz tone at about a third of full scale: loud enough to count as speech for the silence check. */
@@ -28,10 +30,31 @@ async function setup(words: string | Error) {
   const d = await h.device();
   const say = (body: Buffer, auth = d.auth) =>
     h.app.inject({ method: "POST", url: "/api/voice", headers: { ...auth, "content-type": "application/octet-stream" }, payload: body });
-  return { h, d, say, calls: f.calls };
+  return { h, d, say, calls: f.calls, prompts: f.prompts };
 }
 
 describe("POST /api/voice", () => {
+  it("prices an order by item name from the shop's menu, naming the items in the speech-to-text prompt (ADR-0048)", async () => {
+    const { say, prompts } = await setup("Two teh tarik.");
+    expect((await say(pcm(1.5))).json()).toEqual({ text: "Two teh tarik.", amountNano: "60000000", label: "2 x Teh tarik" });
+    expect(prompts[0]).toBe(`Menu: Kopi O, Teh tarik, Roti bakar. Orders like two kopi o, one teh tarik. ${config.voice.amount_prompt}`);
+    expect((await (await setup("Roti bakar.")).say(pcm(1))).json()).toMatchObject({ amountNano: "50000000", label: "Roti bakar" });
+  });
+
+  it("charges nothing when a number word is left over or the order is over the demo range", async () => {
+    expect((await (await setup("Two data, Roti Bakar.")).say(pcm(1))).json()).toEqual({ text: "Two data, Roti Bakar.", amountNano: null, reason: "unclear" });
+    expect((await (await setup("Three roti bakar.")).say(pcm(1))).json()).toMatchObject({ amountNano: null, reason: "out_of_range" });
+  });
+
+  it("goes back to amounts only, with the sidecar's own prompt, when menu_orders is off", async () => {
+    const f = fakeStt("Two teh tarik.");
+    const h = await harness({ stt: f.stt, voice: { menu_orders: false } });
+    const d = await h.device();
+    const res = await h.app.inject({ method: "POST", url: "/api/voice", headers: { ...d.auth, "content-type": "application/octet-stream" }, payload: pcm(1) });
+    expect(res.json()).toMatchObject({ amountNano: null, reason: "unclear" });
+    expect(f.prompts).toEqual([undefined]);
+  });
+
   it("turns the merchant's words into an amount with the fixed grammar", async () => {
     const { say, calls } = await setup("Five cents.");
     const res = await say(pcm(1.5));

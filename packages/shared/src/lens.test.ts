@@ -62,7 +62,10 @@ describe("reduceLens", () => {
 
   it("voice on: always goes through CONFIRM; a failed parse never charges", () => {
     const heard = run([{ type: "hold" }, { type: "voice", amountNano: C }], at("READY", { voice: true }));
-    expect(heard.state).toMatchObject({ screen: "CONFIRM", pending: C });
+    expect(heard.state).toMatchObject({ screen: "CONFIRM", pending: C, pendingLabel: null });
+    const order = run([{ type: "hold" }, { type: "voice", amountNano: C, label: "2 x Teh tarik" }], at("READY", { voice: true }));
+    expect(order.state).toMatchObject({ screen: "CONFIRM", pending: C, pendingLabel: "2 x Teh tarik" });
+    expect(run([{ type: "swipe" }], order.state).state).toMatchObject({ screen: "READY", pendingLabel: null });
     expect(heard.effects.some((e) => e.type === "create_charge")).toBe(false);
     expect(run([{ type: "tap" }], heard.state).effects).toEqual([{ type: "create_charge", amountNano: C }]);
     expect(run([{ type: "swipe" }], heard.state).state.screen).toBe("READY");

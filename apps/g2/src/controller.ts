@@ -461,8 +461,8 @@ export class Controller {
     }
     try {
       const r = await this.d.api.voice(token, pcm);
-      this.log(`[lunas] voice=${r.amountNano === null ? "none" : "amount"}`);
-      this.dispatch({ type: "voice", amountNano: r.amountNano === null ? null : BigInt(r.amountNano) });
+      this.log(`[lunas] voice=${r.amountNano === null ? "none" : r.label ? "order" : "amount"}`);
+      this.dispatch({ type: "voice", amountNano: r.amountNano === null ? null : BigInt(r.amountNano), label: r.label ?? null });
     } catch (e) {
       this.log(`[lunas] voice=error ${problemKey(e)}`);
       this.dispatch({ type: "voice", amountNano: null });

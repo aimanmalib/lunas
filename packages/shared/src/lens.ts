@@ -28,6 +28,8 @@ export interface LensState {
   /** Selected row in PICK; presets.length = "Say amount" when voice is on. */
   readonly pick: number;
   readonly pending: bigint | null;
+  /** What a voice order named, shown under the amount on CONFIRM ("2 x Teh tarik", ADR-0048); null for a spoken amount. */
+  readonly pendingLabel: string | null;
   readonly charge: OpenChargeView | null;
   readonly payment: PaymentView | null;
   readonly pairCode: string | null;
@@ -49,7 +51,7 @@ export type LensEvent =
   | { readonly type: "paid"; readonly payment: PaymentView }
   | { readonly type: "received"; readonly payment: PaymentView }
   | { readonly type: "expired" } | { readonly type: "cancelled" }
-  | { readonly type: "voice"; readonly amountNano: bigint | null }
+  | { readonly type: "voice"; readonly amountNano: bigint | null; readonly label?: string | null }
   | { readonly type: "hold_elapsed" }
   | { readonly type: "pair_code"; readonly code: string } | { readonly type: "paired" };
 
@@ -68,7 +70,7 @@ export interface Step {
 }
 
 export function initialLens(presets: readonly bigint[] = [], voice = false): LensState {
-  return { screen: "BOOT", presets, pick: 0, pending: null, charge: null, payment: null, pairCode: null, listenFailed: false, voice };
+  return { screen: "BOOT", presets, pick: 0, pending: null, pendingLabel: null, charge: null, payment: null, pairCode: null, listenFailed: false, voice };
 }
 
 /** Put the last used amount first, keep the rest in configured order (PRD §4.4: repeat sale = tap, tap). */
@@ -80,7 +82,7 @@ export function orderPresets(presets: readonly bigint[], lastUsed: bigint | null
 const go = (state: LensState, patch: Partial<LensState>, ...effects: Effect[]): Step => ({ state: { ...state, ...patch }, effects });
 const stay = (state: LensState): Step => ({ state, effects: [] });
 const ready = (state: LensState, ...effects: Effect[]): Step =>
-  go(state, { screen: "READY", charge: null, pending: null, payment: null, pairCode: null, listenFailed: false }, ...effects);
+  go(state, { screen: "READY", charge: null, pending: null, pendingLabel: null, payment: null, pairCode: null, listenFailed: false }, ...effects);
 const waitingOrReady = (state: LensState): Step => (state.charge ? go(state, { screen: "WAITING" }) : ready(state));
 const ARMED: ReadonlySet<Screen> = new Set(["WAITING", "SEEN", "SHORT", "CANCEL"]);
 /** Screens a RECEIVED notice may replace without hiding something the merchant is waiting on. */
@@ -97,7 +99,7 @@ function serverEvent(s: LensState, e: LensEvent): Step | null {
     case "presets":
       return go(s, { presets: e.amounts, pick: 0 });
     case "charge_open":
-      return go(s, { screen: "WAITING", charge: e.charge, pending: null, payment: null });
+      return go(s, { screen: "WAITING", charge: e.charge, pending: null, pendingLabel: null, payment: null });
     case "seen":
       return s.charge && (s.screen === "WAITING" || s.screen === "SHORT") ? go(s, { screen: "SEEN" }) : stay(s);
     case "short":
@@ -163,7 +165,7 @@ function input(s: LensState, e: LensEvent): Step {
       if (type === "voice") {
         return e.amountNano === null
           ? go(s, { listenFailed: true }, { type: "stop_listen" })
-          : go(s, { screen: "CONFIRM", pending: e.amountNano, listenFailed: false }, { type: "stop_listen" });
+          : go(s, { screen: "CONFIRM", pending: e.amountNano, pendingLabel: e.label ?? null, listenFailed: false }, { type: "stop_listen" });
       }
       if (type === "tap" && s.listenFailed) return go(s, { screen: "PICK", pick: 0, listenFailed: false });
       return type === "double_tap" ? ready(s, { type: "stop_listen" }) : stay(s);

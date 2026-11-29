@@ -46,6 +46,8 @@ export interface AppOptions {
   readonly onTelegramError?: (e: unknown) => void;
   /** Speech-to-text for POST /api/voice. Omitted = voice answers 503 (config [voice] enabled = false, or no sidecar). */
   readonly stt?: Stt | null;
+  /** English messages: the built-in preset names voice orders listen for (ADR-0048). */
+  readonly menuMessages?: Messages;
 }
 
 const SHOP_ID_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -177,7 +179,7 @@ export async function buildApp(o: AppOptions) {
   publicRoutes(app, ctx);
   sse(app, ctx);
   tgRoutes(app, ctx, tg);
-  voiceRoutes(app, ctx, o.stt ?? null);
+  voiceRoutes(app, ctx, o.stt ?? null, o.menuMessages ?? {});
   if (o.pages) await pages(app, config, o.pages);
   app.addHook("onClose", (_app, done) => {
     watcher.stop();

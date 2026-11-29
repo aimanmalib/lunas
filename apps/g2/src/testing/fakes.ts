@@ -147,12 +147,14 @@ export class FakeApi implements Api {
   }
   /** What /api/voice answers next: an amount in nanograms, null (not heard) or an error status. */
   voiceAnswer: string | null | number = "50000000";
+  /** What an order by item name named ("2 x Teh tarik"); null = a spoken amount. */
+  voiceLabel: string | null = null;
   readonly voiced: number[] = [];
-  voice(_token: string, pcm: Uint8Array): Promise<{ text: string; amountNano: string | null }> {
+  voice(_token: string, pcm: Uint8Array): Promise<{ text: string; amountNano: string | null; label: string | null }> {
     this.voiced.push(pcm.byteLength);
     const a = this.voiceAnswer;
     if (typeof a === "number") return Promise.reject(new ApiError(a, "stt_failed"));
-    return Promise.resolve({ text: a === null ? "hello" : "five cents", amountNano: a });
+    return Promise.resolve({ text: a === null ? "hello" : "five cents", amountNano: a, label: a === null ? null : this.voiceLabel });
   }
 }
 

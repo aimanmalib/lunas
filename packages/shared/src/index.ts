@@ -4,6 +4,8 @@ export { NANO_PER_GRAM, gramToNano, nanoToGram } from "./nano.js";
 export { OWNER_NOTE_PREFIX, OWNER_NOTE_WATERMARK, NOTE_KINDS, classify, ownerNotes } from "./notes.js";
 export type { NoteKind, OwnerNote } from "./notes.js";
 export { parseSpokenAmount } from "./amount.js";
+export { MAX_ORDER_QTY, orderPrompt, parseSpokenOrder } from "./order.js";
+export type { OrderItem, OrderParse } from "./order.js";
 export type { AmountFailure, AmountParse, AmountRange } from "./amount.js";
 export { CODE_ALPHABET, CODE_LENGTH, isChargeCode, matchTransfer, newChargeCode } from "./matcher.js";
 export type { Charge, ChargeStatus, IncomingTransfer, Match, Network } from "./matcher.js";

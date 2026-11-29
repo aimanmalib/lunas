@@ -1,7 +1,8 @@
 """Lunas speech-to-text sidecar.
 
 POST /transcribe takes raw PCM (signed 16-bit little-endian, mono, 16 kHz) and returns
-{"text", "ms", "seconds"}. GET /health answers once the model is loaded and warmed up.
+{"text", "ms", "seconds"}. An optional X-Stt-Prompt header (percent-encoded UTF-8) replaces the prompt for that request, so
+the server can name the shop's menu items (ADR-0048). GET /health answers once the model is loaded and warmed up.
 Every setting comes from the environment (see README.md); the code holds no tunable values.
 """
 
@@ -11,6 +12,7 @@ import signal
 import sys
 import threading
 import time
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
@@ -49,6 +51,8 @@ MODEL_NAME = os.environ.get("STT_MODEL", "base.en")
 MODEL_DIR = os.environ.get("STT_MODEL_DIR", "/models")
 # An empty STT_PROMPT turns the prompt off; an unset one uses the default.
 PROMPT = os.environ.get("STT_PROMPT", DEFAULT_PROMPT).strip() or None
+# Longest X-Stt-Prompt accepted, in characters after decoding; a longer one is refused rather than cut.
+MAX_PROMPT_CHARS = env_int("STT_MAX_PROMPT_CHARS", 400, 16)
 
 model: WhisperModel | None = None
 model_lock = threading.Lock()
@@ -70,7 +74,20 @@ def load_model() -> WhisperModel:
     )
 
 
-def transcribe(pcm: bytes) -> str:
+def request_prompt(raw: str | None) -> tuple[str | None, bool]:
+    """The X-Stt-Prompt header decoded, or the default prompt when there is none. False = refused (too long or not text)."""
+    if raw is None:
+        return PROMPT, True
+    try:
+        text = urllib.parse.unquote(raw, errors="strict").strip()
+    except UnicodeDecodeError:
+        return None, False
+    if len(text) > MAX_PROMPT_CHARS or any(ord(ch) < 32 for ch in text):
+        return None, False
+    return text or PROMPT, True
+
+
+def transcribe(pcm: bytes, prompt: str | None = None) -> str:
     """Decode PCM with numpy (no PyAV) and run one greedy or beam pass. Caller holds model_lock."""
     audio = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0
     segments, _info = model.transcribe(
@@ -79,7 +96,7 @@ def transcribe(pcm: bytes) -> str:
         beam_size=BEAM,
         temperature=0.0,
         vad_filter=False,
-        initial_prompt=PROMPT,
+        initial_prompt=prompt,
         max_new_tokens=MAX_TOKENS,
     )
     # transcribe() is lazy: decoding happens while the segments are consumed, so this stays under the lock.
@@ -134,13 +151,16 @@ class Handler(BaseHTTPRequestHandler):
         if len(pcm) != length:
             return self.send_json(400, {"error": "short_body"}, close=True)
 
+        prompt, prompt_ok = request_prompt(self.headers.get("X-Stt-Prompt"))
+        if not prompt_ok:
+            return self.send_json(400, {"error": "bad_prompt"})
         started = time.monotonic()
         seconds = round(length / BYTES_PER_SECOND, 3)
         if not model_lock.acquire(timeout=WAIT_S):
             log(f"transcribe 503 busy audio={seconds}s")
             return self.send_json(503, {"error": "busy"})
         try:
-            text = transcribe(pcm)
+            text = transcribe(pcm, prompt)
         except Exception as error:  # the audio is never logged, only the failure type
             log(f"transcribe 500 {type(error).__name__} audio={seconds}s")
             return self.send_json(500, {"error": "transcribe_failed"})
