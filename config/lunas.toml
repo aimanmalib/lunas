@@ -80,6 +80,7 @@ model = "base.en"      # faster-whisper model baked into the lunas-stt image (st
 max_seconds = 5        # longest recording the glasses send; the server refuses more
 stt_url = "http://lunas-stt:8790/transcribe"   # the sidecar on the Docker network (deploy/compose.yaml)
 stt_timeout_ms = 15000 # speech to text gives up after this long; the lens then says "Didn't catch that"
+min_speech_rms = 0.01  # loudest 100 ms below this = no speech: answered "Didn't catch that" without speech to text
 requests_per_minute_per_device = 10
 
 [networks.testnet]

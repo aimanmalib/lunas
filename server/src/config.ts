@@ -86,6 +86,7 @@ export const configSchema = z
       requests_per_minute_per_device: positiveInt,
       stt_url: z.url(),
       stt_timeout_ms: positiveInt,
+      min_speech_rms: z.number().gt(0).lt(1),
     }),
     // Read by deploy/uptime.sh only (bash); validated here so a typo fails the server tests, not a silent cron.
     uptime: z.object({ lag_warn_s: positiveInt, pay_every_s: positiveInt, pay_warn_s: positiveInt, pay_wait_s: positiveInt, device_max_age_s: positiveInt }),

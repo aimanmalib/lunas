@@ -14,7 +14,13 @@ function fakeStt(words: string | Error) {
   return { stt, calls };
 }
 
-const pcm = (seconds: number): Buffer => Buffer.alloc(Math.round(seconds * 16_000) * 2);
+/** A 300 Hz tone at about a third of full scale: loud enough to count as speech for the silence check. */
+const pcm = (seconds: number, amp = 0.3): Buffer => {
+  const n = Math.round(seconds * 16_000);
+  const b = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i += 1) b.writeInt16LE(Math.round(Math.sin((i * 2 * Math.PI * 300) / 16_000) * amp * 32767), i * 2);
+  return b;
+};
 
 async function setup(words: string | Error) {
   const f = fakeStt(words);
@@ -53,6 +59,13 @@ describe("POST /api/voice", () => {
     for (let i = 0; i < config.voice.requests_per_minute_per_device; i += 1) expect((await limited.say(pcm(0.5))).statusCode).toBe(200);
     expect((await limited.say(pcm(0.5))).json()).toEqual({ error: "rate_limited" });
     expect((await (await setup(new Error("down"))).say(pcm(1))).json()).toEqual({ error: "stt_failed" });
+  });
+
+  it("answers silence without calling speech to text (Whisper can turn silence into its prompt's words)", async () => {
+    const { say, calls } = await setup("five cents");
+    expect((await say(pcm(1.5, 0))).json()).toEqual({ text: "", amountNano: null, reason: "silence" });
+    expect((await say(pcm(1.5, 0.002))).json()).toEqual({ text: "", amountNano: null, reason: "silence" });
+    expect(calls).toEqual([]);
   });
 
   it("answers 503 when voice is off in config (no speech to text configured)", async () => {
