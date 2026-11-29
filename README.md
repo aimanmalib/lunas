@@ -66,7 +66,8 @@ the second, in one flow with the payment:
   has paused the glasses app.
 - **Pay inside Telegram.** A shop's link `t.me/lunas_pay_bot?start=shop_<id>` gets a shop card with a Pay button that opens the
   pay page as a Mini App. Inside Telegram the page offers only Pay with wallet (TON Connect); the demo wallet button is never
-  shown there. The server checks the Mini App's signed launch data before it pairs a chat from the Mini App.
+  shown there. The server checks the Mini App's signed launch data before it pairs a chat from the Mini App. Measured: 3 of 3
+  TON Connect payments from that page reached `PAID`, each followed by its receipt in the chat.
 - **Leave.** `/delete` removes the shop, its charges and payments.
 
 Measured in a real chat, with message ids: the `telegram` block of [`docs/measured.md`](docs/measured.md). Code:
@@ -150,6 +151,8 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
 - **Telegram in a real chat:** `/pair` with the glasses' code linked the chat; a receipt arrived 0.25 s after `PAID` reached
   the glasses stream; with the glasses app closed the receipt started with "Glasses app closed"; the Mini App's Telegram-signed
   launch data was accepted and refused once altered.
+- **Telegram Mini App payments:** 3 of 3 TON Connect payments from the pay page opened with Telegram-signed launch data reached
+  `PAID` (4.6, 4.8 and 4.2 s from Confirm in Keeper Web, testnet), and each receipt arrived in the chat.
 - **Payment states on testnet:** 5 of 5 cases behaved as specified: exact amount, short then the rest, wrong code, paid twice,
   and paid after expiry. Each links to its transactions.
 - **When the index falls behind:** on 26 Nov the TON Center testnet index fell minutes behind. Six payments were seen 84 to
@@ -214,9 +217,8 @@ them: [`docs/safety.md`](docs/safety.md).
 - **No TON Connect payment from Gram Wallet is measured yet.** TON Connect was measured with Keeper Web on a testnet account;
   the measured Gram Wallet payments used its Send screen. A TON Connect payment from Gram Wallet needs its phone app.
 - **The Telegram check used an MTProto client, not the Telegram app.** A real account (the author's) was driven by Telethon
-  on the server, and the Mini App page was loaded with real Telegram launch data in WebKit, not inside the Telegram app. No
-  payment was made from inside the Mini App: the measured payments are the demo wallet, Gram Wallet's Send screen and
-  TON Connect from Keeper Web in a browser.
+  on the server, and the Mini App page ran in a browser with real Telegram launch data, not inside the Telegram app on a
+  phone. The Mini App payments used Keeper Web; none came from a phone wallet inside Telegram.
 - **The demo depends on a third-party index.** Lunas sees a payment when TON Center's testnet index has it. When that index
   lags, `PAID` is late by the same amount and the lens shows "running late" instead of `PAID`.
 - **A pasted shop address is not verified** as belonging to the seller.

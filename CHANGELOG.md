@@ -7,6 +7,8 @@ Notable changes to Lunas. Dates are UTC. Each line points to the decision record
 - **Demo video v3**: a Telegram scene from a real chat, the hosted preview's lens next to the messages a real account
   received (ADR-0043). 120 s.
 - **Deck**: nine slides for judges and the finalist pitch, `docs/deck.pdf` (ADR-0044).
+- **Telegram Mini App payments measured**: 3 of 3 TON Connect payments from the pay page in Telegram mode, each with its
+  receipt in the chat (ADR-0045).
 
 ## 0.1.0 · 2026-11-29
 

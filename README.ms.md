@@ -68,7 +68,8 @@ pertama dan Telegram saluran kedua, dalam satu aliran bersama bayaran:
 - **Bayar dalam Telegram.** Pautan kedai `t.me/lunas_pay_bot?start=shop_<id>` memberi kad kedai dengan butang Pay yang membuka
   halaman bayar sebagai Mini App. Di dalam Telegram halaman itu menawarkan Pay with wallet (TON Connect) sahaja; butang dompet
   demo tidak pernah dipaparkan di situ. Pelayan menyemak data pelancaran Mini App yang ditandatangani sebelum memasangkan sembang
-  dari Mini App.
+  dari Mini App. Diukur: 3 daripada 3 bayaran TON Connect dari halaman itu mencapai `PAID`, setiap satu diikuti resitnya dalam
+  sembang.
 - **Keluar.** `/delete` membuang kedai, caj dan bayarannya.
 
 Diukur dalam sembang sebenar, dengan id mesej: blok `telegram` dalam [`docs/measured.md`](docs/measured.md). Kod:
@@ -153,6 +154,9 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
 - **Telegram dalam sembang sebenar:** `/pair` dengan kod cermin mata memautkan sembang; resit tiba 0.25 s selepas `PAID` sampai
   ke strim cermin mata; dengan apl cermin mata ditutup resit bermula "Glasses app closed"; data pelancaran Mini App yang
   ditandatangani Telegram diterima, dan ditolak bila diubah.
+- **Bayaran Mini App Telegram:** 3 daripada 3 bayaran TON Connect dari halaman bayar yang dibuka dengan data pelancaran
+  ditandatangani Telegram mencapai `PAID` (4.6, 4.8 dan 4.2 s dari Confirm dalam Keeper Web, testnet), dan setiap resit tiba
+  dalam sembang.
 - **Keadaan bayaran di testnet:** 5 daripada 5 kes berkelakuan seperti spesifikasi (tepat, kurang lalu baki, kod salah,
   dibayar dua kali, selepas luput), setiap satu berpautan transaksi.
 - **Bila indeks ketinggalan:** pada 26 Nov indeks testnet TON Center ketinggalan beberapa minit. Enam bayaran dilihat 84 hingga
@@ -215,9 +219,8 @@ sudah diputuskan pemadan, jadi ia tidak boleh mengumumkan `PAID` yang tidak dibu
 - **Belum ada bayaran TON Connect dari Gram Wallet yang diukur.** TON Connect diukur dengan Keeper Web pada akaun testnet; bayaran
   Gram Wallet yang diukur memakai skrin Send. Bayaran TON Connect dari Gram Wallet memerlukan apl telefonnya.
 - **Semakan Telegram memakai klien MTProto, bukan apl Telegram.** Akaun sebenar (milik penulis) dipandu Telethon di pelayan,
-  dan halaman Mini App dimuat dengan data pelancaran Telegram sebenar dalam WebKit, bukan di dalam apl Telegram. Tiada bayaran
-  dibuat dari dalam Mini App: bayaran yang diukur ialah dompet demo, skrin Send Gram Wallet dan TON Connect dari Keeper Web dalam
-  pelayar.
+  dan halaman Mini App berjalan dalam pelayar dengan data pelancaran Telegram sebenar, bukan di dalam apl Telegram pada telefon.
+  Bayaran Mini App memakai Keeper Web; tiada yang datang dari dompet telefon di dalam Telegram.
 - **Demo bergantung pada indeks pihak ketiga.** Lunas melihat bayaran bila indeks testnet TON Center memilikinya. Bila indeks itu
   lewat, `PAID` lewat sebanyak itu juga dan kanta memapar "lewat" dan bukan `PAID`.
 - **Alamat kedai yang ditampal tidak disahkan** milik penjual.
