@@ -155,15 +155,29 @@ export class EvenMic implements Mic {
 export class BrowserMic implements Mic {
   private collector: PcmCollector | null = null;
   private stopAll: (() => void) | null = null;
+  private ctx: AudioContext | null = null;
 
   constructor(private readonly rule: PauseRule = DEFAULT_PAUSE) {}
+
+  /** Call synchronously inside the tap or click that starts listening: Safari on iPhone only lets an AudioContext run when
+   * it is created or resumed in a user gesture, and the microphone prompt in start() ends that gesture. */
+  prime(): void {
+    try {
+      this.ctx ??= new AudioContext();
+      if (this.ctx.state === "suspended") void this.ctx.resume();
+    } catch {
+      this.ctx = null;
+    }
+  }
 
   async start(onPause: () => void): Promise<boolean> {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
       });
-      const ctx = new AudioContext();
+      const ctx = this.ctx ?? new AudioContext();
+      this.ctx = ctx;
+      if (ctx.state === "suspended") await ctx.resume().catch(() => undefined);
       const source = ctx.createMediaStreamSource(stream);
       // ScriptProcessorNode is deprecated but runs everywhere without a worklet file; 4096 frames ≈ 85 ms at 48 kHz.
       const node = ctx.createScriptProcessor(4096, 1, 1);
@@ -176,7 +190,7 @@ export class BrowserMic implements Mic {
         node.disconnect();
         source.disconnect();
         for (const track of stream.getTracks()) track.stop();
-        void ctx.close();
+        // The context stays open for the next press (closing it would need a new user gesture on iPhone).
       };
       return true;
     } catch {

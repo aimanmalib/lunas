@@ -55,6 +55,7 @@ async function main(): Promise<void> {
     { ink: "#000", glow: css.getPropertyValue("--lens").trim() || "#3cfa44", font: css.getPropertyValue("--lens-font").trim() || "sans-serif" },
     () => console.info("[lunas] exit=requested (the glasses would show the exit dialog)"),
   );
+  const mic = settings.voice ? new BrowserMic({ ...DEFAULT_PAUSE, maxBytes: settings.voiceMaxS * PCM_BYTES_PER_SECOND }) : null;
   const app = new Controller({
     display,
     api: new HttpApi(settings.apiOrigin),
@@ -64,7 +65,7 @@ async function main(): Promise<void> {
     clock,
     defaultLanguage: language,
     // The browser's microphone stands in for the G2 one: same PCM, same /api/voice, same LISTEN → CONFIRM screens.
-    mic: settings.voice ? new BrowserMic({ ...DEFAULT_PAUSE, maxBytes: settings.voiceMaxS * PCM_BYTES_PER_SECOND }) : null,
+    mic,
   });
 
   const words = (s: Snapshot): void => {
@@ -80,7 +81,10 @@ async function main(): Promise<void> {
     if (s.shop && !location.pathname.endsWith(`/${s.shop.id}`)) history.replaceState(null, "", `/preview/${s.shop.id}${location.search}`);
   });
   for (const b of document.querySelectorAll<HTMLButtonElement>("[data-input]")) {
-    b.addEventListener("click", () => press(app, b.dataset["input"] as Input));
+    b.addEventListener("click", () => {
+      mic?.prime(); // the "Say amount" row is reached with these buttons too
+      press(app, b.dataset["input"] as Input);
+    });
   }
   // "Say amount": on G2 the merchant holds the touch pad and speaks; here one press starts listening, and the recording ends
   // by itself after a short pause (same pause rule as the glasses), so a browser permission prompt cannot cut it short.
@@ -88,6 +92,7 @@ async function main(): Promise<void> {
   if (say && settings.voice) {
     say.hidden = false;
     say.addEventListener("click", () => {
+      mic?.prime(); // inside the click: lets the audio context run on iPhone Safari
       if (app.snapshot().screen === "READY") app.dispatch({ type: "hold" });
     });
   }
