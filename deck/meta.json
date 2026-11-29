@@ -30,7 +30,7 @@
   "links": []
  },
  {
-  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nRead and write\nTwo taps, or say the amount\nTap on the ready screen: the preset list opens with the last amount sold first. Tap again: the charge is open.\nOr hold the touch pad or ring and say it: \"five cents\". The lens asks \"Charge 0.05 test GRAM?\" and one tap opens the charge.\nSpeech to text runs on the Lunas server (faster-whisper); a fixed grammar reads the amount, and the seller confirms it with a tap.\nMeasured: two taps arm a charge 5 of 5 times; 12 of 12 spoken amounts gave the right amount.\nReady, preset list, waiting, PAID: Even Hub simulator frames",
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nRead and write\nTwo taps, or say the order\nTap on the ready screen: the preset list opens with the last amount sold first. Tap again: the charge is open.\nOr hold the touch pad or ring and say it: \"two teh tarik\". The lens asks \"Charge 0.06 test GRAM?\" with \"2 x Teh tarik\" under it, priced from the shop's own menu; one tap opens the charge. \"five cents\" works too.\nSpeech to text runs on the Lunas server (faster-whisper, prompted with the shop's menu); fixed grammars read the order or amount, and the seller confirms with a tap.\nMeasured: two taps arm a charge 5 of 5 times; 18 of 18 spoken orders and 12 of 12 spoken amounts gave the right amount.\nReady, preset list, waiting, PAID: Even Hub simulator frames",
   "links": []
  },
  {

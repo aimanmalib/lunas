@@ -19,11 +19,14 @@ The narration is an AI clone of my own voice (ElevenLabs). Captions are generate
 ## In the voice measurements
 
 The 12 spoken-amount clips that H5 and the voice-preview block use were made with ElevenLabs text-to-speech in three stock
-voices (Sarah, George, Charlie). They are recorded speech, not live speakers, and the README says so.
+voices (Sarah, George, Charlie). The 18 order clips of H5b ("two teh tarik") and the voice-order block use three other voices:
+two stock voices (Laura, Will) and an ElevenLabs clone of my own voice (Aiman). The first six order phrases were tried in the
+H5 voices while building ADR-0048; the H5b voices were not. All are recorded speech, not live speakers, and the README says so.
 
 ## In the product
 
 No language model. Amounts come from configured presets or, when the seller holds and speaks, from speech to text
 (faster-whisper `base.en`, a speech recognition model running on the Lunas server) followed by a fixed word grammar
-(`packages/shared/src/amount.ts`); the seller confirms the amount with a tap. Payments are matched by exact rules
+(`packages/shared/src/amount.ts`, or `order.ts` for an order of one menu item priced from the shop's menu; the speech-to-text
+prompt names that menu); the seller confirms the amount with a tap. Payments are matched by exact rules
 (`packages/shared/src/matcher.ts`), and the glasses show only what the server's matcher recorded.

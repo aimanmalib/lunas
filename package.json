@@ -1,7 +1,7 @@
 {
   "name": "lunas",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "See PAID in your Even G2 glasses once a customer's TON testnet payment is final. Pay page with TON Connect; tested from Gram Wallet.",
   "license": "MIT",
   "type": "module",

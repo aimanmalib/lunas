@@ -2,6 +2,14 @@
 
 Notable changes to Lunas. Dates are UTC. Each line points to the decision record that explains it.
 
+## 0.2.1 · 2026-11-29
+
+- **Order by voice with the shop's own item names**: "two teh tarik" on the lens asks "Charge 0.06 test GRAM?" with
+  "2 x Teh tarik" under it, and one tap opens the charge. The server names the shop's menu in the speech-to-text prompt and a
+  fixed order grammar prices the first item named from the menu; a leftover number word charges nothing. 18 of 18 recorded
+  orders right with voices not used while building it, 3 of 3 paid end to end on testnet; spoken amounts still 12 of 12
+  (ADR-0048).
+
 ## 0.2.0 · 2026-11-29
 
 - **Say the amount**: hold the touch pad or ring and say it ("five cents"); the lens asks "Charge 0.05 test GRAM?" and one tap
