@@ -154,7 +154,7 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
   wallet) reached `PAID` through TON Connect from the pay page (5.9, 7.6 and 5.7 s from Confirm in the wallet). Gram Wallet
   through TON Connect is not measured ([ADR-0039](docs/decisions/0039-ton-connect-measured-with-keeper-web.md)).
 - **Voice:** 12 of 12 spoken amounts gave the right amount through the hosted voice path (text-to-speech clips in three
-  voices, median 1380 ms per request), and in the browser preview a spoken "five cents" went from Say amount to `CONFIRM` to
+  voices, median 1347 ms per request), and in the browser preview a spoken "five cents" went from Say amount to `CONFIRM` to
   `PAID` 3 of 3 times on testnet (H5 and the voice-preview block).
 - **Telegram in a real chat:** `/pair` with the glasses' code linked the chat; a receipt arrived 0.22 s after `PAID` reached
   the glasses stream; with the glasses app closed the receipt started with "Glasses app closed"; the Mini App's Telegram-signed

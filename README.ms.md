@@ -157,7 +157,7 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
   yang sama) mencapai `PAID` melalui TON Connect dari halaman bayar (5.9, 7.6 dan 5.7 s dari Confirm dalam dompet). Gram Wallet
   melalui TON Connect belum diukur ([ADR-0039](docs/decisions/0039-ton-connect-measured-with-keeper-web.md)).
 - **Suara:** 12 daripada 12 amaun yang disebut memberi amaun yang betul melalui laluan suara dihos (klip teks-ke-suara dalam
-  tiga suara, median 1380 ms setiap permintaan), dan dalam pratonton pelayar "five cents" yang disebut bergerak dari Say amount
+  tiga suara, median 1347 ms setiap permintaan), dan dalam pratonton pelayar "five cents" yang disebut bergerak dari Say amount
   ke `CONFIRM` ke `PAID` 3 daripada 3 kali di testnet (H5 dan blok voice-preview).
 - **Telegram dalam sembang sebenar:** `/pair` dengan kod cermin mata memautkan sembang; resit tiba 0.22 s selepas `PAID` sampai
   ke strim cermin mata; dengan apl cermin mata ditutup resit bermula "Glasses app closed"; data pelancaran Mini App yang
