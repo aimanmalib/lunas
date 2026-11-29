@@ -7,10 +7,10 @@
 <p align="center"><b>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</b> · <i>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</i><br>
 <a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; video demo, 98 s</b></a> · <a href="https://lunas.sasateguh.com/ms/">cuba dalam pelayar</a> · <a href="https://t.me/lunas_pay_bot">bot Telegram</a> · <a href="#untuk-juri-dua-minit">untuk juri: dua minit</a> · <a href="docs/deck.pdf">slaid, 9</a> · <a href="docs/measured.md">ukuran</a> · <a href="CHANGELOG.md">log perubahan</a> · <a href="README.md">English</a> · Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-<p align="center">30 daripada 30 bayaran di TON testnet menukar kanta ke <code>PAID</code>, median 2.7 s selepas TON Center menerima pindahan. Sembang Telegram yang dipasangkan menerima resit 0.22 s selepas <code>PAID</code> (<a href="docs/measured.md">ukuran</a>).</p>
+<p align="center">30 daripada 30 bayaran di TON testnet menukar kanta ke <code>PAID</code>, median 2.7 s selepas TON Center menerima pindahan. 12 daripada 12 amaun yang disebut didengar dengan betul. Sembang Telegram yang dipasangkan menerima resit 0.22 s selepas <code>PAID</code> (<a href="docs/measured.md">ukuran</a>).</p>
 
-<p align="center"><img src="docs/images/lens-flow.gif" width="576" alt="Kanta Lunas dalam simulator Even Hub: skrin sedia, satu ketik membuka senarai pratetap, ketik kedua membuka caj 0.02 test GRAM dengan kod dan kiraan detik, kemudian PAID bertulisan besar"></p>
-<p align="center"><sub>Simulator Even Hub, 576 × 288. Ketik, ketik, menunggu, kemudian <code>PAID</code> dari pindahan TON testnet sebenar (bingkai dari dua larian).</sub></p>
+<p align="center"><img src="docs/images/lens-flow.gif" width="410" alt="Ketik, ketik: kanta Lunas dalam simulator Even Hub dari skrin sedia ke senarai pratetap, membuka caj 0.02 test GRAM dengan kod dan kiraan detik, kemudian PAID bertulisan besar"> <img src="docs/images/lens-voice.gif" width="410" alt="Atau sebut: kanta memaparkan Listening, kemudian Charge 0.05 test GRAM? dengan tap yes, kemudian menunggu 0.05 test GRAM, kemudian PAID"></p>
+<p align="center"><sub>Kiri: ketik, ketik (simulator Even Hub). Kanan: tahan dan sebut “five cents”, kemudian satu ketik untuk sahkan (pratonton pelayar; mikrofonnya memainkan suara rakaman; masa menunggu dipendekkan). Kedua-duanya berakhir dengan <code>PAID</code> dari pindahan TON testnet sebenar.</sub></p>
 
 Lunas ialah apl cermin mata untuk Even Realities G2, bersama pelayan kecil, halaman bayar dan bot Telegram. Penjual
 mencaj amaun dengan dua ketik pada cermin mata. Pelanggan membayar dari dompet TON. Bila pindahan muktamad di TON testnet,

@@ -7,10 +7,10 @@
 <p align="center"><b>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</b> · <i>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</i><br>
 <a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; demo video, 98 s</b></a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#for-judges-two-minutes">for judges: two minutes</a> · <a href="docs/deck.pdf">slides, 9</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-<p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. A paired Telegram chat got the receipt 0.22 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
+<p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. 12 of 12 spoken amounts were heard right. A paired Telegram chat got the receipt 0.22 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
 
-<p align="center"><img src="docs/images/lens-flow.gif" width="576" alt="The Lunas lens in the Even Hub simulator: the ready screen, a tap opens the preset list, a second tap arms a charge for 0.02 test GRAM with a code and a countdown, then PAID in large type"></p>
-<p align="center"><sub>Even Hub simulator, 576 × 288. Tap, tap, waiting, then <code>PAID</code> from a real TON testnet transfer (frames from two runs).</sub></p>
+<p align="center"><img src="docs/images/lens-flow.gif" width="410" alt="Tap, tap: the Lunas lens in the Even Hub simulator goes from the ready screen to the preset list, arms a charge for 0.02 test GRAM with a code and a countdown, then shows PAID in large type"> <img src="docs/images/lens-voice.gif" width="410" alt="Or say it: the lens shows Listening, then Charge 0.05 test GRAM? with tap yes, then waiting for 0.05 test GRAM, then PAID"></p>
+<p align="center"><sub>Left: tap, tap (Even Hub simulator). Right: hold and say “five cents”, then one tap to confirm (browser preview; its microphone played a recorded voice; the wait is shortened). Both end in <code>PAID</code> from a real TON testnet transfer.</sub></p>
 
 Lunas is a glasses app for Even Realities G2 with a small server, a pay page and a Telegram bot. The seller charges an
 amount with two taps on the glasses. The customer pays from a TON wallet. When the transfer is final on TON testnet, the lens
