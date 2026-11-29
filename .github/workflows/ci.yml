@@ -28,7 +28,7 @@ jobs:
       - name: Lint, types, unit tests, build
         run: bash scripts/gerbang-ujian.sh
       - name: Build the simulator image (deploy/sim)
-        run: docker build -t lunas-sim:0.9.5 deploy/sim
+        run: docker build --build-arg APT_MIRROR=http://azure.archive.ubuntu.com/ubuntu -t lunas-sim:0.9.5 deploy/sim
       - name: Simulator smoke (boot, then the full charge flow)
         run: bash scripts/sim.sh flow
       - name: Pack the .ehpk and run the reviewer checklist (H9)

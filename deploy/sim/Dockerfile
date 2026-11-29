@@ -4,8 +4,14 @@ FROM node:22.23.1-bookworm-slim AS node
 
 FROM ubuntu:24.04
 ARG SIMULATOR_VERSION=0.9.5
-RUN apt-get update \
- && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+# Package mirror. Empty = the image's own (archive/security.ubuntu.com). CI passes the Azure mirror the GitHub runners use, because
+# archive.ubuntu.com was unreachable from the runners on 2026-11-29 and every CI run failed here.
+ARG APT_MIRROR=
+RUN if [ -n "$APT_MIRROR" ]; then \
+      sed -i "s#http://archive.ubuntu.com/ubuntu/#$APT_MIRROR/#g; s#http://security.ubuntu.com/ubuntu/#$APT_MIRROR/#g" /etc/apt/sources.list.d/ubuntu.sources; \
+    fi \
+ && apt-get -o Acquire::Retries=5 update \
+ && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
       libwebkit2gtk-4.1-0 xvfb xauth libasound2t64 ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
