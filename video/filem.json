@@ -1,6 +1,6 @@
 {
- "_nota": "Lunas demo video v3 (ADR-0043: a Telegram scene at 80–102 s; v2 JB3; v1 P4c, PRAHANTAR §7 storyboard). Voice start times (seconds) are set so the words land on the footage: 'tap once' on the first tap, 'says PAID' on the PAID frame of the lens cut (PAID at 47.0 s). Scene times live in index.tmpl. After a change: python3 -P -E ~/hackathon/pakej video bina ~/lunas, then akhir. Late/offline panels: start, duration and media offset (lens-late: NO PAYMENT at 4.33 s, RECEIVED at 8.27 s; lens-offline: NO CONNECTION at 4.18 s). bukti_tc is on the proof card only, never in the narration (no TON Connect phone recording yet).",
- "tempoh": 120,
+ "_nota": "Lunas demo video v4 (ADR-0046: a voice scene at 80–92 s; ADR-0043: the Telegram scene, now 92–114 s; v2 JB3; v1 P4c, PRAHANTAR §7 storyboard). Voice start times (seconds) are set so the words land on the footage: 'tap once' on the first tap, 'says PAID' on the PAID frame of the lens cut (PAID at 47.0 s). Scene times live in index.tmpl. After a change: python3 -P -E ~/hackathon/pakej video bina ~/lunas, then akhir. Late/offline panels: start, duration and media offset (lens-late: NO PAYMENT at 4.33 s, RECEIVED at 8.27 s; lens-offline: NO CONNECTION at 4.18 s). bukti_tc is on the proof card only, never in the narration (no TON Connect phone recording yet).",
+ "tempoh": 132,
  "sari": {
   "maks_perkataan": 7,
   "tanpa": []
@@ -31,20 +31,24 @@
    "mula": 64.0
   },
   {
-   "id": "telegram",
+   "id": "suara",
    "mula": 80.4
   },
   {
+   "id": "telegram",
+   "mula": 92.4
+  },
+  {
    "id": "resit",
-   "mula": 90.6
+   "mula": 102.6
   },
   {
    "id": "bukti",
-   "mula": 102.8
+   "mula": 114.8
   },
   {
    "id": "akhir",
-   "mula": 110.8
+   "mula": 122.8
   }
  ],
  "teks": {
@@ -69,6 +73,6 @@
   "tg_receipt_id": "message 113952",
   "tg_closed": "Glasses app closed. Received 0.03 test GRAM.\n■ PAID 0.03 test GRAM\nKopi Demo · code WQ3Q\nfrom 0QCtRD…dpU_\nTransfer: testnet.tonviewer.com/transaction/622f00…",
   "tg_closed_id": "message 113953",
-  "bukti_tg": "Telegram receipt 0.25 s after PAID, in a real chat"
+  "bukti_tg": "Telegram receipt 0.22 s after PAID, in a real chat"
  }
 }

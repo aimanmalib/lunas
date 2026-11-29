@@ -5,7 +5,8 @@
      appears only inside lens footage. v2: product footage panels are 1440 px wide (75 % of the frame).
      Footage: video/assets/lens-*.mp4 (scripts/video-shots.sh, Even Hub simulator), preview-total.mp4
      wallet-zoom.mp4, lens-zoom.mp4, wallet-activity.mp4 (scripts/video-assets.sh, the J1 Gram Wallet recording), docs/screens/paid.png (simulator, TON testnet),
-     lens-pair.mp4 (v3, ADR-0043: the hosted browser preview's lens canvas during a real Telegram pairing and testnet payment). -->
+     lens-pair.mp4 (v3, ADR-0043: the hosted browser preview's lens canvas during a real Telegram pairing and testnet payment),
+     lens-voice.mp4 (v4, ADR-0046: the preview's lens while its microphone plays a recorded "five cents", then PAID on testnet). -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -55,7 +56,11 @@
       .casev { left: 384px; top: 210px; width: 1152px; height: 576px; }
       #case-short { left: 384px; } #case-late { left: 760px; } #case-off { left: 1060px; }
       #gagal-nota { left: 384px; top: 812px; max-width: 1152px; }
-      /* 7 Telegram: lens preview left, the real chat right (messages as received in the capture run, ADR-0043) */
+      /* 7 voice: hold and say the amount (ADR-0046), the preview's lens in real time */
+      #voice-lens { left: 240px; top: 150px; width: 1440px; height: 720px; }
+      #chip-voice { left: 240px; top: 80px; }
+      #voice-said { position: absolute; left: 1210px; top: 890px; font: 600 34px/1.2 var(--fon-teks); color: var(--dakwat); }
+      /* 8 Telegram: lens preview left, the real chat right (messages as received in the capture run, ADR-0043) */
       #tg-lens { left: 80px; top: 230px; width: 1120px; height: 560px; }
       #tg-closed { position: absolute; left: 80px; top: 230px; width: 1120px; height: 560px; background: #000; border: 2px solid var(--garis); border-radius: 28px; display: flex; flex-direction: column; justify-content: center; padding: 0 64px; }
       #tg-closed b { font: 800 72px/1.05 var(--fon-paparan); color: var(--dakwat); letter-spacing: -0.02em; }
@@ -70,11 +75,11 @@
       .bub { max-width: 500px; padding: 14px 18px; border-radius: 18px; font: 500 25px/1.38 var(--fon-teks); color: var(--dakwat); background: var(--latar); border: 2px solid var(--garis); white-space: pre-line; }
       .bub.out { align-self: flex-end; border-color: var(--aksen); }
       .bub small { display: block; font: 500 19px/1.2 var(--fon-mono); color: var(--lembut); margin-top: 8px; }
-      /* 8 proof */
+      /* 9 proof */
       #bukti-n { position: absolute; left: 200px; top: 190px; font: 800 220px/1 var(--fon-mono); letter-spacing: -0.04em; }
       #bukti-l { position: absolute; left: 210px; top: 430px; font: 600 54px/1.2 var(--fon-teks); }
       #bukti-rows { position: absolute; left: 210px; top: 560px; font: 500 40px/1.6 var(--fon-teks); color: var(--lembut); }
-      /* 9 end card */
+      /* 10 end card */
       #akhir-url { position: absolute; left: 200px; top: 300px; font: 800 96px/1 var(--fon-mono); letter-spacing: -0.03em; color: var(--dakwat); }
       #akhir-repo { position: absolute; left: 204px; top: 440px; font: 500 48px/1 var(--fon-mono); color: var(--lembut); }
       #akhir-bar { position: absolute; left: 204px; top: 560px; width: 160px; height: 8px; background: var(--aksen); }
@@ -133,7 +138,13 @@
       <video id="late-v" class="clip lensv casev" src="assets/lens-late.mp4" data-start="{{late_start}}" data-duration="{{late_dur}}" data-media-start="{{late_media}}" data-track-index="14" muted playsinline ></video>
       <video id="off-v" class="clip lensv casev" src="assets/lens-offline.mp4" data-start="{{off_start}}" data-duration="{{off_dur}}" data-media-start="{{off_media}}" data-track-index="15" muted playsinline ></video>
 
-      <div id="s-telegram" class="clip scene" data-start="80" data-duration="22" data-track-index="1" data-track-kind="graphics">
+      <div id="s-suara" class="clip scene" data-start="80" data-duration="12" data-track-index="1" data-track-kind="graphics">
+        <div id="chip-voice" class="chip">Lunas browser preview · the microphone plays a recorded voice saying “five cents”</div>
+        <div id="voice-said" class="tag">hold · say · tap to confirm</div>
+      </div>
+      <video id="voice-lens" class="clip lensv" src="assets/lens-voice.mp4" data-start="80" data-duration="11.4" data-media-start="0" data-track-index="19" muted playsinline></video>
+
+      <div id="s-telegram" class="clip scene" data-start="92" data-duration="22" data-track-index="1" data-track-kind="graphics">
         <div id="chip-tg-lens" class="chip">Lunas browser preview · TON testnet</div>
         <div id="tg-closed"><b>Glasses app closed</b><span>Later: Lunas is not open on the glasses, a customer pays 0.03 test GRAM.</span></div>
         <div id="tg-later">7 s later</div>
@@ -147,15 +158,15 @@
           </div>
         </div>
       </div>
-      <video id="tg-lens" class="clip lensv" src="assets/lens-pair.mp4" data-start="80" data-duration="13.8" data-media-start="0" data-track-index="18" muted playsinline></video>
+      <video id="tg-lens" class="clip lensv" src="assets/lens-pair.mp4" data-start="92" data-duration="13.8" data-media-start="0" data-track-index="18" muted playsinline></video>
 
-      <div id="s-bukti" class="clip scene" data-start="102" data-duration="8" data-track-index="1" data-track-kind="graphics">
+      <div id="s-bukti" class="clip scene" data-start="114" data-duration="8" data-track-index="1" data-track-kind="graphics">
         <div id="bukti-n">{{bukti_n}}</div>
         <div id="bukti-l">{{bukti_baris}}</div>
         <div id="bukti-rows"><div>{{bukti_p50}}</div><div>{{bukti_gram}}</div><div>{{bukti_tc}}</div><div>{{bukti_tg}}</div><div>{{bukti_tx}}</div></div>
       </div>
 
-      <div id="s-akhir" class="clip scene" data-start="110" data-duration="10" data-track-index="1" data-track-kind="graphics">
+      <div id="s-akhir" class="clip scene" data-start="122" data-duration="10" data-track-index="1" data-track-kind="graphics">
         <div id="akhir-url">{{url}}</div>
         <div id="akhir-repo">{{repo}}</div>
         <div id="akhir-bar"></div>
@@ -197,23 +208,25 @@
       tl.set("#case-late", { color: "var(--danger)" }, {{late_start}});
       tl.set("#case-late", { color: "var(--lembut)" }, {{off_start}});
       tl.set("#case-off", { color: "var(--danger)" }, {{off_start}});
-      // Telegram (ADR-0043): lens clip = capture run times 7.0–13.6, 14.3–17.6, 24.3–28.2 s → scene 80.0–93.8. Bubbles appear when the
-      // account received them in that run: /pair sent at 10.31 s → 83.31, "Paired" 11.40 s → 84.40, PAID on the lens 25.34 s → 90.94,
-      // receipt 25.40 s → 91.0. The closed-app receipt came later in the same run, after the preview tab was closed.
+      // Voice (v4, ADR-0046): the preview's lens in real time, LISTEN 0.86 s → CONFIRM 4.72 → WAITING 5.90 → PAID 10.78 of the run.
+      tl.fromTo("#voice-said", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 80.6);
+      // Telegram (ADR-0043, +12 s in v4): lens clip = capture run times 7.0–13.6, 14.3–17.6, 24.3–28.2 s → scene 92.0–105.8. Bubbles
+      // appear when the account received them in that run: /pair sent at 10.31 s → 95.31, "Paired" 11.40 s → 96.40, PAID on the
+      // lens 25.34 s → 102.94, receipt 25.40 s → 103.0. The closed-app receipt came later, after the preview tab was closed.
       ["#tg-b1", "#tg-b2", "#tg-b3", "#tg-b4"].forEach((id) => tl.set(id, { display: "none" }, 0));
       tl.set("#tg-closed", { opacity: 0 }, 0);
       tl.set("#tg-later", { opacity: 0 }, 0);
-      tl.set("#tg-b1", { display: "block" }, 83.31);
-      tl.set("#tg-b2", { display: "block" }, 84.4);
-      tl.set("#tg-later", { opacity: 1 }, 89.9);
-      tl.set("#tg-later", { opacity: 0 }, 91.4);
-      tl.set("#tg-b3", { display: "block" }, 91.0);
-      tl.set("#tg-closed", { opacity: 1 }, 93.8);
-      tl.set("#tg-b4", { display: "block" }, 95.0);
-      tl.fromTo("#bukti-n", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 102.2);
-      tl.fromTo("#bukti-rows", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 104.5);
-      tl.fromTo("#akhir-url", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power3.out" }, 110.2);
-      tl.fromTo("#akhir-pen", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 112.0);
+      tl.set("#tg-b1", { display: "block" }, 95.31);
+      tl.set("#tg-b2", { display: "block" }, 96.4);
+      tl.set("#tg-later", { opacity: 1 }, 101.9);
+      tl.set("#tg-later", { opacity: 0 }, 103.4);
+      tl.set("#tg-b3", { display: "block" }, 103.0);
+      tl.set("#tg-closed", { opacity: 1 }, 105.8);
+      tl.set("#tg-b4", { display: "block" }, 107.0);
+      tl.fromTo("#bukti-n", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 114.2);
+      tl.fromTo("#bukti-rows", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 116.5);
+      tl.fromTo("#akhir-url", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power3.out" }, 122.2);
+      tl.fromTo("#akhir-pen", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 124.0);
       document.querySelectorAll(".cap span").forEach((s) => {
         const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
         tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);

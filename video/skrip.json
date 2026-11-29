@@ -26,6 +26,10 @@
    "sari": "If they send too little, the lens says so and the sale stays open. If the payment comes late, it never says PAID. If the connection drops, the lens tells me."
   },
   {
+   "id": "suara",
+   "sari": "Or hold the touch pad and say the amount. The lens asks first, and one tap opens the charge."
+  },
+  {
    "id": "telegram",
    "sari": "Pair the glasses with Telegram once. Send the code on the lens to the Lunas bot."
   },

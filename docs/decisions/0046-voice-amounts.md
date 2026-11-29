@@ -36,6 +36,8 @@ text, so `[voice] enabled` stayed false and the lens never offered speaking (ADR
 ## Consequences
 
 - Charging is still two taps by default; voice is an option for amounts that are not presets.
+- Demo video v4 adds a 12 s voice scene at 80–92 s: the preview's lens in real time while its microphone plays the recorded
+  "five cents" (Listening, the confirm question, the tap, `PAID` on testnet). The Telegram scene moves to 92–114 s; 132 s in all.
 - English amounts only ("five cents", "zero point zero five", "point zero three"); Malay number words are not in the grammar.
 
 ## Reverting
