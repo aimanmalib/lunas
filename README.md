@@ -16,6 +16,9 @@ Lunas is a glasses app for Even Realities G2 with a small server, a pay page and
 amount with two taps on the glasses. The customer pays from a TON wallet. When the transfer is final on TON testnet, the lens
 says `PAID`, and the seller never looks down at a phone. A paired Telegram chat gets a receipt for every sale.
 
+**What Lunas does that Even AI can't:** Even AI answers what you ask it; it does not watch a shop's wallet. Lunas watches the
+TON chain for the payment that carries this charge's code and shows `PAID` only when that transfer is final.
+
 Built for the Heads Up: Even Realities Hackathon: Track 02 (Crypto and DeFi, Gram Wallet) and Track 01 (Messaging and News,
 Telegram).
 
@@ -98,6 +101,11 @@ works, but everyone in the queue hears your sales. Glasses can tell only the sel
 
 People who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor. The
 demo shop is in Malaysia, so it sells Kopi O and Teh Tarik.
+
+Sellers already pay to be told a payment arrived: the TNG Soundbox device alone was RM59.50 (see The problem). Lunas tells
+the seller the same thing in their glasses, privately, with the receipt kept in their own Telegram and nothing held for them:
+the money goes from the customer's wallet straight to the shop's address. How it would charge sellers is not decided; no
+seller pays or uses it today.
 
 ## Try it
 

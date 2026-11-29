@@ -28,7 +28,8 @@
         "A seller hands over a coffee, then looks down: phone, wallet, find the payment, look up. The customer waits.",
         "A screenshot that says \"sent\" proves nothing.",
         "Shops already pay to solve this without a screen: the TNG Soundbox (Dec 2022, RM59.50) and Paytm's Soundbox announce each payment aloud.",
-        "A speaker tells the whole queue. Glasses tell only the seller."
+        "A speaker tells the whole queue. Glasses tell only the seller.",
+        "What Lunas does that Even AI can't: watch the shop's wallet on chain and show PAID only when this charge's payment is final."
       ],
       "gambar": "../docs/screens/paid.png",
       "kapsyen": "The lens after a real TON testnet payment (Even Hub simulator)"
@@ -121,8 +122,9 @@
       "kriteria": "Business potential and safety",
       "poin": [
         "People who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor.",
+        "Sellers already pay to hear that a payment arrived (TNG Soundbox, RM59.50). How Lunas would charge sellers is not decided; no seller pays or uses it today.",
         "Not yet: real G2 hardware (simulator and browser preview only), live speakers in a noisy shop, a TON Connect payment from Gram Wallet itself, real users.",
-        "The Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.1.0 release."
+        "The Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.2.0 release."
       ]
     },
     {

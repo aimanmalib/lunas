@@ -17,6 +17,9 @@ mencaj amaun dengan dua ketik pada cermin mata. Pelanggan membayar dari dompet T
 kanta memaparkan `PAID`, dan penjual tidak perlu menunduk melihat telefon. Sembang Telegram yang dipasangkan menerima resit
 untuk setiap jualan.
 
+**Apa yang Lunas buat yang Even AI tak boleh:** Even AI menjawab apa yang anda tanya; ia tidak memerhati dompet kedai.
+Lunas memerhati rantaian TON untuk bayaran yang membawa kod caj ini dan memaparkan `PAID` hanya bila pindahan itu muktamad.
+
 Dibina untuk Heads Up: Even Realities Hackathon: Trek 02 (Crypto and DeFi, Gram Wallet) dan Trek 01 (Messaging and News,
 Telegram).
 
