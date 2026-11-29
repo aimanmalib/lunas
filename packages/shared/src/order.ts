@@ -86,6 +86,9 @@ export function parseSpokenOrder(text: string, menu: readonly OrderItem[], range
   const found = hits(ws, menu);
   const first = found[0];
   if (!first) return { ok: false, reason: "no_item" };
+  // The prompt read back instead of speech (noise, or a word the model could not place): it says "menu", or names three or
+  // more different items. Real orders measured named one item, sometimes followed by one more from the prompt.
+  if (ws.includes("menu") || new Set(found.map((h) => h.item.label)).size >= 3) return { ok: false, reason: "unclear" };
   const starts = new Set(found.map((h) => h.at));
   const inName = new Set(found.flatMap((h) => Array.from({ length: h.end - h.at }, (_, k) => h.at + k)));
   for (const [i, w] of ws.entries()) {

@@ -31,6 +31,12 @@ describe("parseSpokenOrder", () => {
     expect(parseSpokenOrder("On Kopi O, Teh tarik.", menu, range)).toMatchObject({ ok: true, qty: 1, item: "Kopi O" });
   });
 
+  it("refuses the prompt read back instead of speech: the word menu, or three different items", () => {
+    expect(parseSpokenOrder("Menu: Kopi O, Teh tarik, Roti bakar.", menu, range)).toEqual({ ok: false, reason: "unclear" });
+    expect(parseSpokenOrder("Kopi O, Teh tarik, Roti bakar.", menu, range)).toEqual({ ok: false, reason: "unclear" });
+    expect(parseSpokenOrder("Two teh tarik, one kopi o.", menu, range)).toMatchObject({ ok: true, qty: 2, item: "Teh tarik" });
+  });
+
   it("refuses an order when a number word is not followed by an item name", () => {
     expect(parseSpokenOrder("Two data, Roti Bakar.", menu, range)).toEqual({ ok: false, reason: "unclear" });
     expect(parseSpokenOrder("One in copio.", menu, range)).toEqual({ ok: false, reason: "unclear" });

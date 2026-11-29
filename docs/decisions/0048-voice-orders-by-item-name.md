@@ -25,6 +25,8 @@ with and without the menu in the prompt.
   to seven letters, two for longer ones; names shorter than five letters must match exactly.
 - Only the first item named counts, because of the repeated menu. A number word that is not followed by an item name means part
   of the order was not understood: nothing is returned and the lens says "Didn't catch that". The demo range still applies.
+- Words that say "menu", or name three or more different items, are the prompt read back rather than an order (the model can
+  do this on noise): nothing is returned. The orders measured named one item, sometimes followed by one more from the prompt.
 - No item named: the amount grammar of ADR-0046 reads the words as before.
 - The lens shows what was named under the amount on `CONFIRM` ("Charge 0.06 test GRAM?" / "2 x Teh tarik") and one tap opens
   the charge, as for a spoken amount. Nothing is charged without that tap.
