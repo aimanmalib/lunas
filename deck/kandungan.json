@@ -3,14 +3,22 @@
   "tajuk": "Lunas",
   "bahasa": "en",
   "label": "Heads Up: Even Realities Hackathon · Track 02 + Track 01",
-  "sumber": ["README.md", "docs/measured.md"],
-  "tema": ["brand/tokens.css"],
+  "sumber": [
+    "README.md",
+    "docs/measured.md"
+  ],
+  "tema": [
+    "brand/tokens.css"
+  ],
   "slaid": [
     {
       "jenis": "kulit",
       "tajuk": "Lunas",
       "lead": "See PAID in your Even G2 glasses. Keep your eyes on the customer.",
-      "kaki": ["Try it: https://lunas.sasateguh.com/preview/ · Telegram: https://t.me/lunas_pay_bot · Code: https://github.com/aimanmalib/lunas", "Aiman Malib (Malaysia). Solo build. TON testnet only."]
+      "kaki": [
+        "Try it: https://lunas.sasateguh.com/preview/ · Telegram: https://t.me/lunas_pay_bot · Code: https://github.com/aimanmalib/lunas",
+        "Aiman Malib (Malaysia). Solo build. TON testnet only."
+      ]
     },
     {
       "jenis": "biasa",
@@ -27,13 +35,13 @@
     },
     {
       "jenis": "biasa",
-      "tajuk": "Two taps, no talking",
+      "tajuk": "Two taps, or say the amount",
       "kriteria": "Read and write",
       "poin": [
-        "Tap on the ready screen: the preset list opens with the last amount sold first.",
-        "Tap again: the charge is open, with a four-character code and a countdown.",
-        "The G2 touch pad and the R1 ring send the same events. Double tap backs out or cancels.",
-        "Measured: two taps arm a charge 5 of 5 times in the simulator."
+        "Tap on the ready screen: the preset list opens with the last amount sold first. Tap again: the charge is open.",
+        "Or hold the touch pad or ring and say it: \"five cents\". The lens asks \"Charge 0.05 test GRAM?\" and one tap opens the charge.",
+        "Speech to text runs on the Lunas server (faster-whisper); a fixed grammar reads the amount, and the seller confirms it with a tap.",
+        "Measured: two taps arm a charge 5 of 5 times; 12 of 12 spoken amounts gave the right amount."
       ],
       "gambar": "../docs/images/lens-states.png",
       "kapsyen": "Ready, preset list, waiting, PAID: Even Hub simulator frames"
@@ -67,14 +75,34 @@
       "tajuk": "Measured on TON testnet",
       "kriteria": "Technical execution",
       "angka": [
-        {"nilai": "30 of 30", "label": "demo payments reached PAID"},
-        {"nilai": "2.7 s", "label": "median, 90th percentile 3.3 s, from TON Center accepting the transfer"},
-        {"nilai": "3 of 3", "label": "payments from Gram Wallet itself (Send screen, testnet)"},
-        {"nilai": "3 of 3", "label": "TON Connect payments from Keeper Web (testnet account)"},
-        {"nilai": "0.25 s", "label": "PAID on the glasses stream to the Telegram receipt, in a real chat"},
-        {"nilai": "0 false PAID", "label": "in 1,760 matcher property cases"}
+        {
+          "nilai": "30 of 30",
+          "label": "demo payments reached PAID"
+        },
+        {
+          "nilai": "2.7 s",
+          "label": "median, 90th percentile 3.3 s, from TON Center accepting the transfer"
+        },
+        {
+          "nilai": "3 of 3",
+          "label": "payments from Gram Wallet itself (Send screen, testnet)"
+        },
+        {
+          "nilai": "3 of 3",
+          "label": "TON Connect payments from Keeper Web (testnet account)"
+        },
+        {
+          "nilai": "0.22 s",
+          "label": "PAID on the glasses stream to the Telegram receipt, in a real chat"
+        },
+        {
+          "nilai": "0 false PAID",
+          "label": "in 1,760 matcher property cases"
+        }
       ],
-      "kaki": ["Every number links to its script and transactions in docs/measured.md. The times hold while the TON Center testnet index is current."]
+      "kaki": [
+        "Every number links to its script and transactions in docs/measured.md. The times hold while the TON Center testnet index is current."
+      ]
     },
     {
       "jenis": "biasa",
@@ -84,7 +112,7 @@
         "Testnet only, amounts labelled \"test GRAM\". Nothing moves mainnet funds.",
         "Lunas never holds funds or keys: the customer signs in their own wallet and pays the shop address directly.",
         "The bot sends a receipt only for a payment the matcher already decided, so it cannot announce a PAID the chain did not make.",
-        "No language model touches the money path. /delete removes a shop and its records."
+        "No chat model touches the money path: a spoken amount is read by a fixed grammar and confirmed with a tap. /delete removes a shop and its records."
       ]
     },
     {
@@ -93,7 +121,7 @@
       "kriteria": "Business potential and safety",
       "poin": [
         "People who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor.",
-        "Not yet: real G2 hardware (simulator and browser preview only), voice input, a TON Connect payment from Gram Wallet itself, real users.",
+        "Not yet: real G2 hardware (simulator and browser preview only), live speakers in a noisy shop, a TON Connect payment from Gram Wallet itself, real users.",
         "The Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.1.0 release."
       ]
     },
@@ -101,7 +129,10 @@
       "jenis": "kulit",
       "tajuk": "Try it in two minutes",
       "lead": "Open the browser preview, tap twice, press \"Simulate a customer (testnet)\". Then pair Telegram with /pair and charge again.",
-      "kaki": ["https://lunas.sasateguh.com/preview/ · https://t.me/lunas_pay_bot", "Video: https://youtu.be/rXs3UBDWZYA · Code: https://github.com/aimanmalib/lunas"]
+      "kaki": [
+        "https://lunas.sasateguh.com/preview/ · https://t.me/lunas_pay_bot",
+        "Video: https://youtu.be/rXs3UBDWZYA · Code: https://github.com/aimanmalib/lunas"
+      ]
     }
   ]
 }

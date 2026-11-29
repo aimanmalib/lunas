@@ -24,6 +24,15 @@ text, so `[voice] enabled` stayed false and the lens never offered speaking (ADR
 - **Switch.** `config/lunas.toml [voice] enabled`. Off = no hold hint, no "Say amount" row, `/api/voice` answers 503, exactly the
   previous build.
 
+## Measured (2026-11-29)
+
+- H5: 12 of 12 text-to-speech clips (three voices) gave the right amount through the hosted `/api/voice`, median 1380 ms per
+  request, slowest 1585 ms. The sidecar alone: about 1.3 s per request whatever the clip length, 172 MB of memory.
+- Voice end to end in the browser preview: 3 of 3 runs went from Say amount to `CONFIRM` (about 4 s, including the clip, the
+  pause and speech to text) to `PAID` on testnet, each with its transaction.
+- The Even Hub reviewer checklist passes 7 of 7 on the 0.2.0 package: `g2-microphone` declared and used.
+- Beam size 1 with the default prompt: beam 5 and no prompt were both worse on the same clips (the sidecar's README).
+
 ## Consequences
 
 - Charging is still two taps by default; voice is an option for amounts that are not presets.

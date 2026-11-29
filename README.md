@@ -7,7 +7,7 @@
 <p align="center"><b>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</b> · <i>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</i><br>
 <a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; demo video, 98 s</b></a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#for-judges-two-minutes">for judges: two minutes</a> · <a href="docs/deck.pdf">slides, 9</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-<p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. A paired Telegram chat got the receipt 0.25 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
+<p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. A paired Telegram chat got the receipt 0.22 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
 
 <p align="center"><img src="docs/images/lens-flow.gif" width="576" alt="The Lunas lens in the Even Hub simulator: the ready screen, a tap opens the preset list, a second tap arms a charge for 0.02 test GRAM with a code and a countdown, then PAID in large type"></p>
 <p align="center"><sub>Even Hub simulator, 576 × 288. Tap, tap, waiting, then <code>PAID</code> from a real TON testnet transfer (frames from two runs).</sub></p>
@@ -31,19 +31,24 @@ Telegram).
 3. Press "Simulate a customer (testnet)". A real testnet transfer carrying the code reaches the shop and the lens turns `PAID`.
 4. Telegram: press Pair shop under "Glasses menu", send `/pair <code>` to [@lunas_pay_bot](https://t.me/lunas_pay_bot), and
    charge again. The receipt for that `PAID` arrives in the chat. `/delete` removes the shop.
-5. The [98 s video](https://youtu.be/rXs3UBDWZYA) shows the same loop with Gram Wallet as the customer's wallet. The 120 s cut on the [demo site](https://lunas.sasateguh.com/#video-title) adds the Telegram scene.
+5. The [98 s video](https://youtu.be/rXs3UBDWZYA) shows the same loop with Gram Wallet as the customer's wallet. The 132 s cut on the [demo site](https://lunas.sasateguh.com/#video-title) adds the voice and Telegram scenes.
 
 ## Read and write on the lens
 
 Every action is a tap on the G2 touch pad or the R1 ring (both send the same events), and the default is the sale you made
-last: the last amount sold is listed first, so a repeat sale is tap, tap.
+last: the last amount sold is listed first, so a repeat sale is tap, tap. For an amount that is not a preset, **hold and say it**:
+"five cents", "zero point zero five". The lens asks "Charge 0.05 test GRAM?" and one tap opens the charge; nothing is charged
+without that tap. Speech to text runs on the Lunas server (faster-whisper, no cloud service), and a fixed grammar reads the
+amount, so no chat model decides money.
 
 <p align="center"><img src="docs/images/lens-states.png" width="760" alt="Four lens frames from the Even Hub simulator: the ready screen with the shop and today's total, the preset list with Kopi O selected, waiting for 0.02 test GRAM with code and countdown, and PAID in large type with the payer"></p>
 
-| Screen | Tap | Double tap | Scroll |
-|---|---|---|---|
-| `READY` | show the preset list | exit dialog | – |
-| Preset list | charge the selected amount | back to `READY` | move the selection |
+| Screen | Tap | Double tap | Scroll | Hold |
+|---|---|---|---|---|
+| `READY` | show the preset list | exit dialog | – | say the amount |
+| Preset list | charge the selected amount ("Say amount" listens) | back to `READY` | move the selection | – |
+| Listening | – | stop, back to `READY` | – | release ends the recording |
+| Charge 0.05? | open the charge | back to `READY` | no | – |
 | `WAITING` | – | ask to cancel | – |
 | Cancel? | cancel the charge | keep waiting | – |
 | Short payment | back to `WAITING` | ask to cancel | – |
@@ -148,7 +153,10 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
 - **TON Connect from a browser wallet:** 3 of 3 payments from Keeper Web (a testnet account holding the same demo customer
   wallet) reached `PAID` through TON Connect from the pay page (5.9, 7.6 and 5.7 s from Confirm in the wallet). Gram Wallet
   through TON Connect is not measured ([ADR-0039](docs/decisions/0039-ton-connect-measured-with-keeper-web.md)).
-- **Telegram in a real chat:** `/pair` with the glasses' code linked the chat; a receipt arrived 0.25 s after `PAID` reached
+- **Voice:** 12 of 12 spoken amounts gave the right amount through the hosted voice path (text-to-speech clips in three
+  voices, median 1380 ms per request), and in the browser preview a spoken "five cents" went from Say amount to `CONFIRM` to
+  `PAID` 3 of 3 times on testnet (H5 and the voice-preview block).
+- **Telegram in a real chat:** `/pair` with the glasses' code linked the chat; a receipt arrived 0.22 s after `PAID` reached
   the glasses stream; with the glasses app closed the receipt started with "Glasses app closed"; the Mini App's Telegram-signed
   launch data was accepted and refused once altered.
 - **Telegram Mini App payments:** 3 of 3 TON Connect payments from the pay page opened with Telegram-signed launch data reached
@@ -162,7 +170,7 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
 - **No false `PAID`:** 1,760 matcher property cases, 0 false `PAID`, 0 missed.
 - **Lens:** the hosted app boots in a clean Even Hub simulator 3 of 3 times; two taps arm a charge 5 of 5 times.
 - **Fresh clone:** `demo/run.sh` came up and paid a simulated charge 2 of 2 times.
-- **Even Hub reviewer checklist:** 7 of 7 checks pass on the packed `.ehpk` (65,049 bytes, sha256 `20b5bcc3…`).
+- **Even Hub reviewer checklist:** 7 of 7 checks pass on the packed `.ehpk` 0.2.0 (67,908 bytes, sha256 `e21e2623…`), microphone declared and used.
 
 ## Hackathon requirements
 
@@ -182,7 +190,7 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
 | Criterion (weight) | Where to look |
 |---|---|
 | Usefulness on G2 (30%) | [The problem](#the-problem); the [browser preview](https://lunas.sasateguh.com/preview/); the [video](https://youtu.be/rXs3UBDWZYA) |
-| Read and write (25%) | [Read and write on the lens](#read-and-write-on-the-lens): two taps from `READY` to an armed charge, the last amount sold first |
+| Read and write (25%) | [Read and write on the lens](#read-and-write-on-the-lens): two taps from `READY` to an armed charge, the last amount sold first, or hold and say the amount, then one tap to confirm |
 | Technical execution (20%) | [`docs/measured.md`](docs/measured.md), [`docs/architecture.md`](docs/architecture.md), [`docs/decisions/`](docs/decisions/), CI |
 | UX for display and voice (15%) | [`docs/DESIGN.md`](docs/DESIGN.md), [ADR-0027](docs/decisions/0027-big-type-band-on-the-lens.md) (large type on the lens), [Telegram](#telegram) as the second channel |
 | Business potential and safety (10%) | [The problem](#the-problem), [`docs/safety.md`](docs/safety.md), [privacy](https://lunas.sasateguh.com/privacy), [Limits](#limits) |
@@ -201,7 +209,7 @@ How each number is reproduced is in [`docs/demo-notes.md`](docs/demo-notes.md).
 ## Safety
 
 Testnet only, and amounts are labelled "test GRAM". Lunas never holds a customer's funds or keys: the customer signs in their
-own wallet and the transfer goes straight to the shop address. No language model touches the money path. "Simulate a
+own wallet and the transfer goes straight to the shop address. No chat model touches the money path: a spoken amount is read by a fixed grammar and confirmed with a tap. "Simulate a
 customer" pays from a test wallet that belongs to Lunas, and that button is not shown inside Telegram. The bot sends a receipt
 only for a payment the matcher already decided, so it cannot announce a `PAID` the chain did not make. Threats and what stops
 them: [`docs/safety.md`](docs/safety.md).
@@ -211,7 +219,8 @@ them: [`docs/safety.md`](docs/safety.md).
 - **Not tested on real G2 glasses.** Everything on the lens was measured in the Even Hub simulator and the browser preview.
   The `.ehpk` and the QR have not been tried on a device.
 - **No users or pilots yet.** This is a hackathon build.
-- **No voice input yet.** Charging is two taps with the last sale as the default; voice is not built.
+- **Voice is English amounts only and measured with recorded voices.** The H5 clips are text-to-speech, not live speakers in
+  a noisy shop, and the G2 microphone path is tested with simulated audio events, not on hardware.
 - **A locked phone may pause the glasses app**, and G2 shows one app at a time, so the seller keeps Lunas open during a shift.
   A paired Telegram chat is the second channel.
 - **No TON Connect payment from Gram Wallet is measured yet.** TON Connect was measured with Keeper Web on a testnet account;
@@ -270,8 +279,9 @@ created during the hackathon; the first commit is `889cbf8` at 2026-11-26 14:54 
 ## AI disclosure
 
 Lunas was planned and built with Claude Code, including the official everything-evenhub skills from Even Realities as SDK reference.
-The demo video is narrated with an AI clone of my own voice (ElevenLabs). No language model runs inside the product: amounts are
-parsed by fixed rules and payments are matched by exact code. Every measurement in this README comes from docs/measured.md.
+The demo video is narrated with an AI clone of my own voice (ElevenLabs). No chat or large language model runs inside the product:
+speech to text (faster-whisper) only turns a spoken amount into words, a fixed grammar reads the amount, the seller confirms it
+with a tap, and payments are matched by exact code. Every measurement in this README comes from docs/measured.md.
 More in [`AI_USAGE.md`](AI_USAGE.md).
 
 ## License

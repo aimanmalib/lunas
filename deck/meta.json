@@ -30,7 +30,7 @@
   "links": []
  },
  {
-  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nRead and write\nTwo taps, no talking\nTap on the ready screen: the preset list opens with the last amount sold first.\nTap again: the charge is open, with a four-character code and a countdown.\nThe G2 touch pad and the R1 ring send the same events. Double tap backs out or cancels.\nMeasured: two taps arm a charge 5 of 5 times in the simulator.\nReady, preset list, waiting, PAID: Even Hub simulator frames",
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nRead and write\nTwo taps, or say the amount\nTap on the ready screen: the preset list opens with the last amount sold first. Tap again: the charge is open.\nOr hold the touch pad or ring and say it: \"five cents\". The lens asks \"Charge 0.05 test GRAM?\" and one tap opens the charge.\nSpeech to text runs on the Lunas server (faster-whisper); a fixed grammar reads the amount, and the seller confirms it with a tap.\nMeasured: two taps arm a charge 5 of 5 times; 12 of 12 spoken amounts gave the right amount.\nReady, preset list, waiting, PAID: Even Hub simulator frames",
   "links": []
  },
  {
@@ -42,15 +42,15 @@
   "links": []
  },
  {
-  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nTechnical execution\nMeasured on TON testnet\n30 of 30\ndemo payments reached PAID\n2.7 s\nmedian, 90th percentile 3.3 s, from TON Center accepting the transfer\n3 of 3\npayments from Gram Wallet itself (Send screen, testnet)\n3 of 3\nTON Connect payments from Keeper Web (testnet account)\n0.25 s\nPAID on the glasses stream to the Telegram receipt, in a real chat\n0 false PAID\nin 1,760 matcher property cases\n\nEvery number links to its script and transactions in docs/measured.md. The times hold while the TON Center testnet index is current.",
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nTechnical execution\nMeasured on TON testnet\n30 of 30\ndemo payments reached PAID\n2.7 s\nmedian, 90th percentile 3.3 s, from TON Center accepting the transfer\n3 of 3\npayments from Gram Wallet itself (Send screen, testnet)\n3 of 3\nTON Connect payments from Keeper Web (testnet account)\n0.22 s\nPAID on the glasses stream to the Telegram receipt, in a real chat\n0 false PAID\nin 1,760 matcher property cases\n\nEvery number links to its script and transactions in docs/measured.md. The times hold while the TON Center testnet index is current.",
   "links": []
  },
  {
-  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nCareful with money and data\nTestnet only, amounts labelled \"test GRAM\". Nothing moves mainnet funds.\nLunas never holds funds or keys: the customer signs in their own wallet and pays the shop address directly.\nThe bot sends a receipt only for a payment the matcher already decided, so it cannot announce a PAID the chain did not make.\nNo language model touches the money path. /delete removes a shop and its records.",
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nCareful with money and data\nTestnet only, amounts labelled \"test GRAM\". Nothing moves mainnet funds.\nLunas never holds funds or keys: the customer signs in their own wallet and pays the shop address directly.\nThe bot sends a receipt only for a payment the matcher already decided, so it cannot announce a PAID the chain did not make.\nNo chat model touches the money path: a spoken amount is read by a fixed grammar and confirmed with a tap. /delete removes a shop and its records.",
   "links": []
  },
  {
-  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nWho it is for, and what is not done\nPeople who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor.\nNot yet: real G2 hardware (simulator and browser preview only), voice input, a TON Connect payment from Gram Wallet itself, real users.\nThe Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.1.0 release.",
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nWho it is for, and what is not done\nPeople who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor.\nNot yet: real G2 hardware (simulator and browser preview only), live speakers in a noisy shop, a TON Connect payment from Gram Wallet itself, real users.\nThe Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.1.0 release.",
   "links": []
  },
  {

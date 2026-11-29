@@ -2,18 +2,23 @@
 
 Notable changes to Lunas. Dates are UTC. Each line points to the decision record that explains it.
 
-## Unreleased
+## 0.2.0 · 2026-11-29
 
-- **Demo video v3**: a Telegram scene from a real chat, the hosted preview's lens next to the messages a real account
-  received (ADR-0043). 120 s.
-- **Deck**: nine slides for judges and the finalist pitch, `docs/deck.pdf` (ADR-0044).
+- **Say the amount**: hold the touch pad or ring and say it ("five cents"); the lens asks "Charge 0.05 test GRAM?" and one tap
+  opens the charge. Speech to text runs on the Lunas server in the `lunas-stt` container (faster-whisper `base.en`); a fixed
+  grammar reads the amount. 12 of 12 recorded amounts right; the package declares `g2-microphone` (ADR-0046).
+- **Telegram back office**: `/menu` lists the shop's items, `/price <item> <amount>` adds or changes one, and the glasses' list
+  follows at once (ADR-0047).
 - **Telegram Mini App payments measured**: 3 of 3 TON Connect payments from the pay page in Telegram mode, each with its
   receipt in the chat (ADR-0045).
+- **Deck**: nine slides for judges and the finalist pitch, `docs/deck.pdf` (ADR-0044).
+- **Demo video v4**: a voice scene and a Telegram scene from real runs (ADR-0043, ADR-0046).
+
+The `.ehpk` of each version is attached to its [release](https://github.com/aimanmalib/lunas/releases).
 
 ## 0.1.0 · 2026-11-29
 
-The hackathon build for the Heads Up: Even Realities Hackathon. The `.ehpk` is attached to the
-[v0.1.0 release](https://github.com/aimanmalib/lunas/releases/tag/v0.1.0).
+The first hackathon build for the Heads Up: Even Realities Hackathon.
 
 - **Glasses app** (`apps/g2`): `READY`, the preset list with the last amount sold first, `WAITING` with the code and a
   countdown, `PAID` in large type (ADR-0027), short and late payments, cancel, the exit dialog, English and Malay.

@@ -7,7 +7,7 @@
 <p align="center"><b>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</b> · <i>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</i><br>
 <a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; video demo, 98 s</b></a> · <a href="https://lunas.sasateguh.com/ms/">cuba dalam pelayar</a> · <a href="https://t.me/lunas_pay_bot">bot Telegram</a> · <a href="#untuk-juri-dua-minit">untuk juri: dua minit</a> · <a href="docs/deck.pdf">slaid, 9</a> · <a href="docs/measured.md">ukuran</a> · <a href="CHANGELOG.md">log perubahan</a> · <a href="README.md">English</a> · Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-<p align="center">30 daripada 30 bayaran di TON testnet menukar kanta ke <code>PAID</code>, median 2.7 s selepas TON Center menerima pindahan. Sembang Telegram yang dipasangkan menerima resit 0.25 s selepas <code>PAID</code> (<a href="docs/measured.md">ukuran</a>).</p>
+<p align="center">30 daripada 30 bayaran di TON testnet menukar kanta ke <code>PAID</code>, median 2.7 s selepas TON Center menerima pindahan. Sembang Telegram yang dipasangkan menerima resit 0.22 s selepas <code>PAID</code> (<a href="docs/measured.md">ukuran</a>).</p>
 
 <p align="center"><img src="docs/images/lens-flow.gif" width="576" alt="Kanta Lunas dalam simulator Even Hub: skrin sedia, satu ketik membuka senarai pratetap, ketik kedua membuka caj 0.02 test GRAM dengan kod dan kiraan detik, kemudian PAID bertulisan besar"></p>
 <p align="center"><sub>Simulator Even Hub, 576 × 288. Ketik, ketik, menunggu, kemudian <code>PAID</code> dari pindahan TON testnet sebenar (bingkai dari dua larian).</sub></p>
@@ -32,19 +32,24 @@ Telegram).
 3. Tekan "Simulate a customer (testnet)". Pindahan testnet sebenar yang membawa kod itu sampai ke kedai dan kanta bertukar `PAID`.
 4. Telegram: tekan Pair shop di bawah "Glasses menu", hantar `/pair <kod>` kepada [@lunas_pay_bot](https://t.me/lunas_pay_bot),
    dan caj sekali lagi. Resit untuk `PAID` itu tiba dalam sembang. `/delete` membuang kedai.
-5. [Video 98 s](https://youtu.be/rXs3UBDWZYA) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan. Potongan 120 s di [laman demo](https://lunas.sasateguh.com/ms/#video-title) menambah babak Telegram.
+5. [Video 98 s](https://youtu.be/rXs3UBDWZYA) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan. Potongan 132 s di [laman demo](https://lunas.sasateguh.com/ms/#video-title) menambah babak suara dan Telegram.
 
 ## Baca dan tulis pada kanta
 
 Setiap tindakan ialah ketik pada pad sentuh G2 atau cincin R1 (kedua-duanya menghantar peristiwa yang sama), dan pilihan
-lalai ialah jualan terakhir anda: amaun terakhir dijual tersenarai dahulu, jadi jualan berulang = ketik, ketik.
+lalai ialah jualan terakhir anda: amaun terakhir dijual tersenarai dahulu, jadi jualan berulang = ketik, ketik. Untuk amaun yang
+bukan pratetap, **tahan dan sebut amaun** dalam bahasa Inggeris: "five cents", "zero point zero five". Kanta bertanya "Charge
+0.05 test GRAM?" dan satu ketik membuka caj; tiada caj tanpa ketik itu. Pertuturan ke teks berjalan di pelayan Lunas
+(faster-whisper, tiada perkhidmatan awan), dan tatabahasa tetap membaca amaun, jadi tiada model sembang menentukan wang.
 
 <p align="center"><img src="docs/images/lens-states.png" width="760" alt="Empat bingkai kanta dari simulator Even Hub: skrin sedia dengan kedai dan jumlah hari ini, senarai pratetap dengan Kopi O dipilih, menunggu 0.02 test GRAM dengan kod dan kiraan detik, dan PAID bertulisan besar bersama pembayar"></p>
 
-| Skrin | Ketik | Dwi-ketik | Tatal |
-|---|---|---|---|
-| `READY` | buka senarai pratetap | dialog keluar | – |
-| Senarai pratetap | caj amaun dipilih | kembali ke `READY` | gerak pilihan |
+| Skrin | Ketik | Dwi-ketik | Tatal | Tahan |
+|---|---|---|---|---|
+| `READY` | buka senarai pratetap | dialog keluar | – | sebut amaun |
+| Senarai pratetap | caj amaun dipilih ("Say amount" mendengar) | kembali ke `READY` | gerak pilihan | – |
+| Mendengar | – | henti, kembali ke `READY` | – | lepas menamatkan rakaman |
+| Charge 0.05? | buka caj | kembali ke `READY` | tidak | – |
 | `WAITING` | – | tanya batal | – |
 | Batal? | batalkan caj | terus menunggu | – |
 | Bayaran kurang | kembali ke `WAITING` | tanya batal | – |
@@ -151,7 +156,10 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
 - **TON Connect dari dompet pelayar:** 3 daripada 3 bayaran dari Keeper Web (akaun testnet yang memegang dompet demo pelanggan
   yang sama) mencapai `PAID` melalui TON Connect dari halaman bayar (5.9, 7.6 dan 5.7 s dari Confirm dalam dompet). Gram Wallet
   melalui TON Connect belum diukur ([ADR-0039](docs/decisions/0039-ton-connect-measured-with-keeper-web.md)).
-- **Telegram dalam sembang sebenar:** `/pair` dengan kod cermin mata memautkan sembang; resit tiba 0.25 s selepas `PAID` sampai
+- **Suara:** 12 daripada 12 amaun yang disebut memberi amaun yang betul melalui laluan suara dihos (klip teks-ke-suara dalam
+  tiga suara, median 1380 ms setiap permintaan), dan dalam pratonton pelayar "five cents" yang disebut bergerak dari Say amount
+  ke `CONFIRM` ke `PAID` 3 daripada 3 kali di testnet (H5 dan blok voice-preview).
+- **Telegram dalam sembang sebenar:** `/pair` dengan kod cermin mata memautkan sembang; resit tiba 0.22 s selepas `PAID` sampai
   ke strim cermin mata; dengan apl cermin mata ditutup resit bermula "Glasses app closed"; data pelancaran Mini App yang
   ditandatangani Telegram diterima, dan ditolak bila diubah.
 - **Bayaran Mini App Telegram:** 3 daripada 3 bayaran TON Connect dari halaman bayar yang dibuka dengan data pelancaran
@@ -166,7 +174,7 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
 - **Tiada `PAID` palsu:** 1,760 kes sifat pemadan, 0 `PAID` palsu, 0 terlepas.
 - **Kanta:** apl dihos boot dalam simulator Even Hub bersih 3 daripada 3 kali; dua ketik membuka caj 5 daripada 5 kali.
 - **Klon baharu:** `demo/run.sh` hidup dan membayar caj tersimulasi 2 daripada 2 kali.
-- **Senarai semak penyemak Even Hub:** 7 daripada 7 semakan lulus atas `.ehpk` (65,049 bait, sha256 `20b5bcc3…`).
+- **Senarai semak penyemak Even Hub:** 7 daripada 7 semakan lulus atas `.ehpk` 0.2.0 (67,908 bait, sha256 `e21e2623…`), mikrofon diisytihar dan dipakai.
 
 ## Keperluan hackathon
 
@@ -203,7 +211,7 @@ scripts/sim.sh build && scripts/sim.sh flow   # apl cermin mata dalam simulator 
 ## Keselamatan
 
 Testnet sahaja, dan amaun berlabel "test GRAM". Lunas tidak pernah memegang dana atau kunci pelanggan: pelanggan menandatangani
-dalam dompetnya sendiri dan pindahan terus ke alamat kedai. Tiada model bahasa dalam laluan wang. "Simulate a customer" membayar
+dalam dompetnya sendiri dan pindahan terus ke alamat kedai. Tiada model sembang dalam laluan wang: amaun yang disebut dibaca tatabahasa tetap dan disahkan dengan ketik. "Simulate a customer" membayar
 dari dompet ujian milik Lunas, dan butang itu tidak dipaparkan di dalam Telegram. Bot menghantar resit hanya untuk bayaran yang
 sudah diputuskan pemadan, jadi ia tidak boleh mengumumkan `PAID` yang tidak dibuat rantaian. Ancaman dan penghalangnya:
 [`docs/safety.md`](docs/safety.md).
@@ -213,7 +221,8 @@ sudah diputuskan pemadan, jadi ia tidak boleh mengumumkan `PAID` yang tidak dibu
 - **Belum diuji pada cermin mata G2 sebenar.** Semua pada kanta diukur dalam simulator Even Hub dan pratonton pelayar.
   `.ehpk` dan QR belum dicuba pada peranti.
 - **Belum ada pengguna atau perintis.** Ini binaan hackathon.
-- **Belum ada input suara.** Mencaj = dua ketik dengan jualan terakhir sebagai lalai; suara belum dibina.
+- **Suara hanya amaun bahasa Inggeris dan diukur dengan suara rakaman.** Klip H5 ialah teks-ke-suara, bukan penutur hidup di
+  kedai yang bising, dan laluan mikrofon G2 diuji dengan peristiwa audio simulasi, bukan pada perkakasan.
 - **Telefon berkunci boleh menjeda apl cermin mata**, dan G2 memaparkan satu apl pada satu masa, jadi penjual membiarkan Lunas
   terbuka sepanjang syif. Sembang Telegram yang dipasangkan ialah saluran kedua.
 - **Belum ada bayaran TON Connect dari Gram Wallet yang diukur.** TON Connect diukur dengan Keeper Web pada akaun testnet; bayaran
@@ -242,8 +251,9 @@ hackathon; komit pertama ialah `889cbf8` pada 2026-11-26 14:54 UTC, dan semua ko
 ## AI disclosure
 
 Lunas dirancang dan dibina dengan Claude Code, termasuk skil rasmi everything-evenhub dari Even Realities sebagai rujukan SDK.
-Video demo dinaratorkan dengan klon AI suara saya sendiri (ElevenLabs). Tiada model bahasa berjalan di dalam produk: amaun
-dihurai dengan peraturan tetap dan bayaran dipadan dengan kod tepat. Setiap ukuran dalam README ini dari docs/measured.md.
+Video demo dinaratorkan dengan klon AI suara saya sendiri (ElevenLabs). Tiada model sembang atau model bahasa besar di dalam produk:
+pertuturan ke teks (faster-whisper) hanya menukar amaun yang disebut kepada perkataan, tatabahasa tetap membaca amaun, penjual
+mengesahkannya dengan ketik, dan bayaran dipadan dengan kod tepat. Setiap ukuran dalam README ini dari docs/measured.md.
 Lanjut dalam [`AI_USAGE.md`](AI_USAGE.md).
 
 ## Lesen

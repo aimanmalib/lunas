@@ -16,6 +16,7 @@ One run against the hosted demo:
   6. with --shot: a charge is opened and the pay page is loaded with that launch data in WebKit at iPhone 13 size. Inside
      Telegram the page must offer only "Pay with wallet" (TON Connect), never the demo wallet button (R3). Screenshot saved;
   7. /delete: the shop and its records are removed. The `telegram` block of docs/measured.md is written.
+  Between 3 and 4: /menu, then /price adds an item that the glasses' state lists, and /price … 0 removes it (ADR-0047).
 
 Usage: python3 scripts/telegram-real-chat.py --session <telethon session file> --api <json file with api_id and api_hash>
          [--base https://lunas.sasateguh.com] [--bot lunas_pay_bot] [--shot docs/screens/telegram-mini-app.png]
@@ -215,6 +216,27 @@ async def run(a):
     note(log, step="pair", message_id=m.id, text=m.message)
     rows.append(("`/pair` with the 6-digit code from the glasses' Pair shop screen", f"\"{m.message}\"", m.id,
                  f"{ts - s.date.timestamp():.1f} s after sending"))
+
+    # 3b. Telegram back office (ADR-0047): /menu, /price adds an item the glasses' list then shows, /price … 0 removes it
+    s = await client.send_message(bot, "/menu")
+    ts, m = await reply(s.id, "what the glasses offer")
+    note(log, step="menu", message_id=m.id)
+    rows.append(("`/menu`", "the shop's items with their amounts", m.id, f"{ts - s.date.timestamp():.1f} s after sending"))
+    s = await client.send_message(bot, "/price Nasi lemak 0.06")
+    ts, m = await reply(s.id, "Nasi lemak")
+    st, state = api("GET", "/api/state", None, token)
+    on_lens = any(p.get("label") == "Nasi lemak" and p.get("amountNano") == "60000000" for p in (state or {}).get("presets", []))
+    note(log, step="price_add", message_id=m.id, on_lens=on_lens)
+    assert on_lens, "the glasses' preset list does not show the new item"
+    rows.append(("`/price Nasi lemak 0.06`", "the updated menu; the glasses' state (`/api/state`) lists Nasi lemak at 0.06", m.id,
+                 f"{ts - s.date.timestamp():.1f} s after sending"))
+    s = await client.send_message(bot, "/price Nasi lemak 0")
+    ts, m = await reply(s.id, "Removed")
+    st, state = api("GET", "/api/state", None, token)
+    gone = not any(p.get("label") == "Nasi lemak" for p in (state or {}).get("presets", []))
+    note(log, step="price_remove", message_id=m.id, gone=gone)
+    assert gone
+    rows.append(("`/price Nasi lemak 0`", f"\"{m.message}\"", m.id, f"{ts - s.date.timestamp():.1f} s after sending"))
 
     # 4. glasses open
     stream = Stream(f"{api.base}/api/stream?t={dev['streamToken']}")

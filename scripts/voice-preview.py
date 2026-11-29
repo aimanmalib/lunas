@@ -35,11 +35,6 @@ def padded_wav(pcm: Path, out: Path) -> None:
                     "-af", "adelay=600|600,apad=pad_dur=2.5", "-ar", "48000", "-ac", "1", str(out)], check=True)
 
 
-def public(base: str, shop: str) -> dict:
-    with urllib.request.urlopen(urllib.request.Request(f"{base}/api/shops/{shop}/public", headers={"user-agent": "lunas-voice-preview/1.0"}), timeout=20) as r:
-        return json.loads(r.read())
-
-
 def screen(pg) -> str:
     return pg.get_attribute("#lens", "data-screen") or ""
 
@@ -91,7 +86,6 @@ def one_run(p, base: str, wav: Path, frames: Path | None, n: int) -> dict:
         pg.wait_for_timeout(120)
     pg.click("[data-input=tap]")
     wait_screen(pg, "WAITING", 15)
-    shop = re.search(r"/preview/([A-Za-z0-9_-]+)", pg.url).group(1)
     pg.get_by_role("button", name=re.compile("Simulate a customer")).first.click()
     end = time.time() + 180
     while screen(pg) != "PAID" and time.time() < end:
@@ -102,7 +96,11 @@ def one_run(p, base: str, wav: Path, frames: Path | None, n: int) -> dict:
     for _ in range(12):
         grab()
         pg.wait_for_timeout(120)
-    last = public(base, shop).get("lastPaid") or {}
+    prefs = json.loads(pg.evaluate("localStorage.getItem(['lunas', 'prefs', 'v1'].join('.'))") or "{}")
+    req = urllib.request.Request(f"{base}/api/state", headers={"authorization": f"Bearer {prefs.get('deviceToken', '')}",
+                                                               "user-agent": "lunas-voice-preview/1.0"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        last = json.loads(r.read()).get("lastPaid") or {}
     ctx.close()
     browser.close()
     return {"n": n, "amount": amount.group(1) if amount else "?", "heard_s": round(heard_at - said, 1),

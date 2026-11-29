@@ -16,7 +16,14 @@ How AI was used to make Lunas, so a reader can judge the work for themselves.
 
 The narration is an AI clone of my own voice (ElevenLabs). Captions are generated from the same script.
 
+## In the voice measurements
+
+The 12 spoken-amount clips that H5 and the voice-preview block use were made with ElevenLabs text-to-speech in three stock
+voices (Sarah, George, Charlie). They are recorded speech, not live speakers, and the README says so.
+
 ## In the product
 
-None. No language model runs inside Lunas. Amounts come from configured presets, payments are matched by exact rules
+No language model. Amounts come from configured presets or, when the seller holds and speaks, from speech to text
+(faster-whisper `base.en`, a speech recognition model running on the Lunas server) followed by a fixed word grammar
+(`packages/shared/src/amount.ts`); the seller confirms the amount with a tap. Payments are matched by exact rules
 (`packages/shared/src/matcher.ts`), and the glasses show only what the server's matcher recorded.

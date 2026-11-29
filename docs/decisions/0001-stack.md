@@ -15,7 +15,7 @@ speech-to-text service, built in a few days by a small team. Amounts are money a
   display interface with two adapters: the Even SDK and a browser canvas (the browser preview is the same app).
 - `apps/web`: Vite + Preact + `@tonconnect/ui`.
 - `server`: Fastify, `better-sqlite3`, `grammy`, `@ton/ton`, `@ton/core`, `@ton/crypto`, `zod`. No ORM.
-- `stt`: Python 3.12, FastAPI, `faster-whisper` `base.en`, int8.
+- `stt`: Python 3.12, a standard-library HTTP server, `faster-whisper` `base.en`, int8 (FastAPI was the first plan; ADR-0046).
 - Amounts are integer nanograms (`bigint` in code, decimal strings in config and JSON).
 - Tunable values live in `config/lunas.toml`, text in `locales/<lang>.json`, secrets in an untracked `state/secrets.env`.
 - One gate for host and CI: `scripts/gerbang-ujian.sh` (eslint, `tsc --noEmit`, `vitest run` that fails on zero tests, build).
