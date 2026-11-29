@@ -5,9 +5,9 @@
 <p align="center"><a href="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/lunas/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/lunas" alt="Keluaran terkini"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Lesen: MIT"></a></p>
 
 <p align="center"><b>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</b> · <i>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</i><br>
-<a href="https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing"><b>&#9654;&#xFE0E; video demo, 2 min 12 s</b></a> · <a href="https://lunas.sasateguh.com/ms/">cuba dalam pelayar</a> · <a href="https://t.me/lunas_pay_bot">bot Telegram</a> · <a href="#untuk-juri-dua-minit">untuk juri: dua minit</a> · <a href="docs/deck.pdf">slaid, 9</a> · <a href="docs/measured.md">ukuran</a> · <a href="CHANGELOG.md">log perubahan</a> · <a href="README.md">English</a> · Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+<a href="https://youtu.be/JsDefaTcSno"><b>&#9654;&#xFE0E; video demo, 2 min 12 s</b></a> · <a href="https://lunas.sasateguh.com/ms/">cuba dalam pelayar</a> · <a href="https://t.me/lunas_pay_bot">bot Telegram</a> · <a href="#untuk-juri-dua-minit">untuk juri: dua minit</a> · <a href="docs/deck.pdf">slaid, 9</a> · <a href="docs/measured.md">ukuran</a> · <a href="CHANGELOG.md">log perubahan</a> · <a href="README.md">English</a> · Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-<p align="center">30 daripada 30 bayaran di TON testnet menukar kanta ke <code>PAID</code>, median 2.7 s selepas TON Center menerima pindahan. 12 daripada 12 amaun dan 18 daripada 18 pesanan yang disebut (“two teh tarik”) didengar dengan betul. Sembang Telegram yang dipasangkan menerima resit 0.22 s selepas <code>PAID</code> (<a href="docs/measured.md">ukuran</a>).</p>
+<p align="center">30 daripada 30 bayaran di TON testnet menukar kanta ke <code>PAID</code>, median 2.7 s selepas TON Center menerima pindahan. 12 daripada 12 amaun dan 18 daripada 18 pesanan yang disebut (“two teh tarik”) memberi amaun yang betul. Sembang Telegram yang dipasangkan menerima resit 0.22 s selepas <code>PAID</code> (<a href="docs/measured.md">ukuran</a>).</p>
 
 <p align="center"><img src="docs/images/lens-flow.gif" width="410" alt="Ketik, ketik: kanta Lunas dalam simulator Even Hub dari skrin sedia ke senarai pratetap, membuka caj 0.02 test GRAM dengan kod dan kiraan detik, kemudian PAID bertulisan besar"> <img src="docs/images/lens-order.gif" width="410" alt="Atau sebut pesanan: kanta memaparkan Listening, kemudian Charge 0.06 test GRAM? dengan 2 x Teh tarik di bawahnya dan tap yes, kemudian menunggu 0.06 test GRAM, kemudian PAID"></p>
 <p align="center"><sub>Kiri: ketik, ketik (simulator Even Hub). Kanan: tahan dan sebut “two teh tarik”; kanta menamakan pesanan, kemudian satu ketik untuk sahkan (pratonton pelayar; mikrofonnya memainkan suara rakaman; masa menunggu dipendekkan). Kedua-duanya berakhir dengan <code>PAID</code> dari pindahan TON testnet sebenar.</sub></p>
@@ -32,12 +32,13 @@ Telegram).
 1. Buka pratonton pelayar: https://lunas.sasateguh.com/preview/. Ia melukis kanta dan menjalankan kedai demo di TON testnet.
 2. Ketik dua kali pada butang pad sentuh di bawah kanta. `READY` membuka senarai pratetap, dan ketik kedua membuka caj:
    kanta memaparkan amaun, kod empat aksara dan kiraan detik.
-3. Tekan "Simulate a customer (testnet)". Pindahan testnet sebenar yang membawa kod itu sampai ke kedai dan kanta bertukar `PAID`.
+3. Terus perhati kanta: kira-kira 3 s kemudian pelanggan demo membayar sendiri (Auto-pay, hidup secara lalai; nyahtanda untuk
+   menekan "Simulate a customer (testnet)" sendiri). Pindahan testnet sebenar yang membawa kod itu sampai ke kedai dan kanta bertukar `PAID`.
 4. Suara: tekan "Say amount" dan sebut "two teh tarik" (atau "five cents"); pelayar meminta mikrofon. Kanta bertanya
    "Charge 0.06 test GRAM?" dengan "2 x Teh tarik" di bawahnya, dan satu ketik membuka caj.
 5. Telegram: tekan Pair shop di bawah "Glasses menu", hantar `/pair <kod>` kepada [@lunas_pay_bot](https://t.me/lunas_pay_bot),
    dan caj sekali lagi. Resit untuk `PAID` itu tiba dalam sembang. `/delete` membuang kedai.
-6. [Video 2 min 12 s](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (juga di [laman demo](https://lunas.sasateguh.com/ms/#video-title)) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan, pesanan suara dan resit Telegram. Potongan lama 98 s tanpa suara ada di [YouTube](https://youtu.be/rXs3UBDWZYA).
+6. [Video 2 min 12 s](https://youtu.be/JsDefaTcSno) (juga di [laman demo](https://lunas.sasateguh.com/ms/#video-title) dan [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan, pesanan suara dan resit Telegram.
 
 ## Baca dan tulis pada kanta
 
@@ -56,11 +57,11 @@ menu kedai), dan tatabahasa tetap membaca amaun atau pesanan, jadi tiada model s
 | `READY` | buka senarai pratetap | dialog keluar | – | sebut amaun atau pesanan |
 | Senarai pratetap | caj amaun dipilih ("Say amount" mendengar) | kembali ke `READY` | gerak pilihan | – |
 | Mendengar | – | henti, kembali ke `READY` | – | lepas menamatkan rakaman |
-| Charge 0.05? | buka caj | kembali ke `READY` | tidak | – |
-| `WAITING` | – | tanya batal | – |
-| Batal? | batalkan caj | terus menunggu | – |
-| Bayaran kurang | kembali ke `WAITING` | tanya batal | – |
-| `PAID`, luput, diterima | kembali ke `READY` | – | – |
+| Charge 0.05? | buka caj | kembali ke `READY` | tidak: kembali ke `READY` | – |
+| `WAITING` | – | tanya batal | – | – |
+| Batal? | batalkan caj | terus menunggu | – | – |
+| Bayaran kurang | kembali ke `WAITING` | tanya batal | – | – |
+| `PAID`, luput, diterima | kembali ke `READY` | – | – | – |
 
 Dua ketik dari `READY` membuka caj: 5 daripada 5 dalam simulator, 154 hingga 344 ms dari ketik kedua ke skrin caj. Tanpa
 bercakap, kerana penjual biasanya sedang berbual dengan pelanggan. Bayaran separa memaparkan baki, bayaran lewat tidak pernah
@@ -112,7 +113,7 @@ berada di Malaysia, jadi ia menjual Kopi O dan Teh Tarik.
 
 | Cara | Apa yang perlu | Rantaian | Apa yang anda nampak |
 |---|---|---|---|
-| Pratonton pelayar: https://lunas.sasateguh.com/preview/ | Pelayar | TON testnet | Bingkai kanta dilukis dalam pelayar, kedai demo dan halaman bayarnya. Ketik dua kali untuk mencaj, tekan "Simulate a customer (testnet)", dan pindahan testnet sebenar menukar kanta ke `PAID`. |
+| Pratonton pelayar: https://lunas.sasateguh.com/preview/ | Pelayar | TON testnet | Bingkai kanta dilukis dalam pelayar, kedai demo dan halaman bayarnya. Ketik dua kali untuk mencaj; kira-kira 3 s kemudian pelanggan demo membayar sendiri (Auto-pay, atau tekan "Simulate a customer (testnet)" bila ia dimatikan), dan pindahan testnet sebenar menukar kanta ke `PAID`. |
 | Simulator Even Hub: `npx @evenrealities/evenhub-simulator https://lunas.sasateguh.com/g2/` | Node 22 | TON testnet | Apl cermin mata itu sendiri dalam simulator Even |
 | Telegram: [@lunas_pay_bot](https://t.me/lunas_pay_bot) | Akaun Telegram | TON testnet | Dalam pratonton pelayar, tekan Pair shop di bawah "Glasses menu" dan hantar `/pair <kod>` kepada bot. Setiap `PAID` selepas itu tiba dalam sembang sebagai resit. `/delete` membuang kedai. |
 | Mesin anda: `demo/run.sh` | Docker | Rantaian tiruan luar talian | Halaman dan apl yang sama di `http://localhost:8787`; setiap PAID berlabel `SIMULATED` |
@@ -192,7 +193,7 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
 | Apa yang acara minta | Di mana |
 |---|---|
 | Repo awam dengan README yang menerangkan persediaan | [Cuba](#cuba), [Ujian](#ujian); satu arahan: `demo/run.sh` |
-| Video demo sehingga 3 minit, dalam simulator atau pada G2 | [2 min 12 s](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (Google Drive dan laman demo): simulator Even Hub, pratonton pelayar dengan pesanan suara, Gram Wallet web dan resit Telegram, di testnet; potongan lama 98 s tanpa suara ada di [YouTube](https://youtu.be/rXs3UBDWZYA) |
+| Video demo sehingga 3 minit, dalam simulator atau pada G2 | [2 min 12 s di YouTube](https://youtu.be/JsDefaTcSno) (juga di laman demo dan [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)): simulator Even Hub, pratonton pelayar dengan pesanan suara, Gram Wallet web dan resit Telegram, di testnet |
 | Huraian ringkas: masalah, untuk siapa, cara berfungsi, trek | [Masalah](#masalah), [Untuk siapa](#untuk-siapa), [Cara ia berfungsi](#cara-ia-berfungsi), trek 02 dan 01 di atas |
 | Trek kedua hanya bila apl menghubungkan apl dari beberapa trek dalam satu aliran | Satu jualan melalui Telegram (pasang, halaman bayar Mini App, resit) dan bayaran dompet TON: [Telegram](#telegram), [ADR-0042](docs/decisions/0042-telegram-back-in-the-entry.md) |
 | Pilihan: sehingga 5 permintaan ciri | [`docs/feature-requests.md`](docs/feature-requests.md) (3, Inggeris) |
@@ -204,7 +205,7 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
 
 | Kriteria (berat) | Di mana |
 |---|---|
-| Usefulness on G2 (30%) | [Masalah](#masalah); [pratonton pelayar](https://lunas.sasateguh.com/preview/); [video](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) |
+| Usefulness on G2 (30%) | [Masalah](#masalah); [pratonton pelayar](https://lunas.sasateguh.com/preview/); [video](https://youtu.be/JsDefaTcSno) |
 | Read and write (25%) | [Baca dan tulis pada kanta](#baca-dan-tulis-pada-kanta): dua ketik dari `READY` ke caj terbuka, amaun terakhir dijual dahulu |
 | Technical execution (20%) | [`docs/measured.md`](docs/measured.md), [`docs/architecture.md`](docs/architecture.md), [`docs/decisions/`](docs/decisions/), CI |
 | UX for display and voice (15%) | [`docs/DESIGN.md`](docs/DESIGN.md), [ADR-0027](docs/decisions/0027-big-type-band-on-the-lens.md) (tulisan besar pada kanta), [Telegram](#telegram) sebagai saluran kedua |
@@ -222,7 +223,8 @@ scripts/sim.sh build && scripts/sim.sh flow   # apl cermin mata dalam simulator 
 ## Keselamatan
 
 Testnet sahaja, dan amaun berlabel "test GRAM". Lunas tidak pernah memegang dana atau kunci pelanggan: pelanggan menandatangani
-dalam dompetnya sendiri dan pindahan terus ke alamat kedai. Tiada model sembang dalam laluan wang: amaun yang disebut dibaca tatabahasa tetap dan disahkan dengan ketik. "Simulate a customer" membayar
+dalam dompetnya sendiri dan pindahan terus ke alamat kedai. Dalam binaan ini setiap kedai ialah kedai demo, dan alamatnya ialah
+dompet testnet yang dipegang Lunas (disapu balik ke dompet pelanggan demo); menetapkan alamat kedai sendiri belum dibina. Tiada model sembang dalam laluan wang: amaun yang disebut dibaca tatabahasa tetap dan disahkan dengan ketik. "Simulate a customer" membayar
 dari dompet ujian milik Lunas, dan butang itu tidak dipaparkan di dalam Telegram. Bot menghantar resit hanya untuk bayaran yang
 sudah diputuskan pemadan, jadi ia tidak boleh mengumumkan `PAID` yang tidak dibuat rantaian. Ancaman dan penghalangnya:
 [`docs/safety.md`](docs/safety.md).
@@ -244,7 +246,8 @@ sudah diputuskan pemadan, jadi ia tidak boleh mengumumkan `PAID` yang tidak dibu
   Bayaran Mini App memakai Keeper Web; tiada yang datang dari dompet telefon di dalam Telegram.
 - **Demo bergantung pada indeks pihak ketiga.** Lunas melihat bayaran bila indeks testnet TON Center memilikinya. Bila indeks itu
   lewat, `PAID` lewat sebanyak itu juga dan kanta memapar "lewat" dan bukan `PAID`.
-- **Alamat kedai yang ditampal tidak disahkan** milik penjual.
+- **Setiap kedai ialah kedai demo.** Alamatnya dompet testnet yang dipegang Lunas; penjual belum boleh menetapkan alamat kedai
+  sendiri dalam binaan ini. Amaun demo 0.01 hingga 0.10 test GRAM: pesanan yang disebut melebihi itu ditolak ("Didn't catch that").
 - Pratonton pelayar bukan cermin mata, dan mod luar talian ialah simulasi. Butiran dalam [`docs/demo-notes.md`](docs/demo-notes.md).
 
 ## Permintaan ciri

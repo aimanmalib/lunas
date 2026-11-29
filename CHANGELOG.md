@@ -10,7 +10,7 @@ Notable changes to Lunas. Dates are UTC. Each line points to the decision record
   orders right with voices not used while building it, 3 of 3 paid end to end on testnet; spoken amounts still 12 of 12
   (ADR-0048).
 - **Demo video v5**: the voice scene is now an order, "two teh tarik", from a run in the browser preview on testnet
-  (ADR-0048); also on Google Drive.
+  (ADR-0048), on YouTube (https://youtu.be/JsDefaTcSno) and Google Drive.
 
 ## 0.2.0 · 2026-11-29
 

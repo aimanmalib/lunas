@@ -46,15 +46,15 @@
   "links": []
  },
  {
-  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nCareful with money and data\nTestnet only, amounts labelled \"test GRAM\". Nothing moves mainnet funds.\nLunas never holds funds or keys: the customer signs in their own wallet and pays the shop address directly.\nThe bot sends a receipt only for a payment the matcher already decided, so it cannot announce a PAID the chain did not make.\nNo chat model touches the money path: a spoken amount is read by a fixed grammar and confirmed with a tap. /delete removes a shop and its records.",
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nCareful with money and data\nTestnet only, amounts labelled \"test GRAM\". Nothing moves mainnet funds.\nLunas never holds the customer's keys: the customer signs in their own wallet. In this testnet build every shop is a demo shop paid to a wallet Lunas holds; setting your own shop address is not built yet.\nThe bot sends a receipt only for a payment the matcher already decided, so it cannot announce a PAID the chain did not make.\nNo chat model touches the money path: a spoken amount is read by a fixed grammar and confirmed with a tap. /delete removes a shop and its records.",
   "links": []
  },
  {
-  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nWho it is for, and what is not done\nPeople who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor.\nSellers already pay to hear that a payment arrived (TNG Soundbox, RM59.50). How Lunas would charge sellers is not decided; no seller pays or uses it today.\nNot yet: real G2 hardware (simulator and browser preview only), live speakers in a noisy shop, a TON Connect payment from Gram Wallet itself, real users.\nThe Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.2.0 release.",
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nWho it is for, and what is not done\nPeople who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor.\nSellers already pay to hear that a payment arrived (TNG Soundbox, RM59.50). How Lunas would charge sellers is not decided; no seller pays or uses it today.\nNot yet: real G2 hardware (simulator and browser preview only), live speakers in a noisy shop, a TON Connect payment from Gram Wallet itself, real users.\nThe Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.2.1 release.",
   "links": []
  },
  {
-  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nTry it in two minutes\n\nOpen the browser preview, tap twice, press \"Simulate a customer (testnet)\". Then pair Telegram with /pair and charge again.\n\nhttps://lunas.sasateguh.com/preview/ · https://t.me/lunas_pay_bot\n\nVideo: https://youtu.be/rXs3UBDWZYA · Code: https://github.com/aimanmalib/lunas",
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nTry it in two minutes\n\nOpen the browser preview, tap twice, press \"Simulate a customer (testnet)\". Then pair Telegram with /pair and charge again.\n\nhttps://lunas.sasateguh.com/preview/ · https://t.me/lunas_pay_bot\n\nVideo (2 min 12 s): https://youtu.be/JsDefaTcSno · Code: https://github.com/aimanmalib/lunas",
   "links": [
    {
     "href": "https://lunas.sasateguh.com/preview/",
@@ -71,15 +71,15 @@
     "h": 31
    },
    {
-    "href": "https://youtu.be/rXs3UBDWZYA",
-    "x": 208,
+    "href": "https://youtu.be/JsDefaTcSno",
+    "x": 348,
     "y": 930.40625,
-    "w": 365,
+    "w": 339,
     "h": 31
    },
    {
     "href": "https://github.com/aimanmalib/lunas",
-    "x": 669,
+    "x": 783,
     "y": 930.40625,
     "w": 417,
     "h": 31

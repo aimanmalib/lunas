@@ -5,9 +5,9 @@
 <p align="center"><a href="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/lunas/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/lunas" alt="Latest release"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></p>
 
 <p align="center"><b>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</b> · <i>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</i><br>
-<a href="https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing"><b>&#9654;&#xFE0E; demo video, 2 min 12 s</b></a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#for-judges-two-minutes">for judges: two minutes</a> · <a href="docs/deck.pdf">slides, 9</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+<a href="https://youtu.be/JsDefaTcSno"><b>&#9654;&#xFE0E; demo video, 2 min 12 s</b></a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#for-judges-two-minutes">for judges: two minutes</a> · <a href="docs/deck.pdf">slides, 9</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-<p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. 12 of 12 spoken amounts and 18 of 18 spoken orders (“two teh tarik”) were heard right. A paired Telegram chat got the receipt 0.22 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
+<p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. 12 of 12 spoken amounts and 18 of 18 spoken orders (“two teh tarik”) gave the right amount. A paired Telegram chat got the receipt 0.22 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
 
 <p align="center"><img src="docs/images/lens-flow.gif" width="410" alt="Tap, tap: the Lunas lens in the Even Hub simulator goes from the ready screen to the preset list, arms a charge for 0.02 test GRAM with a code and a countdown, then shows PAID in large type"> <img src="docs/images/lens-order.gif" width="410" alt="Or say the order: the lens shows Listening, then Charge 0.06 test GRAM? with 2 x Teh tarik under it and tap yes, then waiting for 0.06 test GRAM, then PAID"></p>
 <p align="center"><sub>Left: tap, tap (Even Hub simulator). Right: hold and say “two teh tarik”; the lens names the order, then one tap to confirm (browser preview; its microphone played a recorded voice; the wait is shortened). Both end in <code>PAID</code> from a real TON testnet transfer.</sub></p>
@@ -31,12 +31,13 @@ Telegram).
 1. Open the browser preview: https://lunas.sasateguh.com/preview/. It draws the lens and runs a demo shop on TON testnet.
 2. Tap twice on the touch pad buttons under the lens. `READY` shows the preset list, and the second tap arms a charge: the
    lens shows the amount, a four-character code and a countdown.
-3. Press "Simulate a customer (testnet)". A real testnet transfer carrying the code reaches the shop and the lens turns `PAID`.
+3. Keep watching the lens: about 3 s later the demo customer pays by itself (Auto-pay, on by default; untick it to press
+   "Simulate a customer (testnet)" yourself). A real testnet transfer carrying the code reaches the shop and the lens turns `PAID`.
 4. Voice: press "Say amount" and say "two teh tarik" (or "five cents"); the browser asks for the microphone. The lens asks
    "Charge 0.06 test GRAM?" with "2 x Teh tarik" under it, and a tap opens the charge.
 5. Telegram: press Pair shop under "Glasses menu", send `/pair <code>` to [@lunas_pay_bot](https://t.me/lunas_pay_bot), and
    charge again. The receipt for that `PAID` arrives in the chat. `/delete` removes the shop.
-6. The [2 min 12 s video](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (also on the [demo site](https://lunas.sasateguh.com/#video-title)) shows the same loop with Gram Wallet as the customer's wallet, a voice order and the Telegram receipt. An older 98 s cut without voice is on [YouTube](https://youtu.be/rXs3UBDWZYA).
+6. The [2 min 12 s video](https://youtu.be/JsDefaTcSno) (also on the [demo site](https://lunas.sasateguh.com/#video-title) and [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)) shows the same loop with Gram Wallet as the customer's wallet, a voice order and the Telegram receipt.
 
 ## Read and write on the lens
 
@@ -54,11 +55,11 @@ prompt naming the shop's menu), and fixed grammars read the amount or the order,
 | `READY` | show the preset list | exit dialog | – | say the amount or the order |
 | Preset list | charge the selected amount ("Say amount" listens) | back to `READY` | move the selection | – |
 | Listening | – | stop, back to `READY` | – | release ends the recording |
-| Charge 0.05? | start the charge | back to `READY` | no | – |
-| `WAITING` | – | ask to cancel | – |
-| Cancel? | cancel the charge | keep waiting | – |
-| Short payment | back to `WAITING` | ask to cancel | – |
-| `PAID`, expired, received | back to `READY` | – | – |
+| Charge 0.05? | start the charge | back to `READY` | no: back to `READY` | – |
+| `WAITING` | – | ask to cancel | – | – |
+| Cancel? | cancel the charge | keep waiting | – | – |
+| Short payment | back to `WAITING` | ask to cancel | – | – |
+| `PAID`, expired, received | back to `READY` | – | – | – |
 
 Two taps from `READY` arm a charge: 5 of 5 in the simulator, 154 to 344 ms from the second tap to the charge screen. No
 talking, because the seller is usually mid-conversation with the customer. A partial payment shows what is still due, a late
@@ -114,7 +115,7 @@ seller pays or uses it today.
 
 | Way | What you need | Chain | What you see |
 |---|---|---|---|
-| Browser preview: https://lunas.sasateguh.com/preview/ | A browser | TON testnet | The lens frame drawn in the browser, a demo shop and its pay page. Tap twice to charge, press "Simulate a customer (testnet)", and a real testnet transfer turns the lens to `PAID`. |
+| Browser preview: https://lunas.sasateguh.com/preview/ | A browser | TON testnet | The lens frame drawn in the browser, a demo shop and its pay page. Tap twice to charge; about 3 s later the demo customer pays by itself (Auto-pay, or press "Simulate a customer (testnet)" with it off), and a real testnet transfer turns the lens to `PAID`. |
 | Even Hub simulator: `npx @evenrealities/evenhub-simulator https://lunas.sasateguh.com/g2/` | Node 22 | TON testnet | The glasses app itself in Even's simulator |
 | Telegram: [@lunas_pay_bot](https://t.me/lunas_pay_bot) | A Telegram account | TON testnet | In the browser preview, press Pair shop under "Glasses menu" and send `/pair <code>` to the bot. Every `PAID` after that arrives in the chat as a receipt. `/delete` removes the shop. |
 | Your machine: `demo/run.sh` | Docker | Offline fake chain | The same pages and app on `http://localhost:8787`; every PAID is labelled `SIMULATED` |
@@ -192,7 +193,7 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
 | What the event asks for | Where |
 |---|---|
 | A public repository with a README that explains setup | [Try it](#try-it), [Tests](#tests); one command: `demo/run.sh` |
-| A demo video of up to 3 minutes, in the simulator or on G2 | [2 min 12 s](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (Google Drive and the demo site): Even Hub simulator, the browser preview with a voice order, Gram Wallet web and the Telegram receipt, on testnet; an older 98 s cut without voice is on [YouTube](https://youtu.be/rXs3UBDWZYA) |
+| A demo video of up to 3 minutes, in the simulator or on G2 | [2 min 12 s on YouTube](https://youtu.be/JsDefaTcSno) (also on the demo site and [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)): Even Hub simulator, the browser preview with a voice order, Gram Wallet web and the Telegram receipt, on testnet |
 | A short description: problem, who it is for, how it works, track | [The problem](#the-problem), [Who it is for](#who-it-is-for), [How it works](#how-it-works), tracks 02 and 01 above |
 | A second track only when the app connects apps from several tracks in one flow | One sale goes through Telegram (pairing, Mini App pay page, receipt) and a TON wallet payment: [Telegram](#telegram), [ADR-0042](docs/decisions/0042-telegram-back-in-the-entry.md) |
 | Optional: up to 5 feature requests | [`docs/feature-requests.md`](docs/feature-requests.md) (3) |
@@ -204,7 +205,7 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
 
 | Criterion (weight) | Where to look |
 |---|---|
-| Usefulness on G2 (30%) | [The problem](#the-problem); the [browser preview](https://lunas.sasateguh.com/preview/); the [video](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) |
+| Usefulness on G2 (30%) | [The problem](#the-problem); the [browser preview](https://lunas.sasateguh.com/preview/); the [video](https://youtu.be/JsDefaTcSno) |
 | Read and write (25%) | [Read and write on the lens](#read-and-write-on-the-lens): two taps from `READY` to an armed charge, the last amount sold first, or hold and say the amount, then one tap to confirm |
 | Technical execution (20%) | [`docs/measured.md`](docs/measured.md), [`docs/architecture.md`](docs/architecture.md), [`docs/decisions/`](docs/decisions/), CI |
 | UX for display and voice (15%) | [`docs/DESIGN.md`](docs/DESIGN.md), [ADR-0027](docs/decisions/0027-big-type-band-on-the-lens.md) (large type on the lens), [Telegram](#telegram) as the second channel |
@@ -224,7 +225,8 @@ How each number is reproduced is in [`docs/demo-notes.md`](docs/demo-notes.md).
 ## Safety
 
 Testnet only, and amounts are labelled "test GRAM". Lunas never holds a customer's funds or keys: the customer signs in their
-own wallet and the transfer goes straight to the shop address. No chat model touches the money path: a spoken amount is read by a fixed grammar and confirmed with a tap. "Simulate a
+own wallet and the transfer goes straight to the shop address. In this build every shop is a demo shop, and its address is a
+testnet wallet that Lunas holds (swept back to the demo customer wallet); setting your own shop address is not built yet. No chat model touches the money path: a spoken amount is read by a fixed grammar and confirmed with a tap. "Simulate a
 customer" pays from a test wallet that belongs to Lunas, and that button is not shown inside Telegram. The bot sends a receipt
 only for a payment the matcher already decided, so it cannot announce a `PAID` the chain did not make. Threats and what stops
 them: [`docs/safety.md`](docs/safety.md).
@@ -246,7 +248,8 @@ them: [`docs/safety.md`](docs/safety.md).
   phone. The Mini App payments used Keeper Web; none came from a phone wallet inside Telegram.
 - **The demo depends on a third-party index.** Lunas sees a payment when TON Center's testnet index has it. When that index
   lags, `PAID` is late by the same amount and the lens shows "running late" instead of `PAID`.
-- **A pasted shop address is not verified** as belonging to the seller.
+- **Every shop is a demo shop.** Its address is a testnet wallet that Lunas holds; a seller cannot set their own shop address
+  in this build. Demo amounts are 0.01 to 0.10 test GRAM: a spoken order above that is refused ("Didn't catch that").
 - The browser preview is not the glasses, and offline mode is a simulation. Details in [`docs/demo-notes.md`](docs/demo-notes.md).
 
 ## Feature requests

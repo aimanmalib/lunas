@@ -111,7 +111,7 @@
       "kriteria": "Business potential and safety",
       "poin": [
         "Testnet only, amounts labelled \"test GRAM\". Nothing moves mainnet funds.",
-        "Lunas never holds funds or keys: the customer signs in their own wallet and pays the shop address directly.",
+        "Lunas never holds the customer's keys: the customer signs in their own wallet. In this testnet build every shop is a demo shop paid to a wallet Lunas holds; setting your own shop address is not built yet.",
         "The bot sends a receipt only for a payment the matcher already decided, so it cannot announce a PAID the chain did not make.",
         "No chat model touches the money path: a spoken amount is read by a fixed grammar and confirmed with a tap. /delete removes a shop and its records."
       ]
@@ -124,7 +124,7 @@
         "People who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor.",
         "Sellers already pay to hear that a payment arrived (TNG Soundbox, RM59.50). How Lunas would charge sellers is not decided; no seller pays or uses it today.",
         "Not yet: real G2 hardware (simulator and browser preview only), live speakers in a noisy shop, a TON Connect payment from Gram Wallet itself, real users.",
-        "The Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.2.0 release."
+        "The Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.2.1 release."
       ]
     },
     {
@@ -133,7 +133,7 @@
       "lead": "Open the browser preview, tap twice, press \"Simulate a customer (testnet)\". Then pair Telegram with /pair and charge again.",
       "kaki": [
         "https://lunas.sasateguh.com/preview/ · https://t.me/lunas_pay_bot",
-        "Video: https://youtu.be/rXs3UBDWZYA · Code: https://github.com/aimanmalib/lunas"
+        "Video (2 min 12 s): https://youtu.be/JsDefaTcSno · Code: https://github.com/aimanmalib/lunas"
       ]
     }
   ]
