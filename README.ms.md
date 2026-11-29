@@ -50,8 +50,9 @@ lalai ialah jualan terakhir anda: amaun terakhir dijual tersenarai dahulu, jadi 
 | Bayaran kurang | kembali ke `WAITING` | tanya batal | – |
 | `PAID`, luput, diterima | kembali ke `READY` | – | – |
 
-Dua ketik dari `READY` membuka caj (diukur 5 daripada 5 dalam simulator). Bayaran separa memaparkan baki, bayaran lewat tidak
-pernah `PAID`, dan bila indeks testnet ketinggalan kanta memberitahunya dan tidak meneka.
+Dua ketik dari `READY` membuka caj: 5 daripada 5 dalam simulator, 154 hingga 344 ms dari ketik kedua ke skrin caj. Tanpa
+bercakap, kerana penjual biasanya sedang berbual dengan pelanggan. Bayaran separa memaparkan baki, bayaran lewat tidak pernah
+`PAID`, dan bila indeks testnet ketinggalan kanta memberitahunya dan tidak meneka.
 
 ## Telegram
 
@@ -208,7 +209,7 @@ sudah diputuskan pemadan, jadi ia tidak boleh mengumumkan `PAID` yang tidak dibu
 - **Belum diuji pada cermin mata G2 sebenar.** Semua pada kanta diukur dalam simulator Even Hub dan pratonton pelayar.
   `.ehpk` dan QR belum dicuba pada peranti.
 - **Belum ada pengguna atau perintis.** Ini binaan hackathon.
-- **Tiada input suara.** Kanta tidak pernah meminta anda bercakap; mencaj = dua ketik.
+- **Belum ada input suara.** Mencaj = dua ketik dengan jualan terakhir sebagai lalai; suara belum dibina.
 - **Telefon berkunci boleh menjeda apl cermin mata**, dan G2 memaparkan satu apl pada satu masa, jadi penjual membiarkan Lunas
   terbuka sepanjang syif. Sembang Telegram yang dipasangkan ialah saluran kedua.
 - **Belum ada bayaran TON Connect dari Gram Wallet yang diukur.** TON Connect diukur dengan Keeper Web pada akaun testnet; bayaran

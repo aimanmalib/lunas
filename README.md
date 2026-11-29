@@ -49,7 +49,8 @@ last: the last amount sold is listed first, so a repeat sale is tap, tap.
 | Short payment | back to `WAITING` | ask to cancel | – |
 | `PAID`, expired, received | back to `READY` | – | – |
 
-Two taps from `READY` arm a charge (measured 5 of 5 in the simulator). A partial payment shows what is still due, a late
+Two taps from `READY` arm a charge: 5 of 5 in the simulator, 154 to 344 ms from the second tap to the charge screen. No
+talking, because the seller is usually mid-conversation with the customer. A partial payment shows what is still due, a late
 one is never `PAID`, and when the testnet index falls behind the lens says so instead of guessing.
 
 ## Telegram
@@ -207,7 +208,7 @@ them: [`docs/safety.md`](docs/safety.md).
 - **Not tested on real G2 glasses.** Everything on the lens was measured in the Even Hub simulator and the browser preview.
   The `.ehpk` and the QR have not been tried on a device.
 - **No users or pilots yet.** This is a hackathon build.
-- **No voice input.** The lens never asks you to speak; charging is two taps.
+- **No voice input yet.** Charging is two taps with the last sale as the default; voice is not built.
 - **A locked phone may pause the glasses app**, and G2 shows one app at a time, so the seller keeps Lunas open during a shift.
   A paired Telegram chat is the second channel.
 - **No TON Connect payment from Gram Wallet is measured yet.** TON Connect was measured with Keeper Web on a testnet account;
