@@ -1,10 +1,10 @@
 {
  "enjin": "pakej-juri",
  "versi": "e30d642d4b43",
- "masa": "2026-11-29T11:18:14Z",
+ "masa": "2026-11-29T13:24:43Z",
  "mp4": "video/demo.mp4",
- "sha256_mp4": "53ec8786faf36d7c159c8e51fc965147b1024c5ee613ac3859e3625794274cc9",
- "bait_mp4": 7957830,
+ "sha256_mp4": "eca065c5692139d159dc4ad191b0f84249c0fa998badcb598be00ef5b836a79e",
+ "bait_mp4": 8003908,
  "ukur": {
   "fail": "video/demo.mp4",
   "tempoh_video": 132.0,
@@ -56,7 +56,7 @@
    },
    {
     "id": "suara",
-    "sha256": "3492655f14c2ec995069496b9e7b5a1176db8d0c9699d91c69ba4deb3ccd2fbc"
+    "sha256": "0bc50200c53bcb09d12923ab67dbea886e44c21800462ab8637ba1b684847e55"
    },
    {
     "id": "telegram",
@@ -79,7 +79,7 @@
  "hyperframes": "0.9.52",
  "filem": {
   "fail": "video/filem.json",
-  "sha256": "351768eb9a74415d0179119a139cf7252c94bd892c89fcf8cec2982131c14cf9"
+  "sha256": "7a001596d5cbf8f88be9f3e6fb1962bfa8c36f0736724fb14c5633dea7a6bac5"
  },
  "tema": {
   "fail": [

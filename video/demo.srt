@@ -135,15 +135,15 @@ the lens tells me.
 Or hold the touch pad and say
 
 35
-00:01:21,530 --> 00:01:22,130
-the amount.
+00:01:21,530 --> 00:01:22,700
+the order: two teh tarik.
 
 36
-00:01:21,850 --> 00:01:23,290
-The lens asks first,
+00:01:22,710 --> 00:01:24,710
+The lens names it and asks first,
 
 37
-00:01:23,300 --> 00:01:26,010
+00:01:24,720 --> 00:01:27,130
 and one tap opens the charge.
 
 38

@@ -9,6 +9,8 @@ Notable changes to Lunas. Dates are UTC. Each line points to the decision record
   fixed order grammar prices the first item named from the menu; a leftover number word charges nothing. 18 of 18 recorded
   orders right with voices not used while building it, 3 of 3 paid end to end on testnet; spoken amounts still 12 of 12
   (ADR-0048).
+- **Demo video v5**: the voice scene is now an order, "two teh tarik", from a run in the browser preview on testnet
+  (ADR-0048); also on Google Drive.
 
 ## 0.2.0 · 2026-11-29
 
