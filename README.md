@@ -9,8 +9,8 @@
 
 <p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. 12 of 12 spoken amounts and 18 of 18 spoken orders (“two teh tarik”) were heard right. A paired Telegram chat got the receipt 0.22 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
 
-<p align="center"><img src="docs/images/lens-flow.gif" width="410" alt="Tap, tap: the Lunas lens in the Even Hub simulator goes from the ready screen to the preset list, arms a charge for 0.02 test GRAM with a code and a countdown, then shows PAID in large type"> <img src="docs/images/lens-voice.gif" width="410" alt="Or say it: the lens shows Listening, then Charge 0.05 test GRAM? with tap yes, then waiting for 0.05 test GRAM, then PAID"></p>
-<p align="center"><sub>Left: tap, tap (Even Hub simulator). Right: hold and say “five cents”, then one tap to confirm (browser preview; its microphone played a recorded voice; the wait is shortened). Both end in <code>PAID</code> from a real TON testnet transfer.</sub></p>
+<p align="center"><img src="docs/images/lens-flow.gif" width="410" alt="Tap, tap: the Lunas lens in the Even Hub simulator goes from the ready screen to the preset list, arms a charge for 0.02 test GRAM with a code and a countdown, then shows PAID in large type"> <img src="docs/images/lens-order.gif" width="410" alt="Or say the order: the lens shows Listening, then Charge 0.06 test GRAM? with 2 x Teh tarik under it and tap yes, then waiting for 0.06 test GRAM, then PAID"></p>
+<p align="center"><sub>Left: tap, tap (Even Hub simulator). Right: hold and say “two teh tarik”; the lens names the order, then one tap to confirm (browser preview; its microphone played a recorded voice; the wait is shortened). Both end in <code>PAID</code> from a real TON testnet transfer.</sub></p>
 
 Lunas is a glasses app for Even Realities G2 with a small server, a pay page and a Telegram bot. The seller charges an
 amount with two taps on the glasses. The customer pays from a TON wallet. When the transfer is final on TON testnet, the lens
