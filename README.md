@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/lunas/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/lunas" alt="Latest release"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></p>
 
 <p align="center"><b>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</b> · <i>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</i><br>
-<a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; demo video, 98 s</b></a> · <a href="https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing">v5 demo with voice orders, 132 s</a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#for-judges-two-minutes">for judges: two minutes</a> · <a href="docs/deck.pdf">slides, 9</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+<a href="https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing"><b>&#9654;&#xFE0E; demo video, 2 min 12 s</b></a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#for-judges-two-minutes">for judges: two minutes</a> · <a href="docs/deck.pdf">slides, 9</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. 12 of 12 spoken amounts and 18 of 18 spoken orders (“two teh tarik”) were heard right. A paired Telegram chat got the receipt 0.22 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
 
@@ -36,7 +36,7 @@ Telegram).
    "Charge 0.06 test GRAM?" with "2 x Teh tarik" under it, and a tap opens the charge.
 5. Telegram: press Pair shop under "Glasses menu", send `/pair <code>` to [@lunas_pay_bot](https://t.me/lunas_pay_bot), and
    charge again. The receipt for that `PAID` arrives in the chat. `/delete` removes the shop.
-6. The [98 s video](https://youtu.be/rXs3UBDWZYA) shows the same loop with Gram Wallet as the customer's wallet. The 132 s cut on the [demo site](https://lunas.sasateguh.com/#video-title) (also on [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)) adds the voice and Telegram scenes.
+6. The [2 min 12 s video](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (also on the [demo site](https://lunas.sasateguh.com/#video-title)) shows the same loop with Gram Wallet as the customer's wallet, a voice order and the Telegram receipt. An older 98 s cut without voice is on [YouTube](https://youtu.be/rXs3UBDWZYA).
 
 ## Read and write on the lens
 
@@ -192,7 +192,7 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
 | What the event asks for | Where |
 |---|---|
 | A public repository with a README that explains setup | [Try it](#try-it), [Tests](#tests); one command: `demo/run.sh` |
-| A demo video of up to 3 minutes, in the simulator or on G2 | [98 s on YouTube](https://youtu.be/rXs3UBDWZYA): Even Hub simulator, browser preview and Gram Wallet web on testnet; [v5 with a voice order and Telegram, 132 s](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (Google Drive) |
+| A demo video of up to 3 minutes, in the simulator or on G2 | [2 min 12 s](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (Google Drive and the demo site): Even Hub simulator, the browser preview with a voice order, Gram Wallet web and the Telegram receipt, on testnet; an older 98 s cut without voice is on [YouTube](https://youtu.be/rXs3UBDWZYA) |
 | A short description: problem, who it is for, how it works, track | [The problem](#the-problem), [Who it is for](#who-it-is-for), [How it works](#how-it-works), tracks 02 and 01 above |
 | A second track only when the app connects apps from several tracks in one flow | One sale goes through Telegram (pairing, Mini App pay page, receipt) and a TON wallet payment: [Telegram](#telegram), [ADR-0042](docs/decisions/0042-telegram-back-in-the-entry.md) |
 | Optional: up to 5 feature requests | [`docs/feature-requests.md`](docs/feature-requests.md) (3) |
@@ -204,7 +204,7 @@ Every number here comes from [`docs/measured.md`](docs/measured.md); each block 
 
 | Criterion (weight) | Where to look |
 |---|---|
-| Usefulness on G2 (30%) | [The problem](#the-problem); the [browser preview](https://lunas.sasateguh.com/preview/); the [video](https://youtu.be/rXs3UBDWZYA) |
+| Usefulness on G2 (30%) | [The problem](#the-problem); the [browser preview](https://lunas.sasateguh.com/preview/); the [video](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) |
 | Read and write (25%) | [Read and write on the lens](#read-and-write-on-the-lens): two taps from `READY` to an armed charge, the last amount sold first, or hold and say the amount, then one tap to confirm |
 | Technical execution (20%) | [`docs/measured.md`](docs/measured.md), [`docs/architecture.md`](docs/architecture.md), [`docs/decisions/`](docs/decisions/), CI |
 | UX for display and voice (15%) | [`docs/DESIGN.md`](docs/DESIGN.md), [ADR-0027](docs/decisions/0027-big-type-band-on-the-lens.md) (large type on the lens), [Telegram](#telegram) as the second channel |

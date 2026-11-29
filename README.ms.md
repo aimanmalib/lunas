@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/lunas/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/lunas" alt="Keluaran terkini"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Lesen: MIT"></a></p>
 
 <p align="center"><b>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</b> · <i>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</i><br>
-<a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; video demo, 98 s</b></a> · <a href="https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing">demo v5 dengan pesanan suara, 132 s</a> · <a href="https://lunas.sasateguh.com/ms/">cuba dalam pelayar</a> · <a href="https://t.me/lunas_pay_bot">bot Telegram</a> · <a href="#untuk-juri-dua-minit">untuk juri: dua minit</a> · <a href="docs/deck.pdf">slaid, 9</a> · <a href="docs/measured.md">ukuran</a> · <a href="CHANGELOG.md">log perubahan</a> · <a href="README.md">English</a> · Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+<a href="https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing"><b>&#9654;&#xFE0E; video demo, 2 min 12 s</b></a> · <a href="https://lunas.sasateguh.com/ms/">cuba dalam pelayar</a> · <a href="https://t.me/lunas_pay_bot">bot Telegram</a> · <a href="#untuk-juri-dua-minit">untuk juri: dua minit</a> · <a href="docs/deck.pdf">slaid, 9</a> · <a href="docs/measured.md">ukuran</a> · <a href="CHANGELOG.md">log perubahan</a> · <a href="README.md">English</a> · Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center">30 daripada 30 bayaran di TON testnet menukar kanta ke <code>PAID</code>, median 2.7 s selepas TON Center menerima pindahan. 12 daripada 12 amaun dan 18 daripada 18 pesanan yang disebut (“two teh tarik”) didengar dengan betul. Sembang Telegram yang dipasangkan menerima resit 0.22 s selepas <code>PAID</code> (<a href="docs/measured.md">ukuran</a>).</p>
 
@@ -37,7 +37,7 @@ Telegram).
    "Charge 0.06 test GRAM?" dengan "2 x Teh tarik" di bawahnya, dan satu ketik membuka caj.
 5. Telegram: tekan Pair shop di bawah "Glasses menu", hantar `/pair <kod>` kepada [@lunas_pay_bot](https://t.me/lunas_pay_bot),
    dan caj sekali lagi. Resit untuk `PAID` itu tiba dalam sembang. `/delete` membuang kedai.
-6. [Video 98 s](https://youtu.be/rXs3UBDWZYA) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan. Potongan 132 s di [laman demo](https://lunas.sasateguh.com/ms/#video-title) (juga di [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)) menambah babak suara dan Telegram.
+6. [Video 2 min 12 s](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (juga di [laman demo](https://lunas.sasateguh.com/ms/#video-title)) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan, pesanan suara dan resit Telegram. Potongan lama 98 s tanpa suara ada di [YouTube](https://youtu.be/rXs3UBDWZYA).
 
 ## Baca dan tulis pada kanta
 
@@ -192,7 +192,7 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
 | Apa yang acara minta | Di mana |
 |---|---|
 | Repo awam dengan README yang menerangkan persediaan | [Cuba](#cuba), [Ujian](#ujian); satu arahan: `demo/run.sh` |
-| Video demo sehingga 3 minit, dalam simulator atau pada G2 | [98 s di YouTube](https://youtu.be/rXs3UBDWZYA): simulator Even Hub, pratonton pelayar dan Gram Wallet web di testnet; [v5 dengan pesanan suara dan Telegram, 132 s](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (Google Drive) |
+| Video demo sehingga 3 minit, dalam simulator atau pada G2 | [2 min 12 s](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) (Google Drive dan laman demo): simulator Even Hub, pratonton pelayar dengan pesanan suara, Gram Wallet web dan resit Telegram, di testnet; potongan lama 98 s tanpa suara ada di [YouTube](https://youtu.be/rXs3UBDWZYA) |
 | Huraian ringkas: masalah, untuk siapa, cara berfungsi, trek | [Masalah](#masalah), [Untuk siapa](#untuk-siapa), [Cara ia berfungsi](#cara-ia-berfungsi), trek 02 dan 01 di atas |
 | Trek kedua hanya bila apl menghubungkan apl dari beberapa trek dalam satu aliran | Satu jualan melalui Telegram (pasang, halaman bayar Mini App, resit) dan bayaran dompet TON: [Telegram](#telegram), [ADR-0042](docs/decisions/0042-telegram-back-in-the-entry.md) |
 | Pilihan: sehingga 5 permintaan ciri | [`docs/feature-requests.md`](docs/feature-requests.md) (3, Inggeris) |
@@ -204,7 +204,7 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
 
 | Kriteria (berat) | Di mana |
 |---|---|
-| Usefulness on G2 (30%) | [Masalah](#masalah); [pratonton pelayar](https://lunas.sasateguh.com/preview/); [video](https://youtu.be/rXs3UBDWZYA) |
+| Usefulness on G2 (30%) | [Masalah](#masalah); [pratonton pelayar](https://lunas.sasateguh.com/preview/); [video](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing) |
 | Read and write (25%) | [Baca dan tulis pada kanta](#baca-dan-tulis-pada-kanta): dua ketik dari `READY` ke caj terbuka, amaun terakhir dijual dahulu |
 | Technical execution (20%) | [`docs/measured.md`](docs/measured.md), [`docs/architecture.md`](docs/architecture.md), [`docs/decisions/`](docs/decisions/), CI |
 | UX for display and voice (15%) | [`docs/DESIGN.md`](docs/DESIGN.md), [ADR-0027](docs/decisions/0027-big-type-band-on-the-lens.md) (tulisan besar pada kanta), [Telegram](#telegram) sebagai saluran kedua |
