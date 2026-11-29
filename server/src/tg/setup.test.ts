@@ -4,8 +4,8 @@ import { loadConfig } from "../config.js";
 import { setupCalls, WEBHOOK_PATH } from "./setup.js";
 
 const config = loadConfig(new URL("../../../config/lunas.toml", import.meta.url).pathname);
-const en = { "bot.command.start": "S", "bot.command.pair": "P", "bot.command.delete": "D", "bot.button.demo": "Try", "bot.about.description": "About", "bot.about.short": "Short" };
-const ms = { "bot.command.start": "Sm", "bot.command.pair": "Pm", "bot.command.delete": "Dm", "bot.button.demo": "Cuba", "bot.about.description": "Tentang", "bot.about.short": "Ringkas" };
+const en = { "bot.command.start": "S", "bot.command.pair": "P", "bot.command.menu": "M", "bot.command.price": "R", "bot.command.delete": "D", "bot.button.demo": "Try", "bot.about.description": "About", "bot.about.short": "Short" };
+const ms = { "bot.command.start": "Sm", "bot.command.pair": "Pm", "bot.command.menu": "Mm", "bot.command.price": "Rm", "bot.command.delete": "Dm", "bot.button.demo": "Cuba", "bot.about.description": "Tentang", "bot.about.short": "Ringkas" };
 const locale = (lang: string): Record<string, string> =>
   JSON.parse(readFileSync(new URL(`../../../locales/${lang}.json`, import.meta.url), "utf8")) as Record<string, string>;
 
@@ -25,6 +25,8 @@ describe("setupCalls", () => {
     expect(cmds[1]?.body["commands"]).toEqual([
       { command: "start", description: "Sm" },
       { command: "pair", description: "Pm" },
+      { command: "menu", description: "Mm" },
+      { command: "price", description: "Rm" },
       { command: "delete", description: "Dm" },
     ]);
   });

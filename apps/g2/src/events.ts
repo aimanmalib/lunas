@@ -59,6 +59,11 @@ export function toLensEvent(event: HubEventLike, screen: Screen, menu: readonly 
   }
 }
 
+/** The touch pad or ring released after a long press: ends a hold-to-speak recording (ADR-0046). */
+export function isRelease(event: HubEventLike): boolean {
+  return (event.listEvent ?? event.textEvent ?? event.sysEvent)?.eventType === OS_EVENT.LONG_PRESS_RELEASE;
+}
+
 /** Lifecycle events the app reacts to outside the reducer: the system closed the app. */
 export function isExit(event: HubEventLike): boolean {
   const t = (event.sysEvent ?? event.textEvent ?? event.listEvent)?.eventType;

@@ -4,7 +4,7 @@
 // wallet button is ever sent here (Telegram bot terms §7, R3). Every user-facing string comes from locales/.
 import { Bot, InlineKeyboard } from "grammy";
 import type { Context } from "grammy";
-import { t } from "@lunas/shared";
+import { assetLabel, gramToNano, nanoToGram, parseSpokenAmount, t } from "@lunas/shared";
 import type { Messages } from "@lunas/shared";
 import type { Bus } from "../bus.js";
 import type { Charges } from "../charges.js";
@@ -94,6 +94,79 @@ export function createBot(token: string, d: BotDeps): Bot {
     await ctx.reply(shop ? t(msg, "bot.pair.ok", { shop: shop.name }) : t(msg, "bot.pair.bad"));
   });
 
+  // Telegram back office (ADR-0047): the shop's menu is edited here and the glasses' preset list follows at once.
+  const presetName = (msg: Messages, p: { label: string | null; labelKey: string | null }): string =>
+    p.label ?? (p.labelKey ? t(msg, p.labelKey) : "");
+  const menuText = (msg: Messages, shop: Shop): string =>
+    [
+      t(msg, "bot.menu.title", { shop: shop.name }),
+      ...store.presets(shop.id).map((p) => `${presetName(msg, p)} · ${nanoToGram(p.amountNano)} ${assetLabel(msg, shop.network)}`),
+      t(msg, "bot.menu.hint"),
+    ].join("\n");
+
+  chat.command("menu", async (ctx) => {
+    const msg = m(ctx);
+    const shops = store.shopsOfChat(chatId(ctx));
+    if (shops.length === 0) {
+      await ctx.reply(t(msg, "bot.address.no_shop"));
+      return;
+    }
+    await ctx.reply(shops.map((shop) => menuText(msg, shop)).join("\n\n"));
+  });
+
+  chat.command("price", async (ctx) => {
+    const msg = m(ctx);
+    const words = ctx.match.trim().split(/\s+/).filter(Boolean);
+    const amountWord = words.pop() ?? "";
+    const name = words.join(" ").slice(0, config.telegram.preset_name_max);
+    if (name.length === 0 || amountWord.length === 0) {
+      await ctx.reply(t(msg, "bot.price.usage"));
+      return;
+    }
+    const shops = store.shopsOfChat(chatId(ctx));
+    if (shops.length === 0) {
+      await ctx.reply(t(msg, "bot.address.no_shop"));
+      return;
+    }
+    const replies: string[] = [];
+    for (const shop of shops) {
+      const presets = store.presets(shop.id);
+      const same = presets.find((p) => presetName(msg, p).toLowerCase() === name.toLowerCase());
+      if (amountWord === "0") {
+        if (!same || presets.length <= 1) {
+          replies.push(t(msg, same ? "bot.price.last" : "bot.price.unknown", { name }));
+          continue;
+        }
+        store.deletePreset(shop.id, same.id);
+        d.refresh(shop.id);
+        replies.push(t(msg, "bot.price.removed", { name: presetName(msg, same), shop: shop.name }));
+        continue;
+      }
+      const range = shop.mode === "demo" ? { min: gramToNano(config.demo.min_amount), max: gramToNano(config.demo.max_amount) } : undefined;
+      const parsed = parseSpokenAmount(amountWord, range);
+      if (!parsed.ok) {
+        replies.push(t(msg, parsed.reason === "out_of_range" ? "bot.price.range" : "bot.price.usage", { min: config.demo.min_amount, max: config.demo.max_amount }));
+        continue;
+      }
+      const clash = presets.find((p) => p.amountNano === parsed.nano && p.id !== same?.id);
+      if (clash) {
+        replies.push(t(msg, "bot.price.clash", { name: presetName(msg, clash), amount: nanoToGram(parsed.nano) }));
+        continue;
+      }
+      if (same) store.updatePreset(shop.id, same.id, name, parsed.nano);
+      else if (presets.length >= config.charge.max_presets) {
+        replies.push(t(msg, "bot.price.full", { max: config.charge.max_presets }));
+        continue;
+      } else {
+        store.insertPreset(shop.id, { labelKey: null, label: name, amountNano: parsed.nano, position: Math.max(0, ...presets.map((p) => p.position)) + 1 });
+      }
+      store.logEvent(shop.id, "tg_price_set", { added: !same }, now());
+      d.refresh(shop.id);
+      replies.push(menuText(msg, store.shop(shop.id) ?? shop));
+    }
+    await ctx.reply(replies.join("\n\n"));
+  });
+
   chat.command("delete", async (ctx) => {
     const msg = m(ctx);
     // The glasses find their token gone on the next state read and start a new demo shop.
@@ -137,5 +210,5 @@ export function createBot(token: string, d: BotDeps): Bot {
 
 /** Command menu shown by Telegram clients (P3b calls this once with the live token). */
 export function botCommands(m: Messages): { command: string; description: string }[] {
-  return ["start", "pair", "delete"].map((c) => ({ command: c, description: t(m, `bot.command.${c}`) }));
+  return ["start", "pair", "menu", "price", "delete"].map((c) => ({ command: c, description: t(m, `bot.command.${c}`) }));
 }

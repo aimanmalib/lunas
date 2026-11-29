@@ -6,7 +6,7 @@ import { Controller } from "./controller.js";
 import { OS_EVENT } from "./events.js";
 import { PrefsStore } from "./prefs.js";
 import type { Settings } from "./settings.js";
-import { FakeApi, FakeDisplay, ManualClock, MemoryKv, SHOP } from "./testing/fakes.js";
+import { FakeApi, FakeDisplay, FakeMic, ManualClock, MemoryKv, SHOP } from "./testing/fakes.js";
 
 const settings: Settings = {
   apiOrigin: "http://api.test",
@@ -22,7 +22,7 @@ const settings: Settings = {
   simulatorPackage: "sim@1",
 };
 
-async function boot(o: { kv?: MemoryKv; autoPay?: boolean; voice?: boolean; menu?: Settings["menu"] } = {}) {
+async function boot(o: { kv?: MemoryKv; autoPay?: boolean; voice?: boolean; menu?: Settings["menu"]; mic?: FakeMic } = {}) {
   const clock = new ManualClock();
   const display = new FakeDisplay();
   const api = new FakeApi(clock);
@@ -37,6 +37,7 @@ async function boot(o: { kv?: MemoryKv; autoPay?: boolean; voice?: boolean; menu
     clock,
     defaultLanguage: "en",
     log: (l) => lines.push(l),
+    ...(o.mic ? { mic: o.mic } : {}),
   });
   await app.start();
   if (o.autoPay === false) await app.setAutoPay(false);
@@ -223,7 +224,7 @@ describe("Controller", () => {
     expect(pick?.layout === "list" && pick.items).not.toContain(en["screen.pick.say_amount"]);
   });
 
-  it("with voice on, LISTEN ends honestly until speech input exists: Didn't catch that, then tap goes to PICK", async () => {
+  it("with voice on but no microphone, LISTEN ends honestly: Didn't catch that, then tap goes to PICK", async () => {
     const t = await boot({ voice: true });
     t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
     expect(t.app.snapshot().screen).toBe("LISTEN");
@@ -232,6 +233,81 @@ describe("Controller", () => {
     expect(main(t.display)).toBe(en["screen.listen.fail"]);
     t.display.press(tap);
     expect(t.app.snapshot().screen).toBe("PICK");
+  });
+
+  it("hold to speak: release sends the recording, the amount waits on CONFIRM, one tap opens the charge (ADR-0046)", async () => {
+    const mic = new FakeMic();
+    const t = await boot({ voice: true, autoPay: false, mic });
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
+    await t.flush();
+    expect(t.app.snapshot().screen).toBe("LISTEN");
+    expect(mic.recording).toBe(true);
+    mic.feed(1.2);
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS_RELEASE } });
+    await t.flush();
+    expect(t.api.voiced).toEqual([38_400]);
+    expect(t.app.snapshot().screen).toBe("CONFIRM");
+    expect(t.api.charges).toEqual([]);
+    t.display.press(tap);
+    await t.flush();
+    expect(t.api.charges).toEqual([{ amountNano: 50_000_000n }]);
+    expect(t.app.snapshot().screen).toBe("WAITING");
+    expect(t.lines).toContain("[lunas] voice=amount");
+  });
+
+  it("Say amount (no hold): a pause after speech ends the recording by itself; the time limit ends it too", async () => {
+    const mic = new FakeMic();
+    const t = await boot({ voice: true, autoPay: false, mic });
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
+    await t.flush();
+    mic.feed(0.9);
+    mic.pause();
+    await t.flush();
+    expect(t.app.snapshot().screen).toBe("CONFIRM");
+    t.display.press(doubleTap);
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
+    await t.flush();
+    mic.feed(2);
+    t.clock.advance(settings.voiceMaxS * 1000);
+    await t.flush();
+    expect(t.api.voiced).toEqual([28_800, 64_000]);
+    expect(t.app.snapshot().screen).toBe("CONFIRM");
+  });
+
+  it("no amount heard, a server error or a slip shorter than 0.3 s all read Didn't catch that; nothing is charged", async () => {
+    const mic = new FakeMic();
+    const t = await boot({ voice: true, autoPay: false, mic });
+    for (const answer of [null, 502] as const) {
+      t.api.voiceAnswer = answer;
+      t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
+      await t.flush();
+      mic.feed(1);
+      t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS_RELEASE } });
+      await t.flush();
+      expect(main(t.display)).toBe(en["screen.listen.fail"]);
+      t.display.press(doubleTap);
+    }
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
+    await t.flush();
+    mic.feed(0.1);
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS_RELEASE } });
+    await t.flush();
+    expect(t.api.voiced).toHaveLength(2);
+    expect(main(t.display)).toBe(en["screen.listen.fail"]);
+    expect(t.api.charges).toEqual([]);
+  });
+
+  it("double tap while listening drops the recording without sending it", async () => {
+    const mic = new FakeMic();
+    const t = await boot({ voice: true, autoPay: false, mic });
+    t.display.press({ textEvent: { eventType: OS_EVENT.LONG_PRESS } });
+    await t.flush();
+    mic.feed(1);
+    t.display.press(doubleTap);
+    await t.flush();
+    expect(t.app.snapshot().screen).toBe("READY");
+    expect(mic.recording).toBe(false);
+    expect(t.api.voiced).toEqual([]);
   });
 
   it("follows a short payment, then expiry", async () => {

@@ -1,4 +1,4 @@
-# lunas.sasateguh.com: one container (PRD §4.14). Run through deploy/deploy.sh, not by hand.
+# lunas.sasateguh.com: the server and its speech-to-text sidecar (PRD §4.14, ADR-0046). Run through deploy/deploy.sh, not by hand.
 # Bind mounts only (no named or anonymous volumes): ~/lunas/data (SQLite) and ~/lunas/state (secrets.env, 0600, read only).
 # The container runs as the host user that owns those folders (LUNAS_UID/LUNAS_GID from deploy.sh).
 services:
@@ -14,6 +14,21 @@ services:
       - ${HOME}/lunas/state:/app/state:ro
     cpus: 1
     mem_limit: 384m
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [coolify]
+
+  # Speech to text for voice amounts (ADR-0046): faster-whisper base.en baked into the image, CPU only, no network needed at
+  # runtime, reached by lunas-server at http://lunas-stt:8790 on the same Docker network. No published port, no volumes.
+  lunas-stt:
+    image: lunas-stt:${LUNAS_STT_TAG:-latest}
+    container_name: lunas-stt
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+      STT_THREADS: "2"
+    cpus: 2
+    mem_limit: 1g
     read_only: true
     tmpfs: [/tmp]
     networks: [coolify]

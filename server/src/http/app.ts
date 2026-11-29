@@ -22,6 +22,8 @@ import { publicRoutes } from "./public.js";
 import { routes } from "./routes.js";
 import { sse } from "./sse.js";
 import { tgRoutes } from "./tg.js";
+import { voiceRoutes } from "./voice.js";
+import type { Stt } from "./voice.js";
 import type { TgRuntime } from "./tg.js";
 import { createBot } from "../tg/bot.js";
 import { attachReceipts } from "../tg/receipts.js";
@@ -42,6 +44,8 @@ export interface AppOptions {
   /** The bot. Omitted (no token in state/secrets.env) = bot routes answer 503 and pages show no Telegram link. */
   readonly telegram?: { readonly token: string; readonly webhookSecret: string; readonly messages: (locale: string) => Messages };
   readonly onTelegramError?: (e: unknown) => void;
+  /** Speech-to-text for POST /api/voice. Omitted = voice answers 503 (config [voice] enabled = false, or no sidecar). */
+  readonly stt?: Stt | null;
 }
 
 const SHOP_ID_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -173,6 +177,7 @@ export async function buildApp(o: AppOptions) {
   publicRoutes(app, ctx);
   sse(app, ctx);
   tgRoutes(app, ctx, tg);
+  voiceRoutes(app, ctx, o.stt ?? null);
   if (o.pages) await pages(app, config, o.pages);
   app.addHook("onClose", (_app, done) => {
     watcher.stop();

@@ -58,13 +58,22 @@ case "${1:-}" in
     ctx=$(mktemp -d); trap 'rm -rf "$ctx"' EXIT
     git -C .. archive HEAD | tar -x -C "$ctx"   # clean clone: ignored files (state/, data/, dalaman/) never reach the image
     "$HOME/bin/bina-imej.sh" -t "$NAMA:$TAG" -f "$ctx/deploy/Dockerfile" "$ctx"
+    # The speech-to-text sidecar changes rarely: its tag is the last commit that touched stt/, built only when missing.
+    STT_TAG=$(git -C .. log -1 --format=%h -- stt)
+    docker image inspect "lunas-stt:$STT_TAG" >/dev/null 2>&1 || "$HOME/bin/bina-imej.sh" -t "lunas-stt:$STT_TAG" "$ctx/stt"
     [ -r CURRENT_TAG ] && cp CURRENT_TAG PREVIOUS_TAG ;;
   *) echo "guna: deploy.sh [--status|--rollback]"; exit 2 ;;
 esac
 
 lama_id=$(docker inspect -f '{{.Image}}' "$NAMA" 2>/dev/null || true)
 python3 "$HOME/ops/rangkaian/semak-alias.py" >/dev/null 2>&1 || echo "nota: semak-alias.py tidak lulus — semak sebelum meneruskan" >&2
-LUNAS_TAG=$TAG $DC up -d --force-recreate lunas-server
+STT_TAG=${STT_TAG:-$(git -C .. log -1 --format=%h -- stt)}
+if docker image inspect "lunas-stt:$STT_TAG" >/dev/null 2>&1; then
+  LUNAS_STT_TAG=$STT_TAG LUNAS_TAG=$TAG $DC up -d lunas-stt   # recreated only when its image changed
+else
+  echo "nota: imej lunas-stt:$STT_TAG tiada — suara menjawab 503 sehingga ia dibina" >&2
+fi
+LUNAS_STT_TAG=$STT_TAG LUNAS_TAG=$TAG $DC up -d --force-recreate lunas-server
 echo "$TAG" > CURRENT_TAG
 docker cp lunas.traefik.yaml coolify-proxy:/traefik/dynamic/lunas.yaml
 for _ in $(seq 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' "$NAMA")" = healthy ] && break; sleep 3; done

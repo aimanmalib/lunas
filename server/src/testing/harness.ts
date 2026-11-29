@@ -9,6 +9,7 @@ import { loadConfig } from "../config.js";
 import { openDb } from "../db/schema.js";
 import { Store } from "../db/store.js";
 import { buildApp } from "../http/app.js";
+import type { Stt } from "../http/voice.js";
 import type { DemoPay } from "../http/demo.js";
 import type { PageRoots } from "../http/pages.js";
 
@@ -32,13 +33,16 @@ export async function harness(
     telegram?: { apiRoot: string; token: string; webhookSecret: string };
     /** The app reads the chain through this wrapper of the fake (a fallback source, ADR-0036); omitted = the fake itself. */
     wrapChain?: (chain: FakeChain, now: () => number) => Chain;
+    /** Speech to text for /api/voice; given = voice switched on in config for this app. */
+    stt?: Stt;
   } = {},
 ) {
   let clock = Date.UTC(2026, 10, 27, 3, 0, 0);
   const now = (): number => clock;
   const store = new Store(openDb(":memory:"));
   const chain = new FakeChain(now);
-  const cfg = o.telegram ? { ...config, telegram: { ...config.telegram, api_root: o.telegram.apiRoot } } : config;
+  const base = o.stt ? { ...config, voice: { ...config.voice, enabled: true } } : config;
+  const cfg = o.telegram ? { ...base, telegram: { ...base.telegram, api_root: o.telegram.apiRoot } } : base;
   const built = await buildApp({
     config: cfg,
     store,
@@ -48,6 +52,7 @@ export async function harness(
     demoPay: o.demoPay ? o.demoPay(chain) : null,
     ...(o.randomIndex ? { randomIndex: o.randomIndex } : {}),
     ...(o.pages ? { pages: o.pages } : {}),
+    ...(o.stt ? { stt: o.stt } : {}),
     ...(o.telegram
       ? { telegram: { token: o.telegram.token, webhookSecret: o.telegram.webhookSecret, messages: (l: string) => (l === "ms" ? ms : en) } }
       : {}),

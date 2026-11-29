@@ -75,9 +75,11 @@ label_key = "preset.roti_bakar"
 amount = "0.05"
 
 [voice]
-enabled = false        # hold-to-speak and "Say amount" on the lens; stays off until voice input is built (ADR-0024)
-model = "base.en"
-max_seconds = 5
+enabled = false        # hold-to-speak and "Say amount" on the lens (ADR-0046); off = no hold hint, no "Say amount" row (ADR-0024)
+model = "base.en"      # faster-whisper model baked into the lunas-stt image (stt/Dockerfile)
+max_seconds = 5        # longest recording the glasses send; the server refuses more
+stt_url = "http://lunas-stt:8790/transcribe"   # the sidecar on the Docker network (deploy/compose.yaml)
+stt_timeout_ms = 15000 # speech to text gives up after this long; the lens then says "Didn't catch that"
 requests_per_minute_per_device = 10
 
 [networks.testnet]
@@ -121,6 +123,7 @@ init_data_max_age_s = 86400       # Mini App initData older than this is refused
 pair_code_ttl_s = 600             # the 6-digit code on the glasses PAIR screen is valid this long
 pair_claims_per_hour_chat = 10    # pair attempts per chat (6 digits = 1,000,000 codes; this keeps guessing useless)
 send_timeout_s = 10               # one Bot API call (a receipt) gives up after this long
+preset_name_max = 24              # /price: longest item name kept (the lens list shows name and amount on one line)
 
 [web]
 # Pages served by the server from the built apps (apps/web/dist at /, apps/g2/dist at /g2/).

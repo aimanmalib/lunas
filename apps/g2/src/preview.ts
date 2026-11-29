@@ -6,6 +6,7 @@ import { t } from "@lunas/shared";
 import en from "../../../locales/en.json" with { type: "json" };
 import ms from "../../../locales/ms.json" with { type: "json" };
 import { HttpApi } from "./api.js";
+import { BrowserMic, DEFAULT_PAUSE, PCM_BYTES_PER_SECOND } from "./mic.js";
 import { CanvasDisplay } from "./canvas-display.js";
 import { Controller, type Clock, type Language, type Snapshot } from "./controller.js";
 import { mountPhone } from "./phone.js";
@@ -62,6 +63,8 @@ async function main(): Promise<void> {
     messages,
     clock,
     defaultLanguage: language,
+    // The browser's microphone stands in for the G2 one: same PCM, same /api/voice, same LISTEN → CONFIRM screens.
+    mic: settings.voice ? new BrowserMic({ ...DEFAULT_PAUSE, maxBytes: settings.voiceMaxS * PCM_BYTES_PER_SECOND }) : null,
   });
 
   const words = (s: Snapshot): void => {
@@ -78,6 +81,15 @@ async function main(): Promise<void> {
   });
   for (const b of document.querySelectorAll<HTMLButtonElement>("[data-input]")) {
     b.addEventListener("click", () => press(app, b.dataset["input"] as Input));
+  }
+  // "Say amount": on G2 the merchant holds the touch pad and speaks; here one press starts listening, and the recording ends
+  // by itself after a short pause (same pause rule as the glasses), so a browser permission prompt cannot cut it short.
+  const say = document.querySelector<HTMLButtonElement>("[data-say]");
+  if (say && settings.voice) {
+    say.hidden = false;
+    say.addEventListener("click", () => {
+      if (app.snapshot().screen === "READY") app.dispatch({ type: "hold" });
+    });
   }
   // The glasses menu (Pair shop and the rest): on G2 it opens from the Even app; here the same items are buttons, so every
   // menu action the glasses have is reachable without hardware. Items and order come from config (lens.menu).

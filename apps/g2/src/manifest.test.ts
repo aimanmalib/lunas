@@ -35,8 +35,9 @@ describe("apps/g2/app.json", () => {
   });
 
   it("declares only permissions it uses; network is whitelisted to exactly the public origin", () => {
-    expect(app.permissions.map((p) => p.name)).toEqual(["network"]); // g2-microphone only once voice ships (PRD §4.8)
-    const net = app.permissions[0];
+    // g2-microphone since voice ships (ADR-0046): hold-to-speak and "Say amount" use the glasses' microphone.
+    expect(app.permissions.map((p) => p.name)).toEqual(["network", "g2-microphone"]);
+    const net = app.permissions.find((p) => p.name === "network");
     expect(net?.whitelist).toEqual([config.links.public_origin]);
     for (const p of app.permissions) expect(p.desc.length).toBeGreaterThan(0);
     for (const p of app.permissions) expect(p.desc.length).toBeLessThanOrEqual(300);

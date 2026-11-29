@@ -11,6 +11,7 @@ import { Store } from "./db/store.js";
 import { FakeChain } from "./chain/fake.js";
 import { FAKE_DEMO_ADDRESS, chainFor, demoFor, fakeDemoPay, tonCenter } from "./demo/setup.js";
 import { buildApp } from "./http/app.js";
+import { httpStt } from "./http/voice.js";
 import { readSecrets, secretsPath } from "./secrets.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -56,6 +57,8 @@ const { app, watcher } = await buildApp({
   ...(botToken && webhookSecret
     ? { telegram: { token: botToken, webhookSecret, messages: (l: string) => (l === "ms" ? locales.ms : locales.en) } }
     : {}),
+  // Voice: the lunas-stt sidecar on the same Docker network (deploy/compose.yaml); off in config = no client, /api/voice answers 503.
+  stt: config.voice.enabled ? httpStt(config.voice.stt_url, config.voice.stt_timeout_ms) : null,
   onTelegramError: (e) => app.log.warn({ err: e instanceof Error ? e.message : "telegram error" }, "telegram call failed"),
   onWatcherError: (e) => app.log.warn({ err: e }, "watcher poll failed"),
   logger: {

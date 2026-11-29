@@ -79,7 +79,14 @@ export const configSchema = z
         presets: z.array(z.object({ label_key: z.string().min(1), amount: gram })).min(1),
       }),
     }),
-    voice: z.object({ enabled: z.boolean(), model: z.string().min(1), max_seconds: positiveInt, requests_per_minute_per_device: positiveInt }),
+    voice: z.object({
+      enabled: z.boolean(),
+      model: z.string().min(1),
+      max_seconds: positiveInt,
+      requests_per_minute_per_device: positiveInt,
+      stt_url: z.url(),
+      stt_timeout_ms: positiveInt,
+    }),
     // Read by deploy/uptime.sh only (bash); validated here so a typo fails the server tests, not a silent cron.
     uptime: z.object({ lag_warn_s: positiveInt, pay_every_s: positiveInt, pay_warn_s: positiveInt, pay_wait_s: positiveInt, device_max_age_s: positiveInt }),
     networks: z.object({ testnet: network, mainnet: network.extend({ read_only: z.literal(true) }) }),
@@ -100,6 +107,7 @@ export const configSchema = z
       pair_code_ttl_s: positiveInt,
       pair_claims_per_hour_chat: positiveInt,
       send_timeout_s: positiveInt,
+      preset_name_max: positiveInt,
     }),
     web: z.object({
       icon_path: sitePath,

@@ -42,6 +42,8 @@ export interface Api {
   /** 6-digit code for the PAIR screen; the merchant sends it to the bot (503 = no bot on this server). */
   pairCode(deviceToken: string): Promise<{ readonly code: string; readonly expiresAt: number }>;
   stream(streamToken: string, h: StreamHandlers): () => void;
+  /** What the merchant said (PCM, 16 kHz mono s16le) → the amount, or null when no amount was heard (ADR-0046). */
+  voice(deviceToken: string, pcm: Uint8Array): Promise<{ readonly text: string; readonly amountNano: string | null }>;
 }
 
 const KINDS = ["state", "charge", "paid", "received", "paired", "chain_lag"] as const;
@@ -86,6 +88,17 @@ export class HttpApi implements Api {
 
   async demoPay(shopId: string): Promise<void> {
     await this.call("POST", "/api/demo/pay", null, { shopId });
+  }
+
+  async voice(deviceToken: string, pcm: Uint8Array): Promise<{ readonly text: string; readonly amountNano: string | null }> {
+    const res = await fetch(`${this.origin}/api/voice`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${deviceToken}`, "content-type": "application/octet-stream" },
+      body: new Uint8Array(pcm),
+    });
+    const json = (await res.json().catch(() => ({}))) as { error?: string; text?: string; amountNano?: string | null };
+    if (!res.ok) throw new ApiError(res.status, json.error ?? "http_error");
+    return { text: json.text ?? "", amountNano: json.amountNano ?? null };
   }
 
   pairCode(deviceToken: string): Promise<{ readonly code: string; readonly expiresAt: number }> {

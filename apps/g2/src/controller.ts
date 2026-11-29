@@ -14,7 +14,8 @@ import {
 import { t } from "@lunas/shared";
 import type { Api, StreamEvent } from "./api.js";
 import type { Display } from "./display.js";
-import { isExit, toLensEvent, type HubEventLike } from "./events.js";
+import { isExit, isRelease, toLensEvent, type HubEventLike } from "./events.js";
+import type { Mic } from "./mic.js";
 import { lensView, menuLabels, type LensView } from "./lens-view.js";
 import type { Prefs, PrefsStore } from "./prefs.js";
 import type { Settings } from "./settings.js";
@@ -54,9 +55,14 @@ export interface ControllerDeps {
   readonly clock: Clock;
   readonly defaultLanguage: Language;
   readonly log?: (line: string) => void;
+  /** Microphone for hold-to-speak and "Say amount" (ADR-0046); omitted = LISTEN ends with "Didn't catch that". */
+  readonly mic?: Mic | null;
 }
 
 const ARMED = new Set(["WAITING", "SEEN", "SHORT", "CANCEL"]);
+
+/** Less than 0.3 s of audio is a slip, not an amount (16 kHz × 2 bytes × 0.3). */
+const MIN_VOICE_BYTES = 9_600;
 
 export class Controller {
   private state: LensState;
@@ -79,6 +85,8 @@ export class Controller {
   private readonly timers = new Map<string, () => void>();
   private readonly listeners = new Set<(s: Snapshot) => void>();
   private stopStream: (() => void) | null = null;
+  /** A recording is running (LISTEN): the next release, pause or time limit sends it. */
+  private recording = false;
   private readonly log: (line: string) => void;
 
   constructor(private readonly d: ControllerDeps) {
@@ -293,6 +301,10 @@ export class Controller {
       this.stopStream?.();
       return;
     }
+    if (isRelease(e)) {
+      this.release();
+      return;
+    }
     const event = toLensEvent(e, this.state.screen, this.d.settings.menu);
     if (event) this.dispatch(event);
   }
@@ -322,11 +334,15 @@ export class Controller {
         void this.d.display.requestExit();
         return;
       case "start_listen":
-        // Voice arrives in a later slice (PRD §4.8). Until then LISTEN ends honestly with "Didn't catch that".
-        this.after("listen", this.d.settings.voiceMaxS * 1000, () => this.dispatch({ type: "voice", amountNano: null }));
+        void this.startListen();
         return;
       case "stop_listen":
+        // LISTEN left (an amount heard, or double tap): a recording still running is dropped, never sent.
         this.clearTimer("listen");
+        if (this.recording) {
+          this.recording = false;
+          void this.d.mic?.stop();
+        }
         return;
       case "request_pair_code":
         void this.requestPairCode();
@@ -405,6 +421,52 @@ export class Controller {
     const base = this.prefs ?? { deviceToken: null, streamToken: null, shopId: null, language: null, autoPay: null };
     this.prefs = { ...base, ...patch };
     await this.d.prefs.save(this.prefs);
+  }
+
+  /** Hold released (touch pad, ring or the preview's hold button): ends the recording and sends it. */
+  release(): void {
+    if (this.state.screen === "LISTEN") void this.finishListen();
+  }
+
+  private async startListen(): Promise<void> {
+    const mic = this.d.mic;
+    this.recording = true;
+    const ok = mic ? await mic.start(() => void this.finishListen()) : false;
+    if (!this.recording) {
+      // Released or cancelled while the microphone was starting (a permission prompt): nothing to send.
+      if (ok) void mic?.stop();
+      return;
+    }
+    if (!ok) {
+      this.recording = false;
+      this.log("[lunas] voice=no-mic");
+      this.dispatch({ type: "voice", amountNano: null });
+      return;
+    }
+    this.log("[lunas] voice=listening");
+    this.after("listen", this.d.settings.voiceMaxS * 1000, () => void this.finishListen());
+  }
+
+  /** Stops the microphone and asks the server what amount was said; anything but an amount reads "Didn't catch that". */
+  private async finishListen(): Promise<void> {
+    if (!this.recording) return;
+    this.recording = false;
+    this.clearTimer("listen");
+    const pcm = (await this.d.mic?.stop()) ?? new Uint8Array();
+    const token = this.prefs?.deviceToken;
+    if (!token || pcm.byteLength < MIN_VOICE_BYTES) {
+      this.log("[lunas] voice=too-short");
+      this.dispatch({ type: "voice", amountNano: null });
+      return;
+    }
+    try {
+      const r = await this.d.api.voice(token, pcm);
+      this.log(`[lunas] voice=${r.amountNano === null ? "none" : "amount"}`);
+      this.dispatch({ type: "voice", amountNano: r.amountNano === null ? null : BigInt(r.amountNano) });
+    } catch (e) {
+      this.log(`[lunas] voice=error ${problemKey(e)}`);
+      this.dispatch({ type: "voice", amountNano: null });
+    }
   }
 
   private after(name: string, ms: number, fn: () => void): void {

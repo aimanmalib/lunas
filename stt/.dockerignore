@@ -1,0 +1,4 @@
+# Only the two files the image needs go into the build context.
+*
+!Dockerfile
+!serve.py

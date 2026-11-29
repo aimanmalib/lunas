@@ -2,15 +2,23 @@
   "package_id": "com.sasateguh.lunas",
   "edition": "202601",
   "name": "Lunas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
   "permissions": [
     {
       "name": "network",
       "desc": "Reads your shop's charges and payment confirmations from the Lunas server.",
-      "whitelist": ["https://lunas.sasateguh.com"]
+      "whitelist": [
+        "https://lunas.sasateguh.com"
+      ]
+    },
+    {
+      "name": "g2-microphone",
+      "desc": "Hears the amount you say while you hold the touch pad or ring. The audio goes to the Lunas server only to read the amount and is not stored."
     }
   ],
-  "supported_languages": ["en"]
+  "supported_languages": [
+    "en"
+  ]
 }

@@ -234,3 +234,48 @@ async function vi_waitFor(ok: () => boolean, ms = 2000): Promise<void> {
     await new Promise((r) => setTimeout(r, 10));
   }
 }
+
+describe("Telegram back office: /menu and /price (ADR-0047)", () => {
+  async function paired() {
+    const d = await h.device();
+    const code = await pairCode(d.auth);
+    await say(`/pair ${code}`);
+    return d;
+  }
+
+  it("/menu lists the paired shop's items; without a paired shop it says how to pair", async () => {
+    const [none] = await say("/menu");
+    expect(none?.body["text"]).toBe(t(en, "bot.address.no_shop"));
+    await paired();
+    const [menu] = await say("/menu");
+    const text = String(menu?.body["text"]);
+    expect(text).toContain(t(en, "bot.menu.title", { shop: config.demo.shop.name }));
+    expect(text).toContain(`${t(en, "preset.kopi_o")} · 0.02 test GRAM`);
+  });
+
+  it("/price adds an item, changes one by name, removes one with 0, and the glasses get the new list", async () => {
+    const d = await paired();
+    const events: string[] = [];
+    h.bus.subscribe(d.shop.id, (e) => events.push(e.kind), "device");
+    const [added] = await say("/price Nasi lemak 0.06");
+    expect(String(added?.body["text"])).toContain("Nasi lemak · 0.06 test GRAM");
+    expect(h.store.presets(d.shop.id).map((p) => p.amountNano)).toContain(60_000_000n);
+    expect(events).toContain("state");
+    await say(`/price ${t(en, "preset.kopi_o")} 0.04`);
+    expect(h.store.presets(d.shop.id).find((p) => p.label === t(en, "preset.kopi_o"))?.amountNano).toBe(40_000_000n);
+    const [removed] = await say("/price Nasi lemak 0");
+    expect(removed?.body["text"]).toBe(t(en, "bot.price.removed", { name: "Nasi lemak", shop: config.demo.shop.name }));
+    expect(h.store.presets(d.shop.id).some((p) => p.label === "Nasi lemak")).toBe(false);
+  });
+
+  it("refuses amounts outside the demo range, a second item at the same amount, a full list and a missing amount", async () => {
+    const d = await paired();
+    expect((await say("/price Nasi lemak 5"))[0]?.body["text"]).toBe(t(en, "bot.price.range", { min: config.demo.min_amount, max: config.demo.max_amount }));
+    expect((await say("/price Nasi lemak 0.02"))[0]?.body["text"]).toBe(t(en, "bot.price.clash", { name: t(en, "preset.kopi_o"), amount: "0.02" }));
+    expect((await say("/price Nasi"))[0]?.body["text"]).toBe(t(en, "bot.price.usage"));
+    for (const [i, amount] of ["0.06", "0.07", "0.08"].entries()) await say(`/price Item${i} ${amount}`);
+    expect(h.store.presets(d.shop.id)).toHaveLength(config.charge.max_presets);
+    expect((await say("/price Extra 0.09"))[0]?.body["text"]).toBe(t(en, "bot.price.full", { max: config.charge.max_presets }));
+    expect(minNano).toBe(10_000_000n);
+  });
+});

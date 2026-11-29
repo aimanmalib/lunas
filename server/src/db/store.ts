@@ -170,6 +170,17 @@ export class Store {
     return rows.map(toPreset);
   }
 
+  /** Telegram back office (/price, ADR-0047): change one preset's amount and give it a typed name. */
+  updatePreset(shopId: string, id: number, label: string, amountNano: bigint): void {
+    this.db
+      .prepare(`UPDATE presets SET label = ?, label_key = NULL, amount_nano = ? WHERE shop_id = ? AND id = ?`)
+      .run(label, amountNano.toString(), shopId, id);
+  }
+
+  deletePreset(shopId: string, id: number): void {
+    this.db.prepare(`DELETE FROM presets WHERE shop_id = ? AND id = ?`).run(shopId, id);
+  }
+
   touchPreset(shopId: string, amountNano: bigint, at: number): void {
     this.db
       .prepare(`UPDATE presets SET last_used_at = ? WHERE shop_id = ? AND amount_nano = ?`)

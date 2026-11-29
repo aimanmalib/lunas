@@ -1,5 +1,6 @@
 // Fakes for the controller tests: a manual clock, a recording display and an in-memory API shaped like the server's JSON.
 import type { Api, Registered, StreamEvent, StreamHandlers } from "../api.js";
+import type { Mic } from "../mic.js";
 import { ApiError } from "../api.js";
 import type { Clock } from "../controller.js";
 import type { Display } from "../display.js";
@@ -143,5 +144,44 @@ export class FakeApi implements Api {
   }
   push(e: StreamEvent): void {
     this.handlers?.onEvent(e);
+  }
+  /** What /api/voice answers next: an amount in nanograms, null (not heard) or an error status. */
+  voiceAnswer: string | null | number = "50000000";
+  readonly voiced: number[] = [];
+  voice(_token: string, pcm: Uint8Array): Promise<{ text: string; amountNano: string | null }> {
+    this.voiced.push(pcm.byteLength);
+    const a = this.voiceAnswer;
+    if (typeof a === "number") return Promise.reject(new ApiError(a, "stt_failed"));
+    return Promise.resolve({ text: a === null ? "hello" : "five cents", amountNano: a });
+  }
+}
+
+/** Microphone stand-in: records whatever `feed` pushes between start and stop; `pause()` plays the speaker going quiet. */
+export class FakeMic implements Mic {
+  available = true;
+  starts = 0;
+  stops = 0;
+  private bytes = new Uint8Array();
+  private onPause: (() => void) | null = null;
+  recording = false;
+
+  start(onPause: () => void): Promise<boolean> {
+    this.starts += 1;
+    if (!this.available) return Promise.resolve(false);
+    this.recording = true;
+    this.onPause = onPause;
+    this.bytes = new Uint8Array();
+    return Promise.resolve(true);
+  }
+  feed(seconds: number): void {
+    if (this.recording) this.bytes = new Uint8Array(this.bytes.byteLength + Math.round(seconds * 32_000));
+  }
+  pause(): void {
+    this.onPause?.();
+  }
+  stop(): Promise<Uint8Array> {
+    this.stops += 1;
+    this.recording = false;
+    return Promise.resolve(this.bytes);
   }
 }
