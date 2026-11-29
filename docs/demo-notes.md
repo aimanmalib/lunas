@@ -33,9 +33,10 @@ run on real G2 hardware; the QR has not been scanned on a device.
 - **The simulator is not a hardware emulator.** Fonts, Bluetooth timing and a locked phone are not reproduced.
 - **The offline mode is a simulation.** `demo/run.sh` and the simulator tests use an in-memory chain; the lens, the pay page and
   receipts say `SIMULATED`.
-- **The Telegram bot is not part of this entry.** Its pairing and receipts are tested only against a local fake Bot API
-  (`server/src/tg/bot.test.ts`) and were never checked in a real Telegram chat (ADR-0041). The demo wallet button is never
-  shown inside the Telegram Mini App.
+- **The Telegram bot** answers pairing and sends receipts on the hosted demo. Its behaviour is tested against a local fake Bot
+  API (`server/src/tg/bot.test.ts`) and was checked in a real Telegram chat by `scripts/telegram-real-chat.py` (the `telegram`
+  block of `docs/measured.md`, ADR-0042). That check drives a real account from an MTProto client (Telethon), not the Telegram
+  app, and loads the Mini App page with real launch data in WebKit. The demo wallet button is never shown inside the Mini App.
 
 ## Reproducing the numbers
 

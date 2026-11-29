@@ -8,13 +8,15 @@
 **Nampak `PAID` di cermin mata. Mata kekal pada pelanggan.**
 Oleh Aiman Malib · [English](README.md) · Demo: https://lunas.sasateguh.com/ms/
 
-Lunas ialah apl cermin mata untuk Even Realities G2, bersama pelayan kecil dan halaman bayar. Penjual
+Lunas ialah apl cermin mata untuk Even Realities G2, bersama pelayan kecil, halaman bayar dan bot Telegram. Penjual
 mencaj amaun dengan dua ketik pada cermin mata. Pelanggan membayar dari dompet TON. Bila pindahan muktamad di TON testnet,
-kanta memaparkan `PAID`, dan penjual tidak perlu menunduk melihat telefon.
+kanta memaparkan `PAID`, dan penjual tidak perlu menunduk melihat telefon. Sembang Telegram yang dipasangkan menerima resit
+untuk setiap jualan.
 
-Dibina untuk Heads Up: Even Realities Hackathon, Trek 02 (Crypto and DeFi, Gram Wallet).
+Dibina untuk Heads Up: Even Realities Hackathon: Trek 02 (Crypto and DeFi, Gram Wallet) dan Trek 01 (Messaging and News,
+Telegram).
 
-> Tidak rasmi. Lunas tidak bergabung dengan Even Realities, Gram Wallet atau TON.
+> Tidak rasmi. Lunas tidak bergabung dengan Even Realities, Telegram, Gram Wallet atau TON.
 >
 > Amaun testnet sengaja kecil. Tiada dana mainnet bergerak di sini.
 
@@ -47,6 +49,7 @@ berada di Malaysia, jadi ia menjual Kopi O dan Teh Tarik. Belum ada pengguna ata
 |---|---|---|---|
 | Pratonton pelayar: https://lunas.sasateguh.com/preview/ | Pelayar | TON testnet | Bingkai kanta dilukis dalam pelayar, kedai demo dan halaman bayarnya. Ketik dua kali untuk mencaj, tekan "Simulate a customer (testnet)", dan pindahan testnet sebenar menukar kanta ke `PAID`. |
 | Simulator Even Hub: `npx @evenrealities/evenhub-simulator https://lunas.sasateguh.com/g2/` | Node 22 | TON testnet | Apl cermin mata itu sendiri dalam simulator Even |
+| Telegram: [@lunas_pay_bot](https://t.me/lunas_pay_bot) | Akaun Telegram | TON testnet | Dalam pratonton pelayar, tekan Pair shop di bawah "Glasses menu" dan hantar `/pair <kod>` kepada bot. Setiap `PAID` selepas itu tiba dalam sembang sebagai resit. `/delete` membuang kedai. |
 | Mesin anda: `demo/run.sh` | Docker | Rantaian tiruan luar talian | Halaman dan apl yang sama di `http://localhost:8787`; setiap PAID berlabel `SIMULATED` |
 
 Satu arahan dari klon baharu:
@@ -63,15 +66,36 @@ Untuk cermin mata G2 sebenar, `scripts/evenhub.sh pack` membina `dist/ehpk/lunas
 
 1. **Sedia.** Penjual mengetik pada `READY` dan mengetik pratetap. Amaun terakhir dijual tersenarai dahulu, jadi jualan
    berulang = ketik, ketik. Pelayan membuka caj dengan kod empat aksara.
-2. **Bayar.** Kanta memaparkan amaun, kod dan kiraan detik. Pelanggan membuka halaman bayar (QR atau pautan) dan
+2. **Bayar.** Kanta memaparkan amaun, kod dan kiraan detik. Pelanggan membuka halaman bayar (QR, pautan atau bot) dan
    halaman itu meminta dompetnya, melalui TON Connect, menghantar pindahan ke alamat kedai dengan kod sebagai komen. Mana-mana
    dompet juga boleh membayar dengan menaip alamat, amaun dan kod sendiri.
 3. **Padan.** Pelayan membaca TON testnet. Hanya pindahan muktamad ke alamat kedai, dengan kod itu tepat dan sekurang-kurangnya
    amaun penuh, menjadikan caj `PAID`. Kurang = baki dipaparkan dan caj kekal belum dibayar. Pindahan selepas luput direkod
    lewat dan tidak pernah memaparkan `PAID`.
-4. **Beritahu.** Kanta memaparkan `PAID` bertulisan besar, kemudian kembali ke `READY`.
+4. **Beritahu.** Kanta memaparkan `PAID` bertulisan besar, kemudian kembali ke `READY`. Sembang Telegram yang dipasangkan
+   menerima resit.
 
 Lanjut dalam [`docs/architecture.md`](docs/architecture.md) (Inggeris).
+
+## Telegram
+
+G2 memaparkan satu apl pada satu masa, dan apl yang tidak dibuka tidak boleh memaparkan apa-apa. Jadi kanta ialah saluran
+pertama dan Telegram saluran kedua, dalam satu aliran bersama bayaran:
+
+- **Pasang.** Pair shop pada cermin mata memaparkan kod 6 digit. `/pair <kod>` dalam [@lunas_pay_bot](https://t.me/lunas_pay_bot)
+  memautkan sembang itu kepada kedai. Kod berfungsi sekali, luput, dan tekaan dihadkan bagi setiap sembang (ujian dalam
+  [`server/src/tg/bot.test.ts`](server/src/tg/bot.test.ts)).
+- **Resit.** Setiap `PAID` tiba dalam sembang dengan amaun, kod, pembayar dan pautan ke pindahan testnet. Bila tiada apl cermin
+  mata dibuka untuk kedai itu, resit bermula dengan "Glasses app closed", jadi jualan tidak terlepas semasa telefon menjeda apl
+  cermin mata.
+- **Bayar dalam Telegram.** Pautan kedai `t.me/lunas_pay_bot?start=shop_<id>` memberi kad kedai dengan butang Pay yang membuka
+  halaman bayar sebagai Mini App. Di dalam Telegram halaman itu menawarkan Pay with wallet (TON Connect) sahaja; butang dompet
+  demo tidak pernah dipaparkan di situ. Pelayan menyemak data pelancaran Mini App yang ditandatangani sebelum memasangkan sembang
+  dari Mini App.
+- **Keluar.** `/delete` membuang kedai, caj dan bayarannya.
+
+Diukur dalam sembang sebenar, dengan id mesej: blok `telegram` dalam [`docs/measured.md`](docs/measured.md). Kod:
+`server/src/tg`, ADR-0025 dan ADR-0042.
 
 ## Baca dan tulis pada kanta
 
@@ -115,6 +139,9 @@ Setiap angka di sini dari [`docs/measured.md`](docs/measured.md); setiap blok di
   253 s selepas mendarat, dan dua yang dibayar tepat masa tidak pernah menunjukkan `PAID` kerana caj sudah ditutup. Sejak itu caj
   ditutup ikut masa rantaian, kanta dan halaman bayar memberitahu rangkaian lewat, dan pelayan membaca sumber TON Center kedua
   semasa indeks ketinggalan.
+- **Telegram dalam sembang sebenar:** `/pair` dengan kod cermin mata memautkan sembang; resit tiba 0.25 s selepas `PAID` sampai
+  ke strim cermin mata; dengan apl cermin mata ditutup resit bermula "Glasses app closed"; data pelancaran Mini App yang
+  ditandatangani Telegram diterima, dan ditolak bila diubah.
 - **Tiada PAID palsu (H3):** 1,760 kes pemadan, 0 `PAID` palsu, 0 terlepas.
 - **Kanta (H1, H4):** apl dihos boot dalam simulator bersih 3 daripada 3 kali; dua ketik menyediakan caj 5 daripada 5 kali.
 - **Klon baharu (H8):** `demo/run.sh` hidup dan membayar caj tersimulasi 2 daripada 2 kali.
@@ -133,7 +160,8 @@ scripts/sim.sh build && scripts/sim.sh flow   # apl cermin mata dalam simulator 
 
 Testnet sahaja, dan amaun berlabel "test GRAM". Lunas tidak pernah memegang dana atau kunci pelanggan: pelanggan menandatangani
 dalam dompetnya sendiri dan pindahan terus ke alamat kedai. Tiada model bahasa dalam laluan wang. "Simulate a customer" membayar
-dari dompet ujian milik Lunas. Ancaman dan penghalangnya:
+dari dompet ujian milik Lunas, dan butang itu tidak dipaparkan di dalam Telegram. Bot menghantar resit hanya untuk bayaran yang
+sudah diputuskan pemadan, jadi ia tidak boleh mengumumkan `PAID` yang tidak dibuat rantaian. Ancaman dan penghalangnya:
 [`docs/safety.md`](docs/safety.md).
 
 ## Had
@@ -141,11 +169,13 @@ dari dompet ujian milik Lunas. Ancaman dan penghalangnya:
 - **Belum diuji pada cermin mata G2 sebenar.** Semua pada kanta diukur dalam simulator Even Hub dan pratonton pelayar.
   `.ehpk` dan QR belum dicuba pada peranti.
 - **Telefon berkunci boleh menjeda apl cermin mata**, dan G2 memaparkan satu apl pada satu masa, jadi penjual membiarkan Lunas
-  terbuka sepanjang syif.
+  terbuka sepanjang syif. Sembang Telegram yang dipasangkan ialah saluran kedua.
 - **Belum ada bayaran TON Connect dari Gram Wallet yang diukur.** TON Connect diukur dengan Keeper Web pada akaun testnet; bayaran
   Gram Wallet yang diukur memakai skrin Send. Bayaran TON Connect dari Gram Wallet memerlukan apl telefonnya.
-- **Bot Telegram dalam `server/src/tg` bukan sebahagian entri ini.** Pemasangan dan resitnya diuji terhadap Bot API ganti
-  sahaja dan belum pernah disemak dalam sembang Telegram sebenar.
+- **Semakan Telegram memakai klien MTProto, bukan apl Telegram.** Akaun sebenar (milik penulis) dipandu Telethon di pelayan,
+  dan halaman Mini App dimuat dengan data pelancaran Telegram sebenar dalam WebKit, bukan di dalam apl Telegram. Tiada bayaran
+  dibuat dari dalam Mini App: bayaran yang diukur ialah dompet demo, skrin Send Gram Wallet dan TON Connect dari Keeper Web dalam
+  pelayar.
 - **Demo bergantung pada indeks pihak ketiga.** Lunas melihat bayaran bila indeks testnet TON Center memilikinya. Bila indeks itu
   lewat, `PAID` lewat sebanyak itu juga dan kanta memapar "lewat" dan bukan `PAID`.
 - **Alamat kedai yang ditampal tidak disahkan** milik penjual.
