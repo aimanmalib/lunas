@@ -33,9 +33,11 @@ Telegram).
 2. Ketik dua kali pada butang pad sentuh di bawah kanta. `READY` membuka senarai pratetap, dan ketik kedua membuka caj:
    kanta memaparkan amaun, kod empat aksara dan kiraan detik.
 3. Tekan "Simulate a customer (testnet)". Pindahan testnet sebenar yang membawa kod itu sampai ke kedai dan kanta bertukar `PAID`.
-4. Telegram: tekan Pair shop di bawah "Glasses menu", hantar `/pair <kod>` kepada [@lunas_pay_bot](https://t.me/lunas_pay_bot),
+4. Suara: tekan "Say amount" dan sebut "two teh tarik" (atau "five cents"); pelayar meminta mikrofon. Kanta bertanya
+   "Charge 0.06 test GRAM?" dengan "2 x Teh tarik" di bawahnya, dan satu ketik membuka caj.
+5. Telegram: tekan Pair shop di bawah "Glasses menu", hantar `/pair <kod>` kepada [@lunas_pay_bot](https://t.me/lunas_pay_bot),
    dan caj sekali lagi. Resit untuk `PAID` itu tiba dalam sembang. `/delete` membuang kedai.
-5. [Video 98 s](https://youtu.be/rXs3UBDWZYA) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan. Potongan 132 s di [laman demo](https://lunas.sasateguh.com/ms/#video-title) (juga di [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)) menambah babak suara dan Telegram.
+6. [Video 98 s](https://youtu.be/rXs3UBDWZYA) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan. Potongan 132 s di [laman demo](https://lunas.sasateguh.com/ms/#video-title) (juga di [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)) menambah babak suara dan Telegram.
 
 ## Baca dan tulis pada kanta
 

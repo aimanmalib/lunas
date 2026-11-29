@@ -32,9 +32,11 @@ Telegram).
 2. Tap twice on the touch pad buttons under the lens. `READY` shows the preset list, and the second tap arms a charge: the
    lens shows the amount, a four-character code and a countdown.
 3. Press "Simulate a customer (testnet)". A real testnet transfer carrying the code reaches the shop and the lens turns `PAID`.
-4. Telegram: press Pair shop under "Glasses menu", send `/pair <code>` to [@lunas_pay_bot](https://t.me/lunas_pay_bot), and
+4. Voice: press "Say amount" and say "two teh tarik" (or "five cents"); the browser asks for the microphone. The lens asks
+   "Charge 0.06 test GRAM?" with "2 x Teh tarik" under it, and a tap opens the charge.
+5. Telegram: press Pair shop under "Glasses menu", send `/pair <code>` to [@lunas_pay_bot](https://t.me/lunas_pay_bot), and
    charge again. The receipt for that `PAID` arrives in the chat. `/delete` removes the shop.
-5. The [98 s video](https://youtu.be/rXs3UBDWZYA) shows the same loop with Gram Wallet as the customer's wallet. The 132 s cut on the [demo site](https://lunas.sasateguh.com/#video-title) (also on [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)) adds the voice and Telegram scenes.
+6. The [98 s video](https://youtu.be/rXs3UBDWZYA) shows the same loop with Gram Wallet as the customer's wallet. The 132 s cut on the [demo site](https://lunas.sasateguh.com/#video-title) (also on [Google Drive](https://drive.google.com/file/d/1s5cjoMZsbZt5G_K_9nXqj1l37--9pMUQ/view?usp=sharing)) adds the voice and Telegram scenes.
 
 ## Read and write on the lens
 
