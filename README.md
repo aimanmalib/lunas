@@ -31,7 +31,7 @@ Telegram).
 3. Press "Simulate a customer (testnet)". A real testnet transfer carrying the code reaches the shop and the lens turns `PAID`.
 4. Telegram: press Pair shop under "Glasses menu", send `/pair <code>` to [@lunas_pay_bot](https://t.me/lunas_pay_bot), and
    charge again. The receipt for that `PAID` arrives in the chat. `/delete` removes the shop.
-5. The [98 s video](https://youtu.be/rXs3UBDWZYA) shows the same loop with Gram Wallet as the customer's wallet.
+5. The [98 s video](https://youtu.be/rXs3UBDWZYA) shows the same loop with Gram Wallet as the customer's wallet. The 120 s cut on the [demo site](https://lunas.sasateguh.com/#video-title) adds the Telegram scene.
 
 ## Read and write on the lens
 

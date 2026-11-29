@@ -32,7 +32,7 @@ Telegram).
 3. Tekan "Simulate a customer (testnet)". Pindahan testnet sebenar yang membawa kod itu sampai ke kedai dan kanta bertukar `PAID`.
 4. Telegram: tekan Pair shop di bawah "Glasses menu", hantar `/pair <kod>` kepada [@lunas_pay_bot](https://t.me/lunas_pay_bot),
    dan caj sekali lagi. Resit untuk `PAID` itu tiba dalam sembang. `/delete` membuang kedai.
-5. [Video 98 s](https://youtu.be/rXs3UBDWZYA) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan.
+5. [Video 98 s](https://youtu.be/rXs3UBDWZYA) menunjukkan gelung yang sama dengan Gram Wallet sebagai dompet pelanggan. Potongan 120 s di [laman demo](https://lunas.sasateguh.com/ms/#video-title) menambah babak Telegram.
 
 ## Baca dan tulis pada kanta
 
