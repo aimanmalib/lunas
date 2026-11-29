@@ -1,0 +1,191 @@
+1
+00:00:00,250 --> 00:00:01,490
+This is what a seller sees on
+
+2
+00:00:01,500 --> 00:00:03,090
+the Even G2 lens when a customer
+
+3
+00:00:03,100 --> 00:00:04,350
+pays.
+
+4
+00:00:04,360 --> 00:00:04,960
+PAID.
+
+5
+00:00:04,920 --> 00:00:06,230
+No phone in hand.
+
+6
+00:00:07,550 --> 00:00:08,870
+Today the seller looks down.
+
+7
+00:00:08,880 --> 00:00:09,480
+Pick up the phone,
+
+8
+00:00:09,360 --> 00:00:10,230
+open the wallet,
+
+9
+00:00:10,240 --> 00:00:10,840
+check.
+
+10
+00:00:10,640 --> 00:00:12,570
+The customer waits.
+
+11
+00:00:15,950 --> 00:00:17,320
+With Lunas I tap once,
+
+12
+00:00:17,330 --> 00:00:18,800
+and the last item I sold is
+
+13
+00:00:18,810 --> 00:00:19,670
+already selected.
+
+14
+00:00:19,680 --> 00:00:20,630
+I tap again.
+
+15
+00:00:20,640 --> 00:00:21,680
+The charge is open.
+
+16
+00:00:21,690 --> 00:00:23,930
+Two taps, no talking.
+
+17
+00:00:35,850 --> 00:00:37,490
+The customer pays from Gram Wallet on
+
+18
+00:00:37,500 --> 00:00:39,240
+testnet: the shop address,
+
+19
+00:00:39,250 --> 00:00:40,580
+the amount, and the code as the
+
+20
+00:00:40,590 --> 00:00:41,190
+comment.
+
+21
+00:00:41,190 --> 00:00:43,060
+The server watches TON testnet.
+
+22
+00:00:43,070 --> 00:00:44,350
+When the transfer is final,
+
+23
+00:00:44,360 --> 00:00:45,420
+with the right code and the full
+
+24
+00:00:45,430 --> 00:00:47,830
+amount, the lens says PAID.
+
+25
+00:00:57,750 --> 00:00:58,910
+The lens goes back to ready,
+
+26
+00:00:58,920 --> 00:01:01,330
+and today's total goes up.
+
+27
+00:01:03,950 --> 00:01:04,810
+If they send too little,
+
+28
+00:01:04,820 --> 00:01:06,920
+the lens says so and the sale
+
+29
+00:01:06,930 --> 00:01:07,920
+stays open.
+
+30
+00:01:07,930 --> 00:01:09,360
+If the payment comes late,
+
+31
+00:01:09,370 --> 00:01:10,630
+it never says PAID.
+
+32
+00:01:10,640 --> 00:01:12,360
+If the connection drops,
+
+33
+00:01:12,370 --> 00:01:13,770
+the lens tells me.
+
+34
+00:01:20,350 --> 00:01:22,680
+Pair the glasses with Telegram once.
+
+35
+00:01:22,690 --> 00:01:23,800
+Send the code on the lens to
+
+36
+00:01:23,810 --> 00:01:25,050
+the Lunas bot.
+
+37
+00:01:30,550 --> 00:01:31,960
+Every sale then lands in the chat
+
+38
+00:01:31,970 --> 00:01:32,570
+as a receipt.
+
+39
+00:01:32,440 --> 00:01:33,890
+If the glasses app is closed,
+
+40
+00:01:33,900 --> 00:01:36,290
+the receipt says so first.
+
+41
+00:01:42,750 --> 00:01:44,160
+I ran this 30 times on testnet.
+
+42
+00:01:44,170 --> 00:01:46,060
+30 reached PAID.
+
+43
+00:01:46,070 --> 00:01:47,610
+The median was 2.7 seconds,
+
+44
+00:01:47,620 --> 00:01:50,490
+with the testnet index up to date.
+
+45
+00:01:50,750 --> 00:01:51,360
+Try it in your browser.
+
+46
+00:01:51,370 --> 00:01:52,820
+It is testnet only.
+
+47
+00:01:52,830 --> 00:01:55,090
+I'm Aiman, and I built this in
+
+48
+00:01:55,100 --> 00:01:56,170
+Malaysia.
