@@ -1,10 +1,13 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../config.js";
 import { setupCalls, WEBHOOK_PATH } from "./setup.js";
 
 const config = loadConfig(new URL("../../../config/lunas.toml", import.meta.url).pathname);
-const en = { "bot.command.start": "S", "bot.command.pair": "P", "bot.command.delete": "D", "bot.button.demo": "Try" };
-const ms = { "bot.command.start": "Sm", "bot.command.pair": "Pm", "bot.command.delete": "Dm", "bot.button.demo": "Cuba" };
+const en = { "bot.command.start": "S", "bot.command.pair": "P", "bot.command.delete": "D", "bot.button.demo": "Try", "bot.about.description": "About", "bot.about.short": "Short" };
+const ms = { "bot.command.start": "Sm", "bot.command.pair": "Pm", "bot.command.delete": "Dm", "bot.button.demo": "Cuba", "bot.about.description": "Tentang", "bot.about.short": "Ringkas" };
+const locale = (lang: string): Record<string, string> =>
+  JSON.parse(readFileSync(new URL(`../../../locales/${lang}.json`, import.meta.url), "utf8")) as Record<string, string>;
 
 describe("setupCalls", () => {
   const calls = setupCalls(config, { en, ms }, "s3cret");
@@ -24,6 +27,21 @@ describe("setupCalls", () => {
       { command: "pair", description: "Pm" },
       { command: "delete", description: "Dm" },
     ]);
+  });
+  it("sets the bot description and short description from locales, English by default and Malay for ms", () => {
+    const desc = calls.filter((c) => c.method === "setMyDescription");
+    expect(desc.map((c) => [c.body["description"], c.body["language_code"]])).toEqual([["About", undefined], ["Tentang", "ms"]]);
+    const short = calls.filter((c) => c.method === "setMyShortDescription");
+    expect(short.map((c) => [c.body["short_description"], c.body["language_code"]])).toEqual([["Short", undefined], ["Ringkas", "ms"]]);
+  });
+  it("keeps the real description texts inside Telegram's limits (512 and 120 characters)", () => {
+    for (const lang of ["en", "ms"]) {
+      const m = locale(lang);
+      expect((m["bot.about.description"] ?? "").length, lang).toBeGreaterThan(0);
+      expect((m["bot.about.description"] ?? "").length, lang).toBeLessThanOrEqual(512);
+      expect((m["bot.about.short"] ?? "").length, lang).toBeGreaterThan(0);
+      expect((m["bot.about.short"] ?? "").length, lang).toBeLessThanOrEqual(120);
+    }
   });
   it("opens the demo preview (no wallet button) from the chat menu button", () => {
     const btn = calls.find((c) => c.method === "setChatMenuButton");

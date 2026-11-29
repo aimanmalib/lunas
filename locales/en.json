@@ -228,6 +228,8 @@
   "pay.testnet_note_tg": "This shop is on testnet: pay from a wallet switched to testnet.",
   "bot.intro": "Lunas shows PAID in your Even G2 glasses when a customer pays you from a TON wallet. This is a demo on TON testnet: test GRAM has no value.",
   "bot.intro_steps": "1. Open Lunas on your glasses and choose Pair shop in the menu.\n2. Send the 6-digit code here: /pair 483201\n3. Optional: paste your own testnet address to receive into your wallet.",
+  "bot.about.description": "Lunas shows PAID in your Even G2 glasses when a customer pays you from a TON wallet. Pair your glasses with a 6-digit code, and every PAID arrives here as a receipt; when the glasses app is closed, the receipt says so first. Demo on TON testnet: test GRAM has no value. Unofficial: not affiliated with Even Realities, Telegram or TON.",
+  "bot.about.short": "PAID in your Even G2 glasses, receipts in this chat. TON testnet demo.",
   "bot.button.demo": "Try the demo",
   "bot.shop_card": "{shop}\nTap Pay to see the amount and pay from your wallet.",
   "bot.shop_testnet": "This shop is on testnet: pay from a wallet switched to testnet.",

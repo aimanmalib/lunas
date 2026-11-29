@@ -228,6 +228,8 @@
   "pay.testnet_note_tg": "Kedai ini di testnet: bayar dari dompet yang ditukar ke testnet.",
   "bot.intro": "Lunas memaparkan PAID pada cermin mata Even G2 anda sebaik pelanggan membayar dari dompet TON. Ini demo di TON testnet: test GRAM tiada nilai.",
   "bot.intro_steps": "1. Buka Lunas pada cermin mata dan pilih Pasang kedai dalam menu.\n2. Hantar kod 6 digit di sini: /pair 483201\n3. Pilihan: tampal alamat testnet anda sendiri untuk menerima ke dompet anda.",
+  "bot.about.description": "Lunas memaparkan PAID dalam cermin mata Even G2 anda bila pelanggan membayar dari dompet TON. Pasangkan cermin mata dengan kod 6 digit, dan setiap PAID tiba di sini sebagai resit; bila apl cermin mata ditutup, resit memberitahunya dahulu. Demo di TON testnet: test GRAM tiada nilai. Tidak rasmi: tidak bergabung dengan Even Realities, Telegram atau TON.",
+  "bot.about.short": "PAID dalam cermin mata Even G2, resit dalam sembang ini. Demo TON testnet.",
   "bot.button.demo": "Cuba demo",
   "bot.shop_card": "{shop}\nKetik Bayar untuk melihat amaun dan membayar dari dompet anda.",
   "bot.shop_testnet": "Kedai ini di testnet: bayar dari dompet yang ditukar ke testnet.",
