@@ -1,13 +1,46 @@
 {
- "_nota": "Narration (PRAHANTAR §7 storyboard, adjusted to what is measured: Gram Wallet paid from its Send screen, not TON Connect, ADR-0026; no receipt line until a real-chat receipt is recorded). sari = burned-in caption, baca = what the voice reads. Every claim traces to docs/measured.md or the footage shown.",
+ "_nota": "Narration (PRAHANTAR §7 storyboard, adjusted to what is measured: Gram Wallet paid from its Send screen, not TON Connect, ADR-0026; the receipt lines came after a receipt was recorded in a real Telegram chat, ADR-0042 and ADR-0043). sari = burned-in caption, baca = what the voice reads. Every claim traces to docs/measured.md or the footage shown.",
  "baris": [
-  {"id": "hook", "sari": "This is what a seller sees on the Even G2 lens when a customer pays. PAID. No phone in hand."},
-  {"id": "masalah", "sari": "Today the seller looks down. Pick up the phone, open the wallet, check. The customer waits."},
-  {"id": "ketik", "sari": "With Lunas I tap once, and the last item I sold is already selected. I tap again. The charge is open. Two taps, no talking."},
-  {"id": "dompet", "sari": "The customer pays from Gram Wallet on testnet: the shop address, the amount, and the code as the comment. The server watches TON testnet. When the transfer is final, with the right code and the full amount, the lens says PAID."},
-  {"id": "jumlah", "sari": "The lens goes back to ready, and today's total goes up."},
-  {"id": "gagal", "sari": "If they send too little, the lens says so and the sale stays open. If the payment comes late, it never says PAID. If the connection drops, the lens tells me."},
-  {"id": "bukti", "sari": "I ran this 30 times on testnet. 30 reached PAID. The median was 2.7 seconds, with the testnet index up to date.", "baca": "I ran this thirty times on testnet. Thirty reached PAID. The median was two point seven seconds, with the testnet index up to date."},
-  {"id": "akhir", "sari": "Try it in your browser. It is testnet only. I'm Aiman, and I built this in Malaysia."}
+  {
+   "id": "hook",
+   "sari": "This is what a seller sees on the Even G2 lens when a customer pays. PAID. No phone in hand."
+  },
+  {
+   "id": "masalah",
+   "sari": "Today the seller looks down. Pick up the phone, open the wallet, check. The customer waits."
+  },
+  {
+   "id": "ketik",
+   "sari": "With Lunas I tap once, and the last item I sold is already selected. I tap again. The charge is open. Two taps, no talking."
+  },
+  {
+   "id": "dompet",
+   "sari": "The customer pays from Gram Wallet on testnet: the shop address, the amount, and the code as the comment. The server watches TON testnet. When the transfer is final, with the right code and the full amount, the lens says PAID."
+  },
+  {
+   "id": "jumlah",
+   "sari": "The lens goes back to ready, and today's total goes up."
+  },
+  {
+   "id": "gagal",
+   "sari": "If they send too little, the lens says so and the sale stays open. If the payment comes late, it never says PAID. If the connection drops, the lens tells me."
+  },
+  {
+   "id": "telegram",
+   "sari": "Pair the glasses with Telegram once. Send the code on the lens to the Lunas bot."
+  },
+  {
+   "id": "resit",
+   "sari": "Every sale then lands in the chat as a receipt. If the glasses app is closed, the receipt says so first."
+  },
+  {
+   "id": "bukti",
+   "sari": "I ran this 30 times on testnet. 30 reached PAID. The median was 2.7 seconds, with the testnet index up to date.",
+   "baca": "I ran this thirty times on testnet. Thirty reached PAID. The median was two point seven seconds, with the testnet index up to date."
+  },
+  {
+   "id": "akhir",
+   "sari": "Try it in your browser. It is testnet only. I'm Aiman, and I built this in Malaysia."
+  }
  ]
 }

@@ -59,6 +59,21 @@ describe("demo video numbers come from docs/measured.md", () => {
     }
   });
 
+  it("the Telegram line on the proof card and the chat panel come from a real chat (telegram block, ADR-0042, ADR-0043)", () => {
+    const block = section("## Telegram:");
+    const latency = /\| ([\d.]+) s after PAID reached the glasses stream \|/.exec(block);
+    expect(latency).not.toBeNull();
+    expect(film.teks["bukti_tg"]).toBe(`Telegram receipt ${latency?.[1]} s after PAID, in a real chat`);
+    expect(block).toContain("a real Telegram account");
+    // The panel shows the capture run's messages with their ids; the receipt wording is the bot's own (locales/en.json).
+    const en = JSON.parse(read("locales/en.json")) as Record<string, string>;
+    expect(film.teks["tg_paired"]).toBe((en["bot.pair.ok"] ?? "").replace("{shop}", "Kopi Demo"));
+    expect(film.teks["tg_receipt"]).toMatch(/^■ PAID 0\.02 test GRAM\nKopi Demo · code \w{4}\n/);
+    expect(film.teks["tg_closed"]).toMatch(/^Glasses app closed\. Received 0\.03 test GRAM\.\n■ PAID 0\.03 test GRAM\n/);
+    expect(film.teks["tg_receipt_id"]).toMatch(/^message \d+$/);
+    expect(read("video/index.tmpl")).toContain("Real chat. Messages as received, long links shortened.");
+  });
+
   it("the failure cases card cites the states block as measured", () => {
     const states = /^(\d+)\/(\d+) cases behaved as specified\.$/m.exec(section("## Payment states"));
     expect(states).not.toBeNull();
@@ -79,7 +94,8 @@ describe("demo video wording", () => {
     const card = film.teks["bukti_tc"] ?? "";
     expect(words.replace(card, "")).not.toMatch(/TON Connect|SIMULATED|say amount|mainnet/i);
     expect(card).not.toMatch(/Gram Wallet|SIMULATED|mainnet/i);
-    expect(script.baris.map((b) => `${b.sari} ${b.baca ?? ""}`).join(" ")).not.toMatch(/TON Connect|Telegram|Keeper/i);
+    // Telegram may be named since a receipt was recorded in a real chat (ADR-0042); TON Connect and Keeper stay off the narration.
+    expect(script.baris.map((b) => `${b.sari} ${b.baca ?? ""}`).join(" ")).not.toMatch(/TON Connect|Keeper/i);
   });
 
   it("carries the disclosure on the end card", () => {

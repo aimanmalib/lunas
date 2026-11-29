@@ -2,6 +2,11 @@
 
 Notable changes to Lunas. Dates are UTC. Each line points to the decision record that explains it.
 
+## Unreleased
+
+- **Demo video v3**: a Telegram scene from a real chat, the hosted preview's lens next to the messages a real account
+  received (ADR-0043). 120 s.
+
 ## 0.1.0 · 2026-11-29
 
 The hackathon build for the Heads Up: Even Realities Hackathon. The `.ehpk` is attached to the
