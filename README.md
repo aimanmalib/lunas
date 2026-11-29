@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/lunas/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/lunas" alt="Latest release"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></p>
 
 <p align="center"><b>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</b> · <i>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</i><br>
-<a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; demo video, 98 s</b></a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#for-judges-two-minutes">for judges: two minutes</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+<a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; demo video, 98 s</b></a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#for-judges-two-minutes">for judges: two minutes</a> · <a href="docs/deck.pdf">slides, 9</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. A paired Telegram chat got the receipt 0.25 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
 
@@ -233,6 +233,7 @@ Three things we ran into while building, each with what we tried and what it cos
 
 | File | What it holds |
 |---|---|
+| [`docs/deck.pdf`](docs/deck.pdf) | 9 slides for judges and the finalist pitch, built from `deck/kandungan.json` |
 | [`docs/measured.md`](docs/measured.md) | every number, each block written by the script it names |
 | [`docs/architecture.md`](docs/architecture.md) | components, data flow, the matcher and the watcher |
 | [`docs/safety.md`](docs/safety.md) | threats and what stops each one |

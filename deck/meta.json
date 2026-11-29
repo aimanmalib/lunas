@@ -1,0 +1,89 @@
+[
+ {
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nLunas\n\nSee PAID in your Even G2 glasses. Keep your eyes on the customer.\n\nTry it: https://lunas.sasateguh.com/preview/ · Telegram: https://t.me/lunas_pay_bot · Code: https://github.com/aimanmalib/lunas\n\nAiman Malib (Malaysia). Solo build. TON testnet only.",
+  "links": [
+   {
+    "href": "https://lunas.sasateguh.com/preview/",
+    "x": 200,
+    "y": 890.8125,
+    "w": 432,
+    "h": 31
+   },
+   {
+    "href": "https://t.me/lunas_pay_bot",
+    "x": 773,
+    "y": 890.8125,
+    "w": 302,
+    "h": 31
+   },
+   {
+    "href": "https://github.com/aimanmalib/lunas",
+    "x": 1171,
+    "y": 890.8125,
+    "w": 417,
+    "h": 31
+   }
+  ]
+ },
+ {
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nUsefulness on G2\nThe moment at the counter\nA seller hands over a coffee, then looks down: phone, wallet, find the payment, look up. The customer waits.\nA screenshot that says \"sent\" proves nothing.\nShops already pay to solve this without a screen: the TNG Soundbox (Dec 2022, RM59.50) and Paytm's Soundbox announce each payment aloud.\nA speaker tells the whole queue. Glasses tell only the seller.\nThe lens after a real TON testnet payment (Even Hub simulator)",
+  "links": []
+ },
+ {
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nRead and write\nTwo taps, no talking\nTap on the ready screen: the preset list opens with the last amount sold first.\nTap again: the charge is open, with a four-character code and a countdown.\nThe G2 touch pad and the R1 ring send the same events. Double tap backs out or cancels.\nMeasured: two taps arm a charge 5 of 5 times in the simulator.\nReady, preset list, waiting, PAID: Even Hub simulator frames",
+  "links": []
+ },
+ {
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nTechnical execution\nPAID only when the chain says so\nThe pay page asks the customer's wallet, through TON Connect, for a transfer with the code as the comment. Any wallet can also pay by hand.\nThe server reads TON testnet. Only a final transfer to the shop address, with exactly that code and at least the full amount, turns the lens to PAID.\nToo little shows what is still due. A late transfer never shows PAID.\nWhen the testnet index falls behind, the lens says the network is running late, and the server reads a second TON Center source.",
+  "links": []
+ },
+ {
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nTrack 01 · Telegram\nTelegram is the second channel\nG2 shows one app at a time. Pair the shop once: Pair shop on the glasses shows a 6-digit code, then /pair in @lunas_pay_bot.\nEvery PAID lands in the chat as a receipt with a link to the testnet transfer.\nWith the glasses app closed, the receipt starts with \"Glasses app closed\", so no sale is missed.\nA shop link opens the pay page inside Telegram as a Mini App, TON Connect only. The server checks the signed launch data.\nThe pay page opened with launch data Telegram signed for the shop card's Pay button",
+  "links": []
+ },
+ {
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nTechnical execution\nMeasured on TON testnet\n30 of 30\ndemo payments reached PAID\n2.7 s\nmedian, 90th percentile 3.3 s, from TON Center accepting the transfer\n3 of 3\npayments from Gram Wallet itself (Send screen, testnet)\n3 of 3\nTON Connect payments from Keeper Web (testnet account)\n0.25 s\nPAID on the glasses stream to the Telegram receipt, in a real chat\n0 false PAID\nin 1,760 matcher property cases\n\nEvery number links to its script and transactions in docs/measured.md. The times hold while the TON Center testnet index is current.",
+  "links": []
+ },
+ {
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nCareful with money and data\nTestnet only, amounts labelled \"test GRAM\". Nothing moves mainnet funds.\nLunas never holds funds or keys: the customer signs in their own wallet and pays the shop address directly.\nThe bot sends a receipt only for a payment the matcher already decided, so it cannot announce a PAID the chain did not make.\nNo language model touches the money path. /delete removes a shop and its records.",
+  "links": []
+ },
+ {
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nBusiness potential and safety\nWho it is for, and what is not done\nPeople who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor.\nNot yet: real G2 hardware (simulator and browser preview only), voice input, a TON Connect payment from Gram Wallet itself, real users.\nThe Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.1.0 release.",
+  "links": []
+ },
+ {
+  "text": "Heads Up: Even Realities Hackathon · Track 02 + Track 01\nTry it in two minutes\n\nOpen the browser preview, tap twice, press \"Simulate a customer (testnet)\". Then pair Telegram with /pair and charge again.\n\nhttps://lunas.sasateguh.com/preview/ · https://t.me/lunas_pay_bot\n\nVideo: https://youtu.be/rXs3UBDWZYA · Code: https://github.com/aimanmalib/lunas",
+  "links": [
+   {
+    "href": "https://lunas.sasateguh.com/preview/",
+    "x": 128,
+    "y": 890.8125,
+    "w": 432,
+    "h": 31
+   },
+   {
+    "href": "https://t.me/lunas_pay_bot",
+    "x": 581,
+    "y": 890.8125,
+    "w": 302,
+    "h": 31
+   },
+   {
+    "href": "https://youtu.be/rXs3UBDWZYA",
+    "x": 208,
+    "y": 930.40625,
+    "w": 365,
+    "h": 31
+   },
+   {
+    "href": "https://github.com/aimanmalib/lunas",
+    "x": 669,
+    "y": 930.40625,
+    "w": 417,
+    "h": 31
+   }
+  ]
+ }
+]

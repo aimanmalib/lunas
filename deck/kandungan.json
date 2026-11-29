@@ -1,4 +1,107 @@
 {
- "_note": "Theme only. The demo video engine (pakej video) takes its colour and font tokens from this file's `tema`; no deck is built for this entry (the event does not ask for one).",
- "tema": ["brand/tokens.css"]
+  "_note": "Deck for judges and the finalist pitch (ADR-0044). Built with the house deck engine into deck/index.html and docs/deck.pdf. Every number on a slide must appear in a `sumber` file, or the build refuses. `tema` = brand tokens, shared with the demo video.",
+  "tajuk": "Lunas",
+  "bahasa": "en",
+  "label": "Heads Up: Even Realities Hackathon · Track 02 + Track 01",
+  "sumber": ["README.md", "docs/measured.md"],
+  "tema": ["brand/tokens.css"],
+  "slaid": [
+    {
+      "jenis": "kulit",
+      "tajuk": "Lunas",
+      "lead": "See PAID in your Even G2 glasses. Keep your eyes on the customer.",
+      "kaki": ["Try it: https://lunas.sasateguh.com/preview/ · Telegram: https://t.me/lunas_pay_bot · Code: https://github.com/aimanmalib/lunas", "Aiman Malib (Malaysia). Solo build. TON testnet only."]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "The moment at the counter",
+      "kriteria": "Usefulness on G2",
+      "poin": [
+        "A seller hands over a coffee, then looks down: phone, wallet, find the payment, look up. The customer waits.",
+        "A screenshot that says \"sent\" proves nothing.",
+        "Shops already pay to solve this without a screen: the TNG Soundbox (Dec 2022, RM59.50) and Paytm's Soundbox announce each payment aloud.",
+        "A speaker tells the whole queue. Glasses tell only the seller."
+      ],
+      "gambar": "../docs/screens/paid.png",
+      "kapsyen": "The lens after a real TON testnet payment (Even Hub simulator)"
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Two taps, no talking",
+      "kriteria": "Read and write",
+      "poin": [
+        "Tap on the ready screen: the preset list opens with the last amount sold first.",
+        "Tap again: the charge is open, with a four-character code and a countdown.",
+        "The G2 touch pad and the R1 ring send the same events. Double tap backs out or cancels.",
+        "Measured: two taps arm a charge 5 of 5 times in the simulator."
+      ],
+      "gambar": "../docs/images/lens-states.png",
+      "kapsyen": "Ready, preset list, waiting, PAID: Even Hub simulator frames"
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "PAID only when the chain says so",
+      "kriteria": "Technical execution",
+      "poin": [
+        "The pay page asks the customer's wallet, through TON Connect, for a transfer with the code as the comment. Any wallet can also pay by hand.",
+        "The server reads TON testnet. Only a final transfer to the shop address, with exactly that code and at least the full amount, turns the lens to PAID.",
+        "Too little shows what is still due. A late transfer never shows PAID.",
+        "When the testnet index falls behind, the lens says the network is running late, and the server reads a second TON Center source."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Telegram is the second channel",
+      "kriteria": "Track 01 · Telegram",
+      "poin": [
+        "G2 shows one app at a time. Pair the shop once: Pair shop on the glasses shows a 6-digit code, then /pair in @lunas_pay_bot.",
+        "Every PAID lands in the chat as a receipt with a link to the testnet transfer.",
+        "With the glasses app closed, the receipt starts with \"Glasses app closed\", so no sale is missed.",
+        "A shop link opens the pay page inside Telegram as a Mini App, TON Connect only. The server checks the signed launch data."
+      ],
+      "gambar": "../docs/screens/telegram-mini-app.png",
+      "kapsyen": "The pay page opened with launch data Telegram signed for the shop card's Pay button"
+    },
+    {
+      "jenis": "angka",
+      "tajuk": "Measured on TON testnet",
+      "kriteria": "Technical execution",
+      "angka": [
+        {"nilai": "30 of 30", "label": "demo payments reached PAID"},
+        {"nilai": "2.7 s", "label": "median, 90th percentile 3.3 s, from TON Center accepting the transfer"},
+        {"nilai": "3 of 3", "label": "payments from Gram Wallet itself (Send screen, testnet)"},
+        {"nilai": "3 of 3", "label": "TON Connect payments from Keeper Web (testnet account)"},
+        {"nilai": "0.25 s", "label": "PAID on the glasses stream to the Telegram receipt, in a real chat"},
+        {"nilai": "0 false PAID", "label": "in 1,760 matcher property cases"}
+      ],
+      "kaki": ["Every number links to its script and transactions in docs/measured.md. The times hold while the TON Center testnet index is current."]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Careful with money and data",
+      "kriteria": "Business potential and safety",
+      "poin": [
+        "Testnet only, amounts labelled \"test GRAM\". Nothing moves mainnet funds.",
+        "Lunas never holds funds or keys: the customer signs in their own wallet and pays the shop address directly.",
+        "The bot sends a receipt only for a payment the matcher already decided, so it cannot announce a PAID the chain did not make.",
+        "No language model touches the money path. /delete removes a shop and its records."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Who it is for, and what is not done",
+      "kriteria": "Business potential and safety",
+      "poin": [
+        "People who sell face to face and get paid in a TON wallet: a coffee counter, a market stall, an event booth, a tutor.",
+        "Not yet: real G2 hardware (simulator and browser preview only), voice input, a TON Connect payment from Gram Wallet itself, real users.",
+        "The Even Hub reviewer checklist passes 7 of 7 on the packed .ehpk, attached to the v0.1.0 release."
+      ]
+    },
+    {
+      "jenis": "kulit",
+      "tajuk": "Try it in two minutes",
+      "lead": "Open the browser preview, tap twice, press \"Simulate a customer (testnet)\". Then pair Telegram with /pair and charge again.",
+      "kaki": ["https://lunas.sasateguh.com/preview/ · https://t.me/lunas_pay_bot", "Video: https://youtu.be/rXs3UBDWZYA · Code: https://github.com/aimanmalib/lunas"]
+    }
+  ]
 }
