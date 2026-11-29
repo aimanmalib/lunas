@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/lunas/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/lunas" alt="Keluaran terkini"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Lesen: MIT"></a></p>
 
 <p align="center"><b>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</b> · <i>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</i><br>
-<a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; video demo, 98 s</b></a> · <a href="https://lunas.sasateguh.com/ms/">cuba dalam pelayar</a> · <a href="https://t.me/lunas_pay_bot">bot Telegram</a> · <a href="#nilai-dalam-dua-minit">nilai dalam dua minit</a> · <a href="docs/measured.md">ukuran</a> · <a href="CHANGELOG.md">log perubahan</a> · <a href="README.md">English</a> · Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+<a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; video demo, 98 s</b></a> · <a href="https://lunas.sasateguh.com/ms/">cuba dalam pelayar</a> · <a href="https://t.me/lunas_pay_bot">bot Telegram</a> · <a href="#untuk-juri-dua-minit">untuk juri: dua minit</a> · <a href="docs/measured.md">ukuran</a> · <a href="CHANGELOG.md">log perubahan</a> · <a href="README.md">English</a> · Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center">30 daripada 30 bayaran di TON testnet menukar kanta ke <code>PAID</code>, median 2.7 s selepas TON Center menerima pindahan. Sembang Telegram yang dipasangkan menerima resit 0.25 s selepas <code>PAID</code> (<a href="docs/measured.md">ukuran</a>).</p>
 
@@ -24,7 +24,7 @@ Telegram).
 >
 > Amaun testnet sengaja kecil. Tiada dana mainnet bergerak di sini.
 
-## Nilai dalam dua minit
+## Untuk juri: dua minit
 
 1. Buka pratonton pelayar: https://lunas.sasateguh.com/preview/. Ia melukis kanta dan menjalankan kedai demo di TON testnet.
 2. Ketik dua kali pada butang pad sentuh di bawah kanta. `READY` membuka senarai pratetap, dan ketik kedua membuka caj:

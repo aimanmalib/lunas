@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/lunas/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/lunas/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/lunas" alt="Latest release"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></p>
 
 <p align="center"><b>See <code>PAID</code> in your glasses. Keep your eyes on the customer.</b> · <i>Nampak <code>PAID</code> di cermin mata. Mata kekal pada pelanggan.</i><br>
-<a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; demo video, 98 s</b></a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#judge-it-in-two-minutes">judge it in two minutes</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+<a href="https://youtu.be/rXs3UBDWZYA"><b>&#9654;&#xFE0E; demo video, 98 s</b></a> · <a href="https://lunas.sasateguh.com/preview/">try it in a browser</a> · <a href="https://t.me/lunas_pay_bot">Telegram bot</a> · <a href="#for-judges-two-minutes">for judges: two minutes</a> · <a href="docs/measured.md">measured</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center">30 of 30 payments on TON testnet turned the lens to <code>PAID</code>, median 2.7 s after TON Center accepted the transfer. A paired Telegram chat got the receipt 0.25 s after <code>PAID</code> (<a href="docs/measured.md">measured</a>).</p>
 
@@ -23,10 +23,10 @@ Telegram).
 >
 > Testnet amounts are tiny on purpose. Nothing here moves mainnet funds.
 
-## Judge it in two minutes
+## For judges: two minutes
 
 1. Open the browser preview: https://lunas.sasateguh.com/preview/. It draws the lens and runs a demo shop on TON testnet.
-2. Tap twice on the touch pad buttons under the lens. `READY` opens the preset list, and the second tap arms a charge: the
+2. Tap twice on the touch pad buttons under the lens. `READY` shows the preset list, and the second tap arms a charge: the
    lens shows the amount, a four-character code and a countdown.
 3. Press "Simulate a customer (testnet)". A real testnet transfer carrying the code reaches the shop and the lens turns `PAID`.
 4. Telegram: press Pair shop under "Glasses menu", send `/pair <code>` to [@lunas_pay_bot](https://t.me/lunas_pay_bot), and
@@ -42,7 +42,7 @@ last: the last amount sold is listed first, so a repeat sale is tap, tap.
 
 | Screen | Tap | Double tap | Scroll |
 |---|---|---|---|
-| `READY` | open the preset list | exit dialog | – |
+| `READY` | show the preset list | exit dialog | – |
 | Preset list | charge the selected amount | back to `READY` | move the selection |
 | `WAITING` | – | ask to cancel | – |
 | Cancel? | cancel the charge | keep waiting | – |
